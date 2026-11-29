@@ -253,10 +253,14 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
     eventAttendanceMode: contest.location
       ? 'https://schema.org/MixedEventAttendanceMode'
       : 'https://schema.org/OnlineEventAttendanceMode',
-    ...(contest.eventDate ? {
-      startDate: contest.eventDate,
-      endDate: contest.eventDate,
-    } : {}),
+    // Event's startDate is a required field for Google's rich-result
+    // validation. Most rows have no separate event_date (judging happens
+    // online, there's no venue date to cite) — fall back to the deadline,
+    // which every row has and which the page already shows as the contest's
+    // one firm date, rather than omitting startDate and shipping invalid
+    // structured data.
+    startDate: contest.eventDate || contest.deadline,
+    endDate: contest.eventDate || contest.deadline,
     ...(contest.location ? {
       location: {
         '@type': 'Place',
