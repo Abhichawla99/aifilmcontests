@@ -103,7 +103,7 @@ export default async function PrizePage({ params }: { params: Promise<{ slug: st
             }}>
               Open Now
             </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+            <div className="card-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
                 {displayOpen.map(c => <ContestCard key={c.id} contest={c} />)}
               </div>
           </section>
@@ -123,7 +123,7 @@ export default async function PrizePage({ params }: { params: Promise<{ slug: st
             }}>
               Coming Soon
             </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+            <div className="card-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
                 {displayUpcoming.map(c => <ContestCard key={c.id} contest={c} />)}
               </div>
           </section>

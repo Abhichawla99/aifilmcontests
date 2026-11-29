@@ -114,7 +114,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               <h2 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 13, fontWeight: 600, color: '#8B867C', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 16 }}>
                 {tool.name} Required or Featured
               </h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+              <div className="card-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
                 {specific.filter(c => c.status !== 'closed').map(c => <ContestCard key={c.id} contest={c} />)}
               </div>
             </section>
@@ -127,7 +127,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                 Also Accepts {tool.name}
               </h2>
               <p style={{ fontSize: 13, color: '#A8A296', marginBottom: 14 }}>These contests accept any AI tools — {tool.name} included.</p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+              <div className="card-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
                 {anyTools.filter(c => c.status !== 'closed').slice(0, 9).map(c => <ContestCard key={c.id} contest={c} />)}
               </div>
             </section>

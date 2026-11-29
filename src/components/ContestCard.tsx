@@ -142,10 +142,13 @@ export default function ContestCard({ contest }: { contest: Contest }) {
   return (
     <Link
       href={`/contests/${contest.id}`}
-      className={`card card-v group ${isUrgent ? 'urgent-card' : ''}`}
+      className={`card card-v card-sub group ${isUrgent ? 'urgent-card' : ''}`}
       style={{ background: tint.bg, borderColor: tint.border }}
     >
-      <div className={`flex flex-col flex-1 p-5 gap-3 ${isClosed ? 'opacity-70' : ''}`}>
+      {/* Two blocks, not one. The grid of cards sizes both — see .card-sub in
+          globals.css for why the prize's own line count must not be allowed to
+          set where this card's hairline falls. */}
+      <div className={`card-body ${isClosed ? 'opacity-70' : ''}`}>
 
         {/* Row 1: emoji identity + status | deadline figure.
              The status line's two notes used to be bordered capsules; they are
@@ -258,17 +261,19 @@ export default function ContestCard({ contest }: { contest: Contest }) {
           </div>
         )}
 
-        {/* The rule carries the grow, not the blurb wrapper. A grid row stretches
-             every card to the tallest in it, and that slack has to land in one
-             seam. On the blurb wrapper it landed between the blurb and the genre
-             line — up to 131px of nothing inside the prose, with the genre line
-             left floating 12px above the rule, reading as part of the prize block
-             rather than as the listing's own filing line. A programme never pulls
-             a title away from its credit line to square a column. margin-top:auto
-             moves the slack to the one seam the card already draws a line at, so
-             the body (title, organizer, blurb, genre) sets as one block and the
-             prize stays pinned to the bottom edge where it was. */}
-        <hr style={{ border: 'none', borderTop: `1px solid ${tint.border}`, marginTop: 'auto' }} />
+      </div>
+
+      {/* ── The foot: the rule and the prize ──────────────────────────────
+           The slack a stretched row hands the card lands inside .card-body
+           (flex:1), never above this rule — the 2026-11-07 reasoning for
+           moving it off the blurb wrapper, which still holds: the body
+           (title, organizer, blurb, genre) sets as one block and the prize
+           stays at the bottom edge. What is new is that the foot is its own
+           grid track, shared by every card in the row, so the rule opening it
+           starts at one height across the row instead of floating up a line
+           for each line this card's own prize happens to wrap to. */}
+      <div className={`card-foot ${isClosed ? 'opacity-70' : ''}`}>
+        <hr style={{ border: 'none', borderTop: `1px solid ${tint.border}`, marginBottom: 12 }} />
         {/* Row 5: the prize, at the card's full measure.
              Most prizes are sentences, not figures — 56 of 89 open ones run past 45
              characters — so they were wrapping four and five times inside the ~170px

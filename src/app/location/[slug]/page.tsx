@@ -102,7 +102,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             }}>
               Open Now
             </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+            <div className="card-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
                 {open.map(c => <ContestCard key={c.id} contest={c} />)}
               </div>
           </section>
@@ -122,7 +122,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             }}>
               Coming Soon
             </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+            <div className="card-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
                 {upcoming.map(c => <ContestCard key={c.id} contest={c} />)}
               </div>
           </section>

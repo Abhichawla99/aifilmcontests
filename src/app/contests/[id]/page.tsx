@@ -594,7 +594,7 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
               <p style={{ fontSize: 13, color: '#7A7469', marginBottom: 18 }}>
                 Same category or AI tool, closest match first.
               </p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+              <div className="card-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
                 {related.map(c => <ContestCard key={c.id} contest={c} />)}
               </div>
             </div>

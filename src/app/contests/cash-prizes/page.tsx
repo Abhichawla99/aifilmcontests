@@ -91,7 +91,7 @@ export default async function CashPrizesPage() {
             <h2 style={sectionLabel}>
               {contests.length === 1 ? '1 Contest' : `${contests.length} Contests`}
             </h2>
-            <div style={{
+            <div className="card-grid" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
               gap: 16,

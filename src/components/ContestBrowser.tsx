@@ -302,7 +302,7 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
   const clear = () => { setQ(''); setStatus('all'); setFreeOnly(false); setCategory('all') }
 
   const grid = (list: Contest[]) => (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+    <div className="card-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
       {list.map(c => <ContestCard key={c.id} contest={c} />)}
     </div>
   )

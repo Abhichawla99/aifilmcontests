@@ -143,6 +143,59 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* legacy hook kept inert so old markup can't break */
 .card-shimmer { display: none; }
 
+/* ── Contest card: the prize rule, on the row's own line ────────────────────
+   A contest card ends with a hairline and the prize under it. The slack a
+   stretched grid row hands the card used to land above that hairline, which
+   pinned the prize block to the card's bottom edge — so the rule's height was
+   set by how many lines THAT CARD's prize happened to wrap to, and three cards
+   sitting side by side drew their one horizontal line at three different
+   heights. Measured on the homepage grid at 1440px: 3134 / 3134 / 3155 in the
+   first row, 3811 / 3856 / 3856 in the third, a 45px stagger on the only rule
+   the card draws. Of the 80 active contests carrying a prize, 27 wrap to one
+   line, 39 to two, 13 to three and 1 to four, so the stagger is the normal
+   case rather than an edge one.
+
+   The card is now two blocks — body and foot — and the grid of cards sizes
+   both: each card spans two rows of its parent grid and subgrids them, so the
+   foot track is as tall as the tallest prize in that row and every rule in the
+   row starts at the top of it. The longest prize sets the line; the others
+   keep it. A four-line prize still prints whole, it just makes the row's foot
+   four lines deep for everyone.
+
+   Where the card is NOT a direct grid item (/subscribed wraps each one in a
+   caption column) subgrid resolves to no tracks, and the card falls back to
+   the flex column below — which is also what browsers without subgrid get. In
+   both cases .card-body's flex:1 pushes the foot to the bottom edge, exactly
+   the behaviour this replaces. */
+.card-v.card-sub > .card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px 20px 0;
+}
+.card-v.card-sub > .card-foot { padding: 0 20px 20px; }
+/* The seam between them. Stated here rather than left to the parent grid's
+   row-gap, so a card reads the same on the 18px homepage grid, the 16px topic
+   grids and the 14px one on /cinematic-ads. */
+.card-v.card-sub { row-gap: 12px; }
+
+/* The grid that holds them says so, rather than the card assuming it is in
+   one. A card can also sit inside something that is not a grid — /subscribed
+   hangs an "Entry fee" caption under each one, so the card is a flex child —
+   and `subgrid` asked for there has no parent tracks to borrow: Chrome keeps
+   the two blocks but gives them no rows to sit in, and the card prints its
+   prize on top of its own title. The class is the guard. Everything above
+   this line is the flex column those cards keep. */
+@supports (grid-template-rows: subgrid) {
+  .card-grid > .card-v.card-sub {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+  }
+}
+
 /* ── Contest card: the status line ──────────────────────────────────────────
    Open / Free entry / Featured, set as one meta line — the same grammar the
    contest page's header band got on 2026-10-29 and the hero on 2026-10-26, at
