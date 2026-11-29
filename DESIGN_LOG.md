@@ -36,6 +36,78 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-11-29 — Three cards side by side, one line under all three
+
+**Changed** — `src/components/ContestCard.tsx` (the single padded wrapper split
+into `.card-body` and `.card-foot`, the `<hr>` moved to the head of the foot and
+its `margin-top: auto` dropped for a `margin-bottom: 12`), a new block in
+`src/app/globals.css`, and a `card-grid` class added to the 15 grids whose direct
+children are contest cards. 92 insertions, 33 deletions across 13 files; no new
+dependency, no font, no URL, no data, no copy, no change to any string a card
+prints. The generated `src/data/contests-snapshot.json` the build rewrites was
+reverted before the commit.
+
+**Was** — a contest card ends with a hairline and the prize under it, and the
+hairline is the only horizontal line the card draws. Since 11-07 the slack a
+stretched grid row hands each card has landed *above* that hairline, which keeps
+the body (title, organizer, blurb, genre) set as one block — right then, and
+still right. The side effect was that the rule's height came to be set by how
+many lines that card's own prize happened to wrap to, and three cards sitting
+side by side drew their one line at three different heights.
+
+Measured on the production build at 1440px, absolute y of each rule, by row:
+
+| row | card 1 | card 2 | card 3 | spread |
+|---|---|---|---|---|
+| 1 | 3134 (2 lines) | 3134 (2) | **3155** (1) | 21px |
+| 2 | 3473 (2) | 3472 (2) | **3496** (1) | 24px |
+| 3 | **3811** (3) | 3856 (1) | 3856 (1) | 45px |
+| 4 | **4234** (1) | 4210 (2) | 4211 (2) | 24px |
+
+Not an edge case: of the 80 active contests carrying a prize, measured at the
+3-up card's own 321px measure, 27 wrap to one line, 39 to two, 13 to three and 1
+to four. A row of three all-the-same-length prizes is the rare one.
+
+**Now** — the card is two blocks, body and foot, and the grid of cards sizes
+both. Each card spans two rows of its parent grid and subgrids them, so the foot
+is a track shared by the whole row, as tall as the tallest prize in it, and every
+rule in the row starts at the top of that track. The longest prize sets the line
+and the others keep it. Nothing is cut: a four-line prize still prints whole, it
+just makes that row's foot four lines deep for everyone. Re-measured after: 3134
+/ 3134 / 3134, 3492 ×3, 3849 ×3, 4248 ×3 on the homepage, and the same zero
+spread on all four rows of /contests/closing-soon, including the row holding the
+four-line Kling prize.
+
+The parent grid opts in by class rather than the card assuming it is in one.
+/subscribed hangs an "Entry fee" caption under each card, so the card there is a
+flex child with no parent tracks to borrow — asked for `subgrid` anyway, Chrome
+kept the two blocks and gave them no rows to sit in, and the card printed its
+prize across its own title. That page keeps the flex column, which is also what a
+browser without subgrid gets; in both cases `.card-body`'s `flex: 1` pushes the
+foot to the bottom edge, exactly the behaviour this replaces. The 12px seam
+between the two blocks is stated on the card rather than left to the parent's
+row-gap, so a card reads the same on the 12px homepage grid, the 16px topic grids
+and the 14px one on /cinematic-ads.
+
+A phone shows one card per row, so 390px is untouched — confirmed identical, and
+still reporting `✓ no horizontal overflow (390px in 390px)`.
+
+**Inspiration** — Criterion's "Shop All Films" list, measured rather than
+eyeballed: every row is exactly 85px tall with the same 2px #ECECEC rule under
+it, and the rows holding a two-line country (The Lady Vanishes, A Night to
+Remember, Walkabout — all "United Kingdom") are 85px too. The rule sits on the
+grid, not on the content; a long value wraps inside the row it was given instead
+of pushing the line. Mubi's showing page does the same thing by another road —
+fixed-ratio tiles with the credit burned into the bottom edge, so every title in
+a row lands at one height. We are a grid of cards rather than a table, so the
+answer is the grid itself sizing the foot, but the rule is theirs: the line
+belongs to the row, not to whichever entry happens to be longest.
+
+**Before/after** — `reports/design/2026-11-29-before.png` and
+`2026-11-29-after.png`, the homepage grid at 1440px.
+
+---
+
 ## 2026-11-28 — The phone nav stops fading the word that says where you are
 
 **Changed** — `src/components/NavRow.tsx` (its `measure()` and `align()`, plus one
