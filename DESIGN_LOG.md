@@ -103,8 +103,13 @@ a row lands at one height. We are a grid of cards rather than a table, so the
 answer is the grid itself sizing the foot, but the rule is theirs: the line
 belongs to the row, not to whichever entry happens to be longest.
 
-**Before/after** — `reports/design/2026-11-29-before.png` and
-`2026-11-29-after.png`, the homepage grid at 1440px.
+**Before/after** — `reports/design/2026-11-29-before.png` (production build
+before the change) and `2026-11-29-after.png` (the deployed page), the homepage
+grid at 1440px, same scroll offset. Headless Chrome reached the live site this
+run, so the live rules were measured rather than inferred: 841 / 841 / 841, 1203
+×3, 1565 ×3, 1988 ×3 on /contests/closing-soon, and the served stylesheet
+carries `.card-grid>.card-v.card-sub{display:grid;grid-template-rows:subgrid;
+grid-row:span 2}`.
 
 ---
 
