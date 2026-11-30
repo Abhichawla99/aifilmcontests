@@ -88,22 +88,16 @@ export default async function FeaturePage({ searchParams }: { searchParams: Prom
 
         <div style={{ marginBottom: 28 }}>
           <div className="feat-cap">How it works</div>
-          <ol style={{ margin: '0 0 20px', padding: 0, listStyle: 'none', display: 'grid', gap: 12 }}>
+          <ol className="feat-steps">
             {[
               ['Pick your contest and pay', `${PRICE_LABEL}, one payment, no subscription.`],
               ['We pin it', 'Automatically, usually within minutes of payment — allow up to a day if anything needs a manual check.'],
               ['It runs for 30 days', 'Spotlighted on the homepage, a Featured badge on the listing, and a slot in the next subscriber email.'],
             ].map(([title, body], i) => (
-              <li key={title} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-                <span style={{
-                  flexShrink: 0, width: 26, height: 26, borderRadius: '50%', background: 'rgba(99,102,241,0.1)',
-                  border: '1px solid rgba(99,102,241,0.2)', color: '#4338CA', fontFamily: 'Space Grotesk, sans-serif',
-                  fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>{i + 1}</span>
-                <div>
-                  <div style={{ fontSize: 15, fontWeight: 600, color: '#1B1916' }}>{title}</div>
-                  <div style={{ fontSize: 13.5, color: '#7A7469', lineHeight: 1.55 }}>{body}</div>
-                </div>
+              <li key={title}>
+                <span className="feat-step-n">Step {i + 1}</span>
+                <span className="feat-step-t">{title}</span>
+                <span className="feat-step-b">{body}</span>
               </li>
             ))}
           </ol>
