@@ -251,6 +251,7 @@ const TOPICS = [
   'one-show-creative-use-of-ai-2027',
   'muscat-ai-film-festival-2026',
   'flick-ai-film-festival-2027',
+  'ai-film-festival-early-bird-deadlines-2027',
   'ai-film-awards-2026-2027',
   'ai-short-film-competitions-2026',
   '1-billion-followers-summit-ai-film-award-2027',
