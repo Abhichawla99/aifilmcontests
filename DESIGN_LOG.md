@@ -36,6 +36,69 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-11-30 — /feature's three steps, ruled like the list above them
+
+**Changed** — the `How it works` block in `src/app/feature/page.tsx` (the
+inline-styled `<ol>` replaced by a `.feat-steps` class and three spans) and one
+new block in `src/app/globals.css`. 69 insertions, 11 deletions across two
+files; no new dependency, no font, no URL, no data, and no copy change except
+the word "Step" the numerals now carry. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit.
+
+**Was** — /feature is the page that asks an organizer for $49, and it answers
+that ask in two blocks, one under the other. `What featuring includes` is four
+items ruled across the full measure in 15px body ink — the shape the page took
+on 2026-10-01, and the shape the price block and the contest picker took after
+it. `How it works`, directly beneath, was the only block on the page that had
+not: three 26px circles filled `rgba(99,102,241,0.1)` behind a
+`rgba(99,102,241,0.2)` hairline, each holding a 12px indigo numeral, with the
+list indented 40px off the measure the block above it uses, the step titles at
+600 instead of 700, and the step bodies at 13.5px in `#7A7469` — the pale value
+the homepage FAQ shed on 2026-09-29 and /submit's closing aside shed on
+2026-10-14. They were the last circled badges left on the site; every other
+capsule and pill went between 2026-10-26 and 2026-11-24.
+
+So the three sentences that say *when the money does something* — pay, we pin
+it within minutes, it runs 30 days — were set as the footnote of the list they
+are more important than. At 1440px the eye reads the ruled list, hits a 40px
+indent and a colour it has not seen since the badges went, and reads the steps
+as a caption on the screenshot below them rather than the answer to "what
+happens after I pay".
+
+**Now** — the same hairlines, the same measure and the same 15px as
+`.feat-inc`. Each step is a two-column grid: the numeral is a `.feat-cap`-shaped
+caption ("STEP 1", 11px Space Grotesk, 0.1em, tabular figures, `#7A7469`) in its
+own 62px column, baseline-aligned with the step title, and the title sits at the
+left edge of the body column at 700 in `#1B1916`. The body drops to the
+Principles' `#3E3A33` at 14px/1.65 on a 56ch measure. The circles, the tint and
+the borrowed indigo are gone; the rules carry the sequence, and the caption says
+"Step 1" in words, which the circle could only imply.
+
+At 390px a 62px column plus its 18px gutter is a fifth of the measure, and these
+bodies are the longest sentences on the page, so below 560px — the width where
+the price block already splits — the caption takes its own line above the title
+and all three lines get the whole 350px. Same move /topics made on 2026-11-10,
+the contest band on 2026-11-12 and /guide on 2026-11-14. Measured on the
+production build at 390px, steps 2 and 3 now set their bodies in two lines each
+across the whole measure instead of wrapping inside a 310px column.
+`✓ no horizontal overflow` holds at both 390px and 375px.
+
+**Inspired by** — Metrograph's Now Playing listings. Each film's hard facts sit
+in a credit column at caption size ("DIRECTOR: CHRIS MARKER", then
+"1983 / 103MIN / DCP") above a plain paragraph, with no rule, box or glyph
+anywhere in the entry: the facts never try to outrank the title, and the
+sequence of showtimes reads as a sequence because the type is ranked, not
+because anything is numbered in a circle. Adapted, not copied — our steps keep
+our own caption shape and our own hairlines.
+
+**Before/after** — `reports/design/2026-11-30-before.png` (1440) and
+`reports/design/2026-11-30-before-390.png`;
+`reports/design/2026-11-30-after.png` (1440, live) and
+`reports/design/2026-11-30-after-390.png` (live).
+
+---
+
 ## 2026-11-29 — Three cards side by side, one line under all three
 
 **Changed** — `src/components/ContestCard.tsx` (the single padded wrapper split
