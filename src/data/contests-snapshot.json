@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T00:39:42.079Z",
+  "generatedAt": "2026-11-30T01:40:53.556Z",
   "contests": [
     {
       "id": "wsxa-hailuo-2026",
@@ -10130,44 +10130,6 @@
       "outreach_status": null
     },
     {
-      "id": "gossip-goblin-competition-2026",
-      "name": "Gossip Goblin Competition 2026",
-      "organizer": "Showrunner",
-      "description": "Duplicate listing — see /contests/gossip-goblin-showrunner-competition-2026. Every film is set in the Gossip Goblin universe and starts with a client sitting down in a Ripper Doc's chair. Films must be made in Showrunner Studio and carry the official competition watermark.",
-      "deadline": "2026-12-15",
-      "submission_open": null,
-      "prize": "$20,000 total",
-      "prize_details": [
-        "Best Film: $15,000",
-        "People's Choice: $2,000",
-        "Best Screenplay: $1,000",
-        "Best Visuals: $1,000",
-        "Best Performance: $1,000"
-      ],
-      "url": "https://www.showrunnerstudio.com/gossip-goblin",
-      "status": "closed",
-      "categories": [
-        "short-film"
-      ],
-      "ai_tools_allowed": [
-        "Showrunner Studio"
-      ],
-      "eligibility": "Open to all filmmakers; must be 18 or older.",
-      "entry_fee": "Free",
-      "featured": true,
-      "tags": [],
-      "location": null,
-      "event_date": null,
-      "created_at": "2026-11-01T08:15:24.328171+00:00",
-      "updated_at": "2026-11-08T16:03:31.309969+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": null,
-      "organizer_contact_url": "https://www.showrunnerstudio.com/studio/contests/gossip-goblin/submit",
-      "outreach_sent_at": null,
-      "outreach_status": null
-    },
-    {
       "id": "florence-ai-festival-2026",
       "name": "Florence AI Festival (FAIF)",
       "organizer": "VIA - Visual Innovation Awards",
@@ -10258,6 +10220,44 @@
       "organizer_contact_url": null,
       "outreach_sent_at": null,
       "outreach_status": "draft"
+    },
+    {
+      "id": "gossip-goblin-competition-2026",
+      "name": "Gossip Goblin Competition 2026",
+      "organizer": "Showrunner",
+      "description": "Duplicate listing — see /contests/gossip-goblin-showrunner-competition-2026. Every film is set in the Gossip Goblin universe and starts with a client sitting down in a Ripper Doc's chair. Films must be made in Showrunner Studio and carry the official competition watermark.",
+      "deadline": "2026-12-15",
+      "submission_open": null,
+      "prize": "$20,000 total",
+      "prize_details": [
+        "Best Film: $15,000",
+        "People's Choice: $2,000",
+        "Best Screenplay: $1,000",
+        "Best Visuals: $1,000",
+        "Best Performance: $1,000"
+      ],
+      "url": "https://www.showrunnerstudio.com/gossip-goblin",
+      "status": "closed",
+      "categories": [
+        "short-film"
+      ],
+      "ai_tools_allowed": [
+        "Showrunner Studio"
+      ],
+      "eligibility": "Open to all filmmakers; must be 18 or older.",
+      "entry_fee": "Free",
+      "featured": true,
+      "tags": [],
+      "location": null,
+      "event_date": null,
+      "created_at": "2026-11-01T08:15:24.328171+00:00",
+      "updated_at": "2026-11-08T16:03:31.309969+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": null,
+      "organizer_contact_url": "https://www.showrunnerstudio.com/studio/contests/gossip-goblin/submit",
+      "outreach_sent_at": null,
+      "outreach_status": null
     },
     {
       "id": "ai-slop-2027",
@@ -10480,47 +10480,58 @@
       "outreach_status": "draft"
     },
     {
-      "id": "berlin-ai-film-festival-2026",
-      "name": "Berlin AI Film Festival (2nd Edition)",
-      "organizer": "Berlin AI Film Festival",
-      "description": "Second edition of the Berlin AI film festival accepting both 100% AI-generated films and hybrid works with meaningful AI integration. Low entry fees ($10–$40 depending on deadline tier). Event February 16–17, 2027.",
+      "id": "csfcca-intl-ai-film-festival-2026",
+      "name": "CSFCCA International AI Film Festival 2026",
+      "organizer": "CSFCCA",
+      "description": "The Golden Mars Grand Prize is up for grabs in Taipei — quarterly rounds mean your film can qualify all year. The Fall 2026 round closed Sept 30; the Winter 2026 round is open now, with a Dec 10 regular deadline and Dec 31 final deadline. In-person screening and industry exchange in Taipei on Feb 26, 2027. Narrative, animation, music video, commercial and experimental AI work all welcome.",
       "deadline": "2026-12-31",
       "submission_open": null,
-      "prize": "TBA",
+      "prize": "Golden Mars Grand Prize statuette + Taipei screening and industry exchange",
       "prize_details": [
-        "Awards across categories",
-        "Best Full AI Film",
-        "Best Mixed AI Film"
+        "Golden Mars Grand Prize — statuette awarded to the annual winner",
+        "Quarterly competition rounds feeding an annual shortlist",
+        "Certificate of achievement for every winner",
+        "Winter 2026 round: regular deadline Dec 10, final deadline Dec 31, 2026",
+        "In-person screening and industry exchange in Taipei, Feb 26, 2027"
       ],
-      "url": "https://filmfreeway.com/AIBerlin",
+      "url": "https://filmfreeway.com/CSFCCAAIFilmFestival",
       "status": "open",
       "categories": [
-        "short-film",
-        "feature",
-        "experimental",
-        "animation",
-        "documentary"
+        "Short Film",
+        "Animation",
+        "Music Video",
+        "Experimental",
+        "Commercial",
+        "Trailer"
       ],
       "ai_tools_allowed": [
-        "Any AI tools — either 100% AI-generated or meaningful AI integration"
+        "Runway",
+        "Sora",
+        "Kling",
+        "Veo",
+        "Midjourney",
+        "Luma",
+        "Pika",
+        "Any AI tool"
       ],
-      "eligibility": "Open internationally; FilmFreeway submissions",
-      "entry_fee": "$10–$40 by deadline tier (Gold members $9–$36); extended deadline Dec 31, 2026 is $40",
+      "eligibility": "Open worldwide to creators using AI technologies in narrative shorts, animation, music videos, experimental films, concept trailers, commercials and visual projects.",
+      "entry_fee": "Paid entry via FilmFreeway",
       "featured": false,
       "tags": [
-        "berlin",
-        "germany",
-        "hybrid",
-        "low-entry-fee"
+        "taiwan",
+        "taipei",
+        "asia",
+        "quarterly-rounds",
+        "golden-mars"
       ],
-      "location": "Berlin, Germany",
-      "event_date": "2027-02-16",
-      "created_at": "2026-03-19T15:13:50.253233+00:00",
-      "updated_at": "2026-10-05T11:12:07.57358+00:00",
+      "location": "Taipei, Taiwan",
+      "event_date": "2027-02-26",
+      "created_at": "2026-09-07T20:53:48.54262+00:00",
+      "updated_at": "2026-10-27T20:45:58.018929+00:00",
       "featured_until": null,
       "featured_paid_at": null,
-      "organizer_email": null,
-      "organizer_contact_url": null,
+      "organizer_email": "info@csfcca.com",
+      "organizer_contact_url": "https://csfccaaifilm.com/sponsors",
       "outreach_sent_at": null,
       "outreach_status": null
     },
@@ -10617,6 +10628,51 @@
       "outreach_status": null
     },
     {
+      "id": "berlin-ai-film-festival-2026",
+      "name": "Berlin AI Film Festival (2nd Edition)",
+      "organizer": "Berlin AI Film Festival",
+      "description": "Second edition of the Berlin AI film festival accepting both 100% AI-generated films and hybrid works with meaningful AI integration. Low entry fees ($10–$40 depending on deadline tier). Event February 16–17, 2027.",
+      "deadline": "2026-12-31",
+      "submission_open": null,
+      "prize": "TBA",
+      "prize_details": [
+        "Awards across categories",
+        "Best Full AI Film",
+        "Best Mixed AI Film"
+      ],
+      "url": "https://filmfreeway.com/AIBerlin",
+      "status": "open",
+      "categories": [
+        "short-film",
+        "feature",
+        "experimental",
+        "animation",
+        "documentary"
+      ],
+      "ai_tools_allowed": [
+        "Any AI tools — either 100% AI-generated or meaningful AI integration"
+      ],
+      "eligibility": "Open internationally; FilmFreeway submissions",
+      "entry_fee": "$10–$40 by deadline tier (Gold members $9–$36); extended deadline Dec 31, 2026 is $40",
+      "featured": false,
+      "tags": [
+        "berlin",
+        "germany",
+        "hybrid",
+        "low-entry-fee"
+      ],
+      "location": "Berlin, Germany",
+      "event_date": "2027-02-16",
+      "created_at": "2026-03-19T15:13:50.253233+00:00",
+      "updated_at": "2026-10-05T11:12:07.57358+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": null,
+      "organizer_contact_url": null,
+      "outreach_sent_at": null,
+      "outreach_status": null
+    },
+    {
       "id": "artiver-ai-art-awards-2026",
       "name": "Artiver AI Art Awards 2026",
       "organizer": "Artiver (New York)",
@@ -10659,62 +10715,6 @@
       "featured_paid_at": null,
       "organizer_email": null,
       "organizer_contact_url": null,
-      "outreach_sent_at": null,
-      "outreach_status": null
-    },
-    {
-      "id": "csfcca-intl-ai-film-festival-2026",
-      "name": "CSFCCA International AI Film Festival 2026",
-      "organizer": "CSFCCA",
-      "description": "The Golden Mars Grand Prize is up for grabs in Taipei — quarterly rounds mean your film can qualify all year. The Fall 2026 round closed Sept 30; the Winter 2026 round is open now, with a Dec 10 regular deadline and Dec 31 final deadline. In-person screening and industry exchange in Taipei on Feb 26, 2027. Narrative, animation, music video, commercial and experimental AI work all welcome.",
-      "deadline": "2026-12-31",
-      "submission_open": null,
-      "prize": "Golden Mars Grand Prize statuette + Taipei screening and industry exchange",
-      "prize_details": [
-        "Golden Mars Grand Prize — statuette awarded to the annual winner",
-        "Quarterly competition rounds feeding an annual shortlist",
-        "Certificate of achievement for every winner",
-        "Winter 2026 round: regular deadline Dec 10, final deadline Dec 31, 2026",
-        "In-person screening and industry exchange in Taipei, Feb 26, 2027"
-      ],
-      "url": "https://filmfreeway.com/CSFCCAAIFilmFestival",
-      "status": "open",
-      "categories": [
-        "Short Film",
-        "Animation",
-        "Music Video",
-        "Experimental",
-        "Commercial",
-        "Trailer"
-      ],
-      "ai_tools_allowed": [
-        "Runway",
-        "Sora",
-        "Kling",
-        "Veo",
-        "Midjourney",
-        "Luma",
-        "Pika",
-        "Any AI tool"
-      ],
-      "eligibility": "Open worldwide to creators using AI technologies in narrative shorts, animation, music videos, experimental films, concept trailers, commercials and visual projects.",
-      "entry_fee": "Paid entry via FilmFreeway",
-      "featured": false,
-      "tags": [
-        "taiwan",
-        "taipei",
-        "asia",
-        "quarterly-rounds",
-        "golden-mars"
-      ],
-      "location": "Taipei, Taiwan",
-      "event_date": "2027-02-26",
-      "created_at": "2026-09-07T20:53:48.54262+00:00",
-      "updated_at": "2026-10-27T20:45:58.018929+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": "info@csfcca.com",
-      "organizer_contact_url": "https://csfccaaifilm.com/sponsors",
       "outreach_sent_at": null,
       "outreach_status": null
     },
@@ -10924,51 +10924,6 @@
       "featured_paid_at": null,
       "organizer_email": "team@filmawards.ai",
       "organizer_contact_url": "https://www.filmawards.ai",
-      "outreach_sent_at": null,
-      "outreach_status": null
-    },
-    {
-      "id": "global-ai-music-video-awards-2027",
-      "name": "Global AI Music Video Awards (GAIMVA) 2027",
-      "organizer": "GAIMVA / Festhome",
-      "description": "The first international awards festival dedicated exclusively to AI-generated and AI-assisted music videos. Deadline January 1, 2027. Welcomes fully AI-generated, hybrid, experimental, narrative, performance-based, animated, vertical, student-made, and human+AI collaboration works — the widest AI music video category set anywhere.",
-      "deadline": "2027-01-01",
-      "submission_open": null,
-      "prize": "$1,000 prize pool",
-      "prize_details": [
-        "$1,000 total prize pool",
-        "International recognition",
-        "Global stage for AI music video creators",
-        "Categories for vertical, narrative, animated, and experimental music videos"
-      ],
-      "url": "https://filmmakers.festhome.com/en/festival/global-ai-music-video-awards",
-      "status": "open",
-      "categories": [
-        "music-video",
-        "experimental",
-        "vertical",
-        "animated"
-      ],
-      "ai_tools_allowed": [
-        "Any AI tool"
-      ],
-      "eligibility": "Open globally to artists, musicians, directors, filmmakers, editors, students, and creative teams",
-      "entry_fee": "$20 early (Jul 10) / $30 standard (Sep 1) / $40 late (Jan 1, 2027) per category on Festhome; Best AI Music Video requires entering 2+ categories",
-      "featured": false,
-      "tags": [
-        "music-video",
-        "ai-only",
-        "festhome",
-        "international"
-      ],
-      "location": "Global (online)",
-      "event_date": "2027-04-24",
-      "created_at": "2026-07-21T14:30:54.244557+00:00",
-      "updated_at": "2026-11-29T02:54:06.027787+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": "hello@gaimva.com",
-      "organizer_contact_url": null,
       "outreach_sent_at": null,
       "outreach_status": null
     },
@@ -11340,55 +11295,6 @@
       "outreach_status": "draft"
     },
     {
-      "id": "waiff-la-2026",
-      "name": "World AI Film Festival — Los Angeles 2026",
-      "organizer": "Institut EuropIA / WAIFF",
-      "description": "The US edition of the World AI Film Festival lands in Los Angeles in late March 2027 — and the top 5 films advance straight to the WAIFF Cannes 2027 Grand Finale at the Palais des Festivals. Nine categories (Live Action Short, Feature, Animated, Doc, Vertical, Music Video, Ad, AR/VR/XR, Gaming) means almost any AI film fits. This is your Cannes pipeline.",
-      "deadline": "2027-01-20",
-      "submission_open": "2026-06-01",
-      "prize": "Advance to WAIFF Cannes 2027 Grand Finale",
-      "prize_details": [
-        "Top 5 films advance to Cannes 2027",
-        "Screening at Emerson LA Media Center",
-        "9 competition categories"
-      ],
-      "url": "https://worldaifilmfestival.us",
-      "status": "open",
-      "categories": [
-        "Live Action Short",
-        "Feature",
-        "Animated",
-        "Documentary",
-        "Vertical",
-        "Music Video",
-        "Advertisement",
-        "AR/VR/XR",
-        "Gaming"
-      ],
-      "ai_tools_allowed": [
-        "Any AI tool"
-      ],
-      "eligibility": "US-based creators aged 13+. Works must incorporate AI; Production Journal of AI tools required.",
-      "entry_fee": "See FilmFreeway",
-      "featured": true,
-      "tags": [
-        "los-angeles",
-        "cannes-pipeline",
-        "waiff",
-        "usa"
-      ],
-      "location": "Los Angeles, California, USA",
-      "event_date": "2027-03-29",
-      "created_at": "2026-08-27T01:08:25.600037+00:00",
-      "updated_at": "2026-09-26T12:07:51.805542+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": "submissions@waiffusa.com",
-      "organizer_contact_url": null,
-      "outreach_sent_at": null,
-      "outreach_status": null
-    },
-    {
       "id": "waiff-la-usa-2026",
       "name": "WAIFF Los Angeles 2026 — World AI Film Festival USA",
       "organizer": "World AI Film Festival (WAIFF) / Institut EuropIA",
@@ -11449,143 +11355,51 @@
       "outreach_status": null
     },
     {
-      "id": "ai-film-festival-imdb-2027",
-      "name": "Ai Film Festival — IMDb-Qualifying Screening 2027",
-      "organizer": "Ai Film Festival",
-      "description": "Duplicate listing — see /contests/lundinstudio-ai-film-festival-2027. IMDb-qualifying AI festival run by LundinStudio with staged monthly cutoffs (Oct 15, Nov 19, Dec 17 and a final deadline of 21 January 2027) leading to a screening event on 18-19 March 2027. Best AI Short Film requires an original script with AI-generated shots in every scene, 1-10 minutes including credits.",
-      "deadline": "2027-01-21",
-      "submission_open": null,
-      "prize": "$300 cash + IMDb-qualifying screening + submission fee refund + premium AI tool access",
+      "id": "waiff-la-2026",
+      "name": "World AI Film Festival — Los Angeles 2026",
+      "organizer": "Institut EuropIA / WAIFF",
+      "description": "The US edition of the World AI Film Festival lands in Los Angeles in late March 2027 — and the top 5 films advance straight to the WAIFF Cannes 2027 Grand Finale at the Palais des Festivals. Nine categories (Live Action Short, Feature, Animated, Doc, Vertical, Music Video, Ad, AR/VR/XR, Gaming) means almost any AI film fits. This is your Cannes pipeline.",
+      "deadline": "2027-01-20",
+      "submission_open": "2026-06-01",
+      "prize": "Advance to WAIFF Cannes 2027 Grand Finale",
       "prize_details": [
-        "$300 cash to the winner",
-        "Submission fee refund",
-        "IMDb-qualifying laurel",
-        "Premium AI tool subscriptions",
-        "Screening event March 2027"
+        "Top 5 films advance to Cannes 2027",
+        "Screening at Emerson LA Media Center",
+        "9 competition categories"
       ],
-      "url": "https://filmfreeway.com/AifilmFestival",
-      "status": "closed",
-      "categories": [
-        "short-film",
-        "experimental",
-        "ai-generated"
-      ],
-      "ai_tools_allowed": [
-        "Runway",
-        "Sora",
-        "Kling",
-        "Pika",
-        "MidJourney",
-        "ElevenLabs",
-        "Any AI tools"
-      ],
-      "eligibility": "Open worldwide. Films must use AI in meaningful creative process.",
-      "entry_fee": "$5–$25 (FilmFreeway tiers)",
-      "featured": false,
-      "tags": [
-        "imdb-qualifying",
-        "monthly",
-        "screening-2027",
-        "quick-deadline"
-      ],
-      "location": "Online + Hybrid Screening",
-      "event_date": "2027-03-18",
-      "created_at": "2026-06-02T08:08:51.766427+00:00",
-      "updated_at": "2026-10-25T16:08:23.582387+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": null,
-      "organizer_contact_url": null,
-      "outreach_sent_at": null,
-      "outreach_status": null
-    },
-    {
-      "id": "expo-ai-film-festival-dubai-2027",
-      "name": "Expo AI Film Festival Dubai 2027",
-      "organizer": "Expo City Dubai / Dubai Film & TV Commission",
-      "description": "Dubai's official government-backed AI film festival, hosted at the Expo City venue. Best AI Short Film category accepting films under 10 minutes built with AI tools across script, image, video, or sound. Earlybird May 14, final deadline January 21, 2027, event March 2027.",
-      "deadline": "2027-01-21",
-      "submission_open": "2026-05-14",
-      "prize": "Official Expo City Dubai screening + government-backed recognition",
-      "prize_details": [
-        "Best AI Short Film award",
-        "Live screening at Expo City Dubai",
-        "Industry exposure across the UAE creative economy"
-      ],
-      "url": "https://www.aifilmfest.ae/",
+      "url": "https://worldaifilmfestival.us",
       "status": "open",
       "categories": [
-        "Short Film",
-        "AI-generated"
+        "Live Action Short",
+        "Feature",
+        "Animated",
+        "Documentary",
+        "Vertical",
+        "Music Video",
+        "Advertisement",
+        "AR/VR/XR",
+        "Gaming"
       ],
       "ai_tools_allowed": [
         "Any AI tool"
       ],
-      "eligibility": "Open globally; films under 10 minutes incorporating AI in text, audio, or video",
-      "entry_fee": "Tiered — Earlybird through Final on FilmFreeway",
+      "eligibility": "US-based creators aged 13+. Works must incorporate AI; Production Journal of AI tools required.",
+      "entry_fee": "See FilmFreeway",
       "featured": true,
       "tags": [
-        "middle-east",
-        "uae",
-        "dubai",
-        "expo-city",
-        "government-backed"
+        "los-angeles",
+        "cannes-pipeline",
+        "waiff",
+        "usa"
       ],
-      "location": "Dubai, UAE",
-      "event_date": "2027-03-18",
-      "created_at": "2026-05-24T08:19:49.85129+00:00",
-      "updated_at": "2026-05-24T08:19:49.85129+00:00",
+      "location": "Los Angeles, California, USA",
+      "event_date": "2027-03-29",
+      "created_at": "2026-08-27T01:08:25.600037+00:00",
+      "updated_at": "2026-09-26T12:07:51.805542+00:00",
       "featured_until": null,
       "featured_paid_at": null,
-      "organizer_email": null,
+      "organizer_email": "submissions@waiffusa.com",
       "organizer_contact_url": null,
-      "outreach_sent_at": null,
-      "outreach_status": null
-    },
-    {
-      "id": "lundinstudio-ai-film-festival-2027",
-      "name": "LundinStudio AI Film Festival 2027 (Australia's First)",
-      "organizer": "LundinStudio",
-      "description": "Australia's first AI film festival — rolling monthly deadlines through January 2027 mean you can submit on your timeline. Win cash back on your submission fee plus pro subscriptions to Saga and Melies. Live screening in Sydney, March 18-19, 2027.",
-      "deadline": "2027-01-21",
-      "submission_open": "2026-04-16",
-      "prize": "Cash + Saga Premium + Melies Pro subscriptions + festival laurel",
-      "prize_details": [
-        "$300 cash plus full refund of submission fee for winners",
-        "1 month Saga Premium subscription",
-        "3 months Melies Pro subscription",
-        "Official festival laurel",
-        "Sydney screening, March 18-19, 2027"
-      ],
-      "url": "https://www.lundinstudio.com/aifilmfestival",
-      "status": "open",
-      "categories": [
-        "Short",
-        "Narrative",
-        "Animation",
-        "Music Video"
-      ],
-      "ai_tools_allowed": [
-        "Any AI tool (must use AI generated shots in each scene)"
-      ],
-      "eligibility": "18+. Films 1-10 min including credits. Must be based on original script and use AI generated shots in each scene.",
-      "entry_fee": "Tiered: Earlybird $25 (May 14) through Final $55 (Jan 21, 2027)",
-      "featured": false,
-      "tags": [
-        "Australia",
-        "Sydney",
-        "LundinStudio",
-        "Rolling deadlines",
-        "Original script"
-      ],
-      "location": "Sydney, Australia",
-      "event_date": "2027-03-18",
-      "created_at": "2026-05-28T08:09:06.075225+00:00",
-      "updated_at": "2026-10-25T16:07:40.237151+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": null,
-      "organizer_contact_url": "https://aifilmfestival.com.au/contact_us",
       "outreach_sent_at": null,
       "outreach_status": null
     },
@@ -11671,6 +11485,147 @@
       "event_date": "2027-03-18",
       "created_at": "2026-09-27T11:12:32.881402+00:00",
       "updated_at": "2026-10-25T16:08:23.42066+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": null,
+      "organizer_contact_url": "https://aifilmfestival.com.au/contact_us",
+      "outreach_sent_at": null,
+      "outreach_status": null
+    },
+    {
+      "id": "expo-ai-film-festival-dubai-2027",
+      "name": "Expo AI Film Festival Dubai 2027",
+      "organizer": "Expo City Dubai / Dubai Film & TV Commission",
+      "description": "Dubai's official government-backed AI film festival, hosted at the Expo City venue. Best AI Short Film category accepting films under 10 minutes built with AI tools across script, image, video, or sound. Earlybird May 14, final deadline January 21, 2027, event March 2027.",
+      "deadline": "2027-01-21",
+      "submission_open": "2026-05-14",
+      "prize": "Official Expo City Dubai screening + government-backed recognition",
+      "prize_details": [
+        "Best AI Short Film award",
+        "Live screening at Expo City Dubai",
+        "Industry exposure across the UAE creative economy"
+      ],
+      "url": "https://www.aifilmfest.ae/",
+      "status": "open",
+      "categories": [
+        "Short Film",
+        "AI-generated"
+      ],
+      "ai_tools_allowed": [
+        "Any AI tool"
+      ],
+      "eligibility": "Open globally; films under 10 minutes incorporating AI in text, audio, or video",
+      "entry_fee": "Tiered — Earlybird through Final on FilmFreeway",
+      "featured": true,
+      "tags": [
+        "middle-east",
+        "uae",
+        "dubai",
+        "expo-city",
+        "government-backed"
+      ],
+      "location": "Dubai, UAE",
+      "event_date": "2027-03-18",
+      "created_at": "2026-05-24T08:19:49.85129+00:00",
+      "updated_at": "2026-05-24T08:19:49.85129+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": null,
+      "organizer_contact_url": null,
+      "outreach_sent_at": null,
+      "outreach_status": null
+    },
+    {
+      "id": "ai-film-festival-imdb-2027",
+      "name": "Ai Film Festival — IMDb-Qualifying Screening 2027",
+      "organizer": "Ai Film Festival",
+      "description": "Duplicate listing — see /contests/lundinstudio-ai-film-festival-2027. IMDb-qualifying AI festival run by LundinStudio with staged monthly cutoffs (Oct 15, Nov 19, Dec 17 and a final deadline of 21 January 2027) leading to a screening event on 18-19 March 2027. Best AI Short Film requires an original script with AI-generated shots in every scene, 1-10 minutes including credits.",
+      "deadline": "2027-01-21",
+      "submission_open": null,
+      "prize": "$300 cash + IMDb-qualifying screening + submission fee refund + premium AI tool access",
+      "prize_details": [
+        "$300 cash to the winner",
+        "Submission fee refund",
+        "IMDb-qualifying laurel",
+        "Premium AI tool subscriptions",
+        "Screening event March 2027"
+      ],
+      "url": "https://filmfreeway.com/AifilmFestival",
+      "status": "closed",
+      "categories": [
+        "short-film",
+        "experimental",
+        "ai-generated"
+      ],
+      "ai_tools_allowed": [
+        "Runway",
+        "Sora",
+        "Kling",
+        "Pika",
+        "MidJourney",
+        "ElevenLabs",
+        "Any AI tools"
+      ],
+      "eligibility": "Open worldwide. Films must use AI in meaningful creative process.",
+      "entry_fee": "$5–$25 (FilmFreeway tiers)",
+      "featured": false,
+      "tags": [
+        "imdb-qualifying",
+        "monthly",
+        "screening-2027",
+        "quick-deadline"
+      ],
+      "location": "Online + Hybrid Screening",
+      "event_date": "2027-03-18",
+      "created_at": "2026-06-02T08:08:51.766427+00:00",
+      "updated_at": "2026-10-25T16:08:23.582387+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": null,
+      "organizer_contact_url": null,
+      "outreach_sent_at": null,
+      "outreach_status": null
+    },
+    {
+      "id": "lundinstudio-ai-film-festival-2027",
+      "name": "LundinStudio AI Film Festival 2027 (Australia's First)",
+      "organizer": "LundinStudio",
+      "description": "Australia's first AI film festival — rolling monthly deadlines through January 2027 mean you can submit on your timeline. Win cash back on your submission fee plus pro subscriptions to Saga and Melies. Live screening in Sydney, March 18-19, 2027.",
+      "deadline": "2027-01-21",
+      "submission_open": "2026-04-16",
+      "prize": "Cash + Saga Premium + Melies Pro subscriptions + festival laurel",
+      "prize_details": [
+        "$300 cash plus full refund of submission fee for winners",
+        "1 month Saga Premium subscription",
+        "3 months Melies Pro subscription",
+        "Official festival laurel",
+        "Sydney screening, March 18-19, 2027"
+      ],
+      "url": "https://www.lundinstudio.com/aifilmfestival",
+      "status": "open",
+      "categories": [
+        "Short",
+        "Narrative",
+        "Animation",
+        "Music Video"
+      ],
+      "ai_tools_allowed": [
+        "Any AI tool (must use AI generated shots in each scene)"
+      ],
+      "eligibility": "18+. Films 1-10 min including credits. Must be based on original script and use AI generated shots in each scene.",
+      "entry_fee": "Tiered: Earlybird $25 (May 14) through Final $55 (Jan 21, 2027)",
+      "featured": false,
+      "tags": [
+        "Australia",
+        "Sydney",
+        "LundinStudio",
+        "Rolling deadlines",
+        "Original script"
+      ],
+      "location": "Sydney, Australia",
+      "event_date": "2027-03-18",
+      "created_at": "2026-05-28T08:09:06.075225+00:00",
+      "updated_at": "2026-10-25T16:07:40.237151+00:00",
       "featured_until": null,
       "featured_paid_at": null,
       "organizer_email": null,
@@ -12239,43 +12194,6 @@
       "outreach_status": null
     },
     {
-      "id": "aaron-awards-2027",
-      "name": "AARON Awards 2027",
-      "organizer": "AARON Awards",
-      "description": "The first global awards for creative intelligence, celebrating the fusion of human creativity and AI in advertising and brand innovation. Purpose-built for AI-native creators, solo innovators and boutique AI studios, though traditional agencies may also enter.",
-      "deadline": "2027-02-28",
-      "submission_open": null,
-      "prize": "Recognition across Creative Craft & Innovation and Industry Excellence categories at the AARON Awards show (April 2027); no cash prize stated",
-      "prize_details": [
-        "Creative Craft & Innovation: Best AI Workflow/Production System, Best AI Keyframe & Visual Development, Best Animation, Best AI-Powered Outdoor/OOH, Best Visual Effects, Best Radio & Audio, Best Interactive & Real-Time Experience, Best Speculative Ad, Best AI Artist, Best Emerging AI Artist, Best Hybrid Live Action & Gen AI",
-        "Industry Excellence categories across Automotive, Retail/e-Commerce, FMCG/Beauty, Luxury/Fashion, F&B, Tech, Travel, Entertainment/Sports, Health/Wellness, Utilities/Telecom/Electricity, Non-profit/Social impact, (Financial) Services"
-      ],
-      "url": "https://www.aaronawards.com/",
-      "status": "open",
-      "categories": [
-        "advertising",
-        "commercial"
-      ],
-      "ai_tools_allowed": [],
-      "eligibility": "Open worldwide to AI-native creators, independent artists, boutique AI studios and traditional agencies working in advertising and brand creative.",
-      "entry_fee": "Free (early bird through 15 Jan 2027), then $150 (15 Jan-15 Feb 2027), then $250 (late, 15-28 Feb 2027)",
-      "featured": false,
-      "tags": [
-        "advertising-awards",
-        "brand-innovation"
-      ],
-      "location": null,
-      "event_date": null,
-      "created_at": "2026-11-29T23:40:58.836247+00:00",
-      "updated_at": "2026-11-29T23:40:58.836247+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": null,
-      "organizer_contact_url": "https://www.aaronawards.com/contact",
-      "outreach_sent_at": null,
-      "outreach_status": null
-    },
-    {
       "id": "hkust-ai-film-festival-2027",
       "name": "3rd HKUST AI Film Festival 2027",
       "organizer": "Division of Arts and Machine Creativity, HKUST",
@@ -12314,6 +12232,43 @@
       "organizer_contact_url": null,
       "outreach_sent_at": null,
       "outreach_status": "draft"
+    },
+    {
+      "id": "aaron-awards-2027",
+      "name": "AARON Awards 2027",
+      "organizer": "AARON Awards",
+      "description": "The first global awards for creative intelligence, celebrating the fusion of human creativity and AI in advertising and brand innovation. Purpose-built for AI-native creators, solo innovators and boutique AI studios, though traditional agencies may also enter.",
+      "deadline": "2027-02-28",
+      "submission_open": null,
+      "prize": "Recognition across Creative Craft & Innovation and Industry Excellence categories at the AARON Awards show (April 2027); no cash prize stated",
+      "prize_details": [
+        "Creative Craft & Innovation: Best AI Workflow/Production System, Best AI Keyframe & Visual Development, Best Animation, Best AI-Powered Outdoor/OOH, Best Visual Effects, Best Radio & Audio, Best Interactive & Real-Time Experience, Best Speculative Ad, Best AI Artist, Best Emerging AI Artist, Best Hybrid Live Action & Gen AI",
+        "Industry Excellence categories across Automotive, Retail/e-Commerce, FMCG/Beauty, Luxury/Fashion, F&B, Tech, Travel, Entertainment/Sports, Health/Wellness, Utilities/Telecom/Electricity, Non-profit/Social impact, (Financial) Services"
+      ],
+      "url": "https://www.aaronawards.com/",
+      "status": "open",
+      "categories": [
+        "advertising",
+        "commercial"
+      ],
+      "ai_tools_allowed": [],
+      "eligibility": "Open worldwide to AI-native creators, independent artists, boutique AI studios and traditional agencies working in advertising and brand creative.",
+      "entry_fee": "Free (early bird through 15 Jan 2027), then $150 (15 Jan-15 Feb 2027), then $250 (late, 15-28 Feb 2027)",
+      "featured": false,
+      "tags": [
+        "advertising-awards",
+        "brand-innovation"
+      ],
+      "location": null,
+      "event_date": null,
+      "created_at": "2026-11-29T23:40:58.836247+00:00",
+      "updated_at": "2026-11-29T23:40:58.836247+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": null,
+      "organizer_contact_url": "https://www.aaronawards.com/contact",
+      "outreach_sent_at": null,
+      "outreach_status": null
     },
     {
       "id": "hong-kong-ai-international-film-festival-2027",
@@ -12828,6 +12783,51 @@
       "outreach_status": "draft"
     },
     {
+      "id": "global-ai-music-video-awards-2027",
+      "name": "Global AI Music Video Awards (GAIMVA) 2027",
+      "organizer": "GAIMVA / Festhome",
+      "description": "The first international awards festival dedicated exclusively to AI-generated and AI-assisted music videos. Final deadline April 30, 2027 (Standard $30 tier ends December 31, 2026). Welcomes fully AI-generated, hybrid, experimental, narrative, performance-based, animated, vertical, student-made, and human+AI collaboration works — the widest AI music video category set anywhere.",
+      "deadline": "2027-04-30",
+      "submission_open": null,
+      "prize": "$1,000 prize pool",
+      "prize_details": [
+        "$1,000 total prize pool",
+        "International recognition",
+        "Global stage for AI music video creators",
+        "Categories for vertical, narrative, animated, and experimental music videos"
+      ],
+      "url": "https://filmmakers.festhome.com/en/festival/global-ai-music-video-awards",
+      "status": "open",
+      "categories": [
+        "music-video",
+        "experimental",
+        "vertical",
+        "animated"
+      ],
+      "ai_tools_allowed": [
+        "Any AI tool"
+      ],
+      "eligibility": "Open globally to artists, musicians, directors, filmmakers, editors, students, and creative teams",
+      "entry_fee": "$20 early (closed Jul 10, 2026) / $30 standard (to Dec 31, 2026) / $40 late (to Apr 30, 2027) per category on Festhome; Best AI Music Video requires entering 2+ categories",
+      "featured": false,
+      "tags": [
+        "music-video",
+        "ai-only",
+        "festhome",
+        "international"
+      ],
+      "location": "Global (online)",
+      "event_date": "2027-04-24",
+      "created_at": "2026-07-21T14:30:54.244557+00:00",
+      "updated_at": "2026-11-30T00:40:21.92227+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": "hello@gaimva.com",
+      "organizer_contact_url": null,
+      "outreach_sent_at": null,
+      "outreach_status": null
+    },
+    {
       "id": "bengaluru-short-film-festival-ai-2027",
       "name": "Bengaluru International Short Film Festival — AI Film Category (17th Edition)",
       "organizer": "Bengaluru International Short Film Festival (BISFF)",
@@ -12961,6 +12961,48 @@
       "outreach_status": "draft"
     },
     {
+      "id": "metamorph-tapnow-summer-2027",
+      "name": "MetaMorph x TapNow — Summer Activation",
+      "organizer": "MetaMorph × TapNow",
+      "description": "Fourth and final of four free seasonal AI filmmaking competitions leading to the MetaMorph AI Award 2027; at least 50% of each film must be generated with TapNow on a public canvas.",
+      "deadline": "2027-05-15",
+      "submission_open": "2027-03-16",
+      "prize": "£500 cash plus 20,000 TapNow credits to the seasonal winner (10,000 to runner-up); finalists advance to the MetaMorph Award 2027",
+      "prize_details": [
+        "Opens Mar 16, 2027",
+        "Closes May 15, 2027",
+        "Winner announced May 31, 2027"
+      ],
+      "url": "https://filmfreeway.com/MetaMorphxTapNow",
+      "status": "upcoming",
+      "categories": [
+        "short-film",
+        "experimental"
+      ],
+      "ai_tools_allowed": [
+        "TapNow"
+      ],
+      "eligibility": "Worldwide, free entry. At least 50% of the film must be generated using TapNow with a public canvas.",
+      "entry_fee": "Free",
+      "featured": false,
+      "tags": [
+        "TapNow",
+        "seasonal",
+        "UK",
+        "free-entry"
+      ],
+      "location": "London, UK",
+      "event_date": "2027-05-31",
+      "created_at": "2026-10-21T11:08:41.259029+00:00",
+      "updated_at": "2026-10-21T11:08:41.259029+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": "info@metamorph-award.com",
+      "organizer_contact_url": "https://www.metamorph-award.com/contact",
+      "outreach_sent_at": null,
+      "outreach_status": null
+    },
+    {
       "id": "metamorph-ai-film-award-2027",
       "name": "MetaMorph AI Film Award 2027",
       "organizer": "MetaMorph — founders Ruby Griffiths and Stephan Baum",
@@ -13006,48 +13048,6 @@
       "organizer_contact_url": "https://www.metamorph-award.com/contact",
       "outreach_sent_at": null,
       "outreach_status": "draft"
-    },
-    {
-      "id": "metamorph-tapnow-summer-2027",
-      "name": "MetaMorph x TapNow — Summer Activation",
-      "organizer": "MetaMorph × TapNow",
-      "description": "Fourth and final of four free seasonal AI filmmaking competitions leading to the MetaMorph AI Award 2027; at least 50% of each film must be generated with TapNow on a public canvas.",
-      "deadline": "2027-05-15",
-      "submission_open": "2027-03-16",
-      "prize": "£500 cash plus 20,000 TapNow credits to the seasonal winner (10,000 to runner-up); finalists advance to the MetaMorph Award 2027",
-      "prize_details": [
-        "Opens Mar 16, 2027",
-        "Closes May 15, 2027",
-        "Winner announced May 31, 2027"
-      ],
-      "url": "https://filmfreeway.com/MetaMorphxTapNow",
-      "status": "upcoming",
-      "categories": [
-        "short-film",
-        "experimental"
-      ],
-      "ai_tools_allowed": [
-        "TapNow"
-      ],
-      "eligibility": "Worldwide, free entry. At least 50% of the film must be generated using TapNow with a public canvas.",
-      "entry_fee": "Free",
-      "featured": false,
-      "tags": [
-        "TapNow",
-        "seasonal",
-        "UK",
-        "free-entry"
-      ],
-      "location": "London, UK",
-      "event_date": "2027-05-31",
-      "created_at": "2026-10-21T11:08:41.259029+00:00",
-      "updated_at": "2026-10-21T11:08:41.259029+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": "info@metamorph-award.com",
-      "organizer_contact_url": "https://www.metamorph-award.com/contact",
-      "outreach_sent_at": null,
-      "outreach_status": null
     },
     {
       "id": "ai-toronto-genre-awards-2027",
@@ -13096,50 +13096,6 @@
       "outreach_status": null
     },
     {
-      "id": "london-ai-independent-2027",
-      "name": "London AI Independent",
-      "organizer": "London AI Independent (Sirlute Studios, Canary Wharf)",
-      "description": "New London festival for independent films where AI contributes meaningfully but does not have to dominate the finished work. Rolling monthly deadlines from October 2, 2026 to June 2, 2027, a first screening and director Q&A at Sirlute Studios on October 4, 2026, and the main event on June 19, 2027. Studio-financed films are not eligible.",
-      "deadline": "2027-06-02",
-      "submission_open": "2026-09-27",
-      "prize": "Seven jury awards including Best Film, Best Director and Best Use of AI",
-      "prize_details": [
-        "Best Film, Best Director, Best Screenplay, Best Use of AI",
-        "Best Documentary, Best Animation, Best Experimental Film",
-        "Screening and Q&A at Sirlute Studios, 7 Botanic Square, London E14",
-        "Rolling deadlines roughly every four weeks; notification June 11, 2027"
-      ],
-      "url": "https://filmfreeway.com/LondonAIIndependent",
-      "status": "open",
-      "categories": [
-        "short-film",
-        "documentary",
-        "animation",
-        "experimental"
-      ],
-      "ai_tools_allowed": [
-        "Any AI tools"
-      ],
-      "eligibility": "Independent productions only (no major-studio financing). Short and mid-length films up to 60 minutes. AI must contribute meaningfully to generation, animation, editing, sound or concept. English or English subtitles. Submit via FilmFreeway.",
-      "entry_fee": "See FilmFreeway",
-      "featured": false,
-      "tags": [
-        "london",
-        "uk",
-        "rolling-deadline"
-      ],
-      "location": "London, United Kingdom",
-      "event_date": "2027-06-19",
-      "created_at": "2026-10-03T12:07:52.339684+00:00",
-      "updated_at": "2026-11-07T14:24:38.126137+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": "studio@sirlute.com",
-      "organizer_contact_url": "https://www.sirlutestudios.com/contact",
-      "outreach_sent_at": null,
-      "outreach_status": null
-    },
-    {
       "id": "nyc-indie-cinema-and-ai-2027",
       "name": "NYC Indie Cinema and AI 2027",
       "organizer": "NYC Indie Cinema and AI",
@@ -13180,6 +13136,50 @@
       "featured_paid_at": null,
       "organizer_email": null,
       "organizer_contact_url": "https://filmfreeway.com/NYCIndieCinemaandAI",
+      "outreach_sent_at": null,
+      "outreach_status": null
+    },
+    {
+      "id": "london-ai-independent-2027",
+      "name": "London AI Independent",
+      "organizer": "London AI Independent (Sirlute Studios, Canary Wharf)",
+      "description": "New London festival for independent films where AI contributes meaningfully but does not have to dominate the finished work. Rolling monthly deadlines from October 2, 2026 to June 2, 2027, a first screening and director Q&A at Sirlute Studios on October 4, 2026, and the main event on June 19, 2027. Studio-financed films are not eligible.",
+      "deadline": "2027-06-02",
+      "submission_open": "2026-09-27",
+      "prize": "Seven jury awards including Best Film, Best Director and Best Use of AI",
+      "prize_details": [
+        "Best Film, Best Director, Best Screenplay, Best Use of AI",
+        "Best Documentary, Best Animation, Best Experimental Film",
+        "Screening and Q&A at Sirlute Studios, 7 Botanic Square, London E14",
+        "Rolling deadlines roughly every four weeks; notification June 11, 2027"
+      ],
+      "url": "https://filmfreeway.com/LondonAIIndependent",
+      "status": "open",
+      "categories": [
+        "short-film",
+        "documentary",
+        "animation",
+        "experimental"
+      ],
+      "ai_tools_allowed": [
+        "Any AI tools"
+      ],
+      "eligibility": "Independent productions only (no major-studio financing). Short and mid-length films up to 60 minutes. AI must contribute meaningfully to generation, animation, editing, sound or concept. English or English subtitles. Submit via FilmFreeway.",
+      "entry_fee": "See FilmFreeway",
+      "featured": false,
+      "tags": [
+        "london",
+        "uk",
+        "rolling-deadline"
+      ],
+      "location": "London, United Kingdom",
+      "event_date": "2027-06-19",
+      "created_at": "2026-10-03T12:07:52.339684+00:00",
+      "updated_at": "2026-11-07T14:24:38.126137+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": "studio@sirlute.com",
+      "organizer_contact_url": "https://www.sirlutestudios.com/contact",
       "outreach_sent_at": null,
       "outreach_status": null
     },
