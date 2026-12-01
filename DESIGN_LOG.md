@@ -36,6 +36,86 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-01 — The browse list's empty state, ruled instead of boxed, and told what it knows
+
+**Changed** — `src/components/ContestBrowser.tsx` (the no-results branch, the
+`closed` memo, a module-level `haystack()` the search box and the past shelf now
+share, and an `id` on the past-contests block) and one new block in
+`src/app/globals.css`. 100 insertions, 13 deletions across two files; no new
+dependency, no font, no URL, no data, and no copy change — both sentences the
+note prints are the ones it printed before, re-ranked. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit.
+
+**Was** — type a festival we don't list into the browse search and the answer
+was a card: `#fff` fill, a `#E7E4DC` hairline border, a 12px radius, 56px of
+padding, and the whole thing centred inside the list's own 1500px column at
+1440px. Inside it, a 16px title, a 14px sentence set centred across that full
+measure, and one solid indigo `.btn`.
+
+Three things wrong with it, in rising order.
+
+It is a box, on a page that has been shedding them since 2026-09-22 — the
+subscribe success state, the homepage subscribe band on 10-23, the Ruminatex
+block on 10-25, /submit's success state on 11-01. Every panel on the browse
+page went; this one stayed because nothing renders it until a search fails, so
+no run had looked at it.
+
+It is centred. The only other centred stack on the site is the one the taste
+rules name as the shape to avoid, and at 1440px the sentence "No open contest
+mentions 'sundance'" sat alone in the middle of a 1500px field with 400px of
+white on either side.
+
+And the button was the wrong offer twice over. `Clear filters` is already a
+link in the result-count row 20px above it, so the card's one control was a
+duplicate of a control the reader could already see — and the action it
+performs deletes the thing they just typed. Someone who searched a festival
+name wants to look sideways. The page answered: start over.
+
+**Now** — the ruled note the 404 page has used since 2026-09-13, in the list's
+own column. No fill, no border, no radius. The title leads at 22px Space
+Grotesk 700 (the result-count row directly above already prints "No matches",
+so the note does not repeat the rank as a caption), the sentence follows at
+15px/1.65 `#3E3A33` on a 56ch measure, and the ways out are ranked under the
+404's own `1px solid #1B1916` rule as `.nf-row` rows, each a title, a note and
+an arrow, hairline-separated. The new `.cb-empty-row` only strips a `<button>`
+back to the anchor's shape so a control and two links can share one column.
+
+Three rows, all of them real:
+
+- **Clear the filters** — the existing action, as type, carrying the number it
+  returns you to ("Back to all 85 active contests") rather than asking you to
+  guess.
+- **Look in the past contests (N)** — only when a search term is set and N is
+  above nought.
+- **Submit a contest** — /submit, the one thing the page could not do for you.
+  The submit link is never removed; here it is added where it is most use.
+
+That middle row needed the shelf at the foot of the page to be honest first.
+`closed` ignored every control, the search box included — so searching
+"sundance" gave "No matches" above a drawer labelled **Show past contests
+(222)**, which would have opened 222 rows, none of them the one asked for. The
+text query now reaches it (the status chips and category tabs still do not: the
+shelf is a separate set, not a filtered view of the active one). The same
+search now reads **Show past contests (1)**, and that one row is a genuine
+match the reader could not get to before. At 390px the rows stack as they do on
+the 404 and `✓ no horizontal overflow` holds at both 390px and 375px.
+
+**Inspired by** — Letterboxd's no-results page. It draws no container at all:
+the heading still says what was searched, one plain sentence states the fact,
+and the filter rail stays exactly where it was, so the next move is the list of
+other places to look — films, lists, members, tags, full-text — rather than a
+button that throws the query away. Nothing centred, nothing boxed, and the term
+never leaves the screen. Adapted, not copied: our ways out are our own three,
+in our own `.nf-row` shape.
+
+**Before/after** — `reports/design/2026-12-01-before.png` (1440) and
+`reports/design/2026-12-01-before-390.png`;
+`reports/design/2026-12-01-after.png` (1440, live) and
+`reports/design/2026-12-01-after-390.png` (live).
+
+---
+
 ## 2026-11-30 — /feature's three steps, ruled like the list above them
 
 **Changed** — the `How it works` block in `src/app/feature/page.tsx` (the
