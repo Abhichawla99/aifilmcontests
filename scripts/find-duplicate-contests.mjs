@@ -54,6 +54,15 @@
  *   4. Same organizer + exact deadline + exact event date, across any hosts
  *      (catches one festival listed twice under different domains/names —
  *      e.g. a festival's own domain and a country-specific subdomain).
+ *   5. Same organizer_email + exact deadline, across any hosts/names,
+ *      corroborated by event dates within a few days of each other (a null
+ *      event date on just one side does not disqualify a match, but if
+ *      neither side has one, real name overlap is required instead) —
+ *      catches the case signal 4 misses: three rows for one contest with the
+ *      organizer's name written three different ways but the same contact
+ *      email (see the 2026-11-29 weekly review's Dubai AI Film Award
+ *      finding), without also matching two unrelated regional editions one
+ *      umbrella brand runs from the same inbox.
  * For a full scan, each group picks the "most complete" row to keep — the
  * one with the most non-empty fields — and prints the rest as extras.
  */
@@ -171,6 +180,12 @@ function normalizedOrganizer(o) {
   return String(o || '').trim().toLowerCase()
 }
 
+// A few days apart is close enough for the same event once the organizer's
+// contact email and the deadline already match exactly — see the Dubai set
+// above, where the canonical and 2nd-edition rows' event dates were one day
+// apart due to a data-entry slip, not two different programs.
+const EMAIL_MATCH_MAX_EVENT_DATE_GAP_DAYS = 5
+
 function normalizedDate(d) {
   // Compare calendar dates only (same deadline/event_date string or
   // timestamp), not exact time-of-day — "exact" means the same day.
@@ -217,6 +232,37 @@ function duplicateSignal(a, b) {
       a.deadline && a.deadline === b.deadline &&
       a.event_date && b.event_date && normalizedDate(a.event_date) === normalizedDate(b.event_date)) {
     return 'same organizer+deadline+event date'
+  }
+
+  // Same organizer_email + same exact deadline, regardless of host or how
+  // the free-text organizer name was written each time (a model can write
+  // the same outfit three different ways; a contact email is a key, not
+  // prose). Corroborated by event date, but more loosely than signal 4:
+  // requiring an exact match there is what let the Dubai AI Film Award rows
+  // slip through (2027-01-08 vs 2027-01-09, one day apart, and a third row
+  // with no event date at all), so a gap of a few days is allowed and a
+  // missing event date on just one side does not disqualify the match — the
+  // shared email plus exact deadline is already a strong, specific pairing.
+  // But a shared inbox + deadline alone is not safe when *neither* side has
+  // an event date to corroborate: tested live, "AI Film & Ads Awards India"
+  // and "AI Film Awards Las Vegas" share both team@filmawards.ai and a
+  // 2026-12-31 deadline — one umbrella brand running two distinct regional
+  // editions, both with event_date null, not a duplicate — so that case
+  // falls back to requiring real name overlap instead, the same safeguard
+  // signal 3 uses for "same host" (and correctly still excludes this pair:
+  // "ads"/"india" vs "las"/"vegas" share nothing).
+  const emailA = normalizedOrganizer(a.organizer_email), emailB = normalizedOrganizer(b.organizer_email)
+  if (emailA && emailA.includes('@') && emailA === emailB &&
+      a.deadline && a.deadline === b.deadline) {
+    let eventDatesCorroborate
+    if (a.event_date && b.event_date) {
+      eventDatesCorroborate = daysBetween(a.event_date, b.event_date) <= EMAIL_MATCH_MAX_EVENT_DATE_GAP_DAYS
+    } else if (a.event_date || b.event_date) {
+      eventDatesCorroborate = true
+    } else {
+      eventDatesCorroborate = nameTokenOverlap(a.name, b.name) >= DOMAIN_MATCH_MIN_NAME_OVERLAP
+    }
+    if (eventDatesCorroborate) return 'same organizer_email+deadline'
   }
 
   return null
