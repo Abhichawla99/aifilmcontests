@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo, useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { Contest } from '@/data/contests'
 import ContestCard from './ContestCard'
 import { normalizeCategory, categoryStyles } from '@/lib/theme'
@@ -11,6 +12,13 @@ import { MONEY, PRIZE_IS_A_FIGURE, PrizeFigures } from '@/components/PrizeValue'
 type StatusFilter = 'all' | 'open' | 'upcoming'
 type SortKey = 'deadline' | 'prize' | 'newest'
 type View = 'cards' | 'list'
+
+/* Everything the search box reads on one contest. Named once because the past-contest
+   shelf at the foot of the page now searches the same way the active list does. */
+function haystack(c: Contest): string {
+  return [c.name, c.organizer, c.location, c.prize, ...(c.tags ?? []), ...(c.aiToolsAllowed ?? [])]
+    .filter(Boolean).join(' ').toLowerCase()
+}
 
 const PAGE = 12
 
@@ -248,7 +256,16 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
 
   const openCount = useMemo(() => contests.filter(c => c.status === 'open').length, [contests])
   const upcomingCount = useMemo(() => contests.filter(c => c.status === 'upcoming').length, [contests])
-  const closed = useMemo(() => contests.filter(c => c.status === 'closed'), [contests])
+  /* The shelf ignores the status chips and the category tabs on purpose: it is a
+     separate set, not a filtered view of the active one. It ignored the search box
+     too, which broke it on the one search that needs it — type a festival that has
+     already run and you got "No matches" above a drawer offering all 222 past rows,
+     none of them the one you asked for. The text query now reaches it, so the number
+     on the toggle is the number you get. */
+  const closed = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    return contests.filter(c => c.status === 'closed' && (!needle || haystack(c).includes(needle)))
+  }, [contests, q])
   // Free entry stacks on top of whichever status is selected, so its count is the
   // free contests inside the current status set, not inside the whole directory.
   // Switch from All active to Coming soon and the number moves with it, which is
@@ -271,11 +288,7 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
       // Categories in the database are freeform (the research robot has written 140+
       // distinct strings), so match on the normalized label, not the raw value.
       if (category !== 'all' && !(c.categories ?? []).some(x => normalizeCategory(x).label === categoryStyles[category].label)) return false
-      if (needle) {
-        const hay = [c.name, c.organizer, c.location, c.prize, ...(c.tags ?? []), ...(c.aiToolsAllowed ?? [])]
-          .filter(Boolean).join(' ').toLowerCase()
-        if (!hay.includes(needle)) return false
-      }
+      if (needle && !haystack(c).includes(needle)) return false
       return true
     })
     out.sort((a, b) => {
@@ -449,14 +462,53 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
 
       {/* ── Results ── */}
       {filtered.length === 0 ? (
-        <div style={{ padding: '56px 20px', textAlign: 'center', border: '1px solid #E7E4DC', borderRadius: 12, background: '#fff' }}>
-          <p style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 16, fontWeight: 600, color: '#1B1916', marginBottom: 6 }}>
-            Nothing matches that yet
-          </p>
-          <p style={{ fontSize: 14, color: '#7A7469', marginBottom: 16 }}>
+        /* Not a card: the ruled note the 404 page already uses, in the list's own
+           column. A reader who typed a festival name wants to look sideways, not to
+           have the thing they typed deleted by the only control on offer — so the
+           search term stays on screen and the ways out are ranked under a rule. */
+        <div className="cb-empty">
+          <p className="cb-empty-title">Nothing matches that yet</p>
+          <p className="cb-empty-body">
             {q ? <>No open contest mentions &ldquo;{q}&rdquo;.</> : 'Try widening the filters.'} New ones are added most mornings.
           </p>
-          <button onClick={clear} className="btn">Clear filters</button>
+          <ul className="cb-empty-list">
+            <li>
+              <button type="button" onClick={clear} className="nf-row cb-empty-row">
+                <span>
+                  <span className="nf-row-title">Clear the filters</span>
+                  <span className="nf-row-note">
+                    Back to all {openCount + upcomingCount} active contests
+                  </span>
+                </span>
+                <span className="nf-row-arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </li>
+            {q.trim() !== '' && closed.length > 0 && (
+              <li>
+                <a href="#past-contests" onClick={() => setShowClosed(true)} className="nf-row cb-empty-row">
+                  <span>
+                    <span className="nf-row-title">
+                      Look in the past contests ({closed.length})
+                    </span>
+                    <span className="nf-row-note">
+                      {closed.length === 1 ? 'One closed contest mentions' : `${closed.length} closed contests mention`}{' '}
+                      &ldquo;{q.trim()}&rdquo;
+                    </span>
+                  </span>
+                  <span className="nf-row-arrow" aria-hidden="true">&darr;</span>
+                </a>
+              </li>
+            )}
+            <li>
+              <Link href="/submit" className="nf-row cb-empty-row">
+                <span>
+                  <span className="nf-row-title">Submit a contest</span>
+                  <span className="nf-row-note">Send us the official page of one we are missing</span>
+                </span>
+                <span className="nf-row-arrow" aria-hidden="true">&rarr;</span>
+              </Link>
+            </li>
+          </ul>
         </div>
       ) : groups ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 34 }}>
@@ -491,7 +543,7 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
 
       {/* ── Past contests ── */}
       {closed.length > 0 && (
-        <div style={{ marginTop: 44, borderTop: '1px solid #ECE9E2', paddingTop: 18 }}>
+        <div id="past-contests" style={{ marginTop: 44, borderTop: '1px solid #ECE9E2', paddingTop: 18, scrollMarginTop: 24 }}>
           <button
             onClick={() => setShowClosed(v => !v)}
             className="link-muted"

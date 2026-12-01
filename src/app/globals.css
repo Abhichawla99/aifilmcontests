@@ -672,6 +672,41 @@ img, svg, video, canvas { max-width: 100%; }
   .nf-list { margin-top: 32px; }
 }
 
+/* The browse list's empty state. It borrows .nf-row from the 404 block directly
+   above — same site, same hand, same "here are the ways out" shape — and adds
+   only the note that sits over it. No card: this note lives in the list's own
+   column, between the toolbar's rule and the past-contests rule, so the page
+   keeps its structure when the result count happens to be nought. */
+/* The toolbar's count row directly above already prints "No matches", so this
+   note opens on the title rather than repeating the rank as a caption. */
+.cb-empty { padding: 2px 0 6px; }
+.cb-empty-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px; font-weight: 700; line-height: 1.22;
+  letter-spacing: -0.025em; color: #1B1916;
+}
+.cb-empty-body {
+  margin-top: 8px; max-width: 56ch;
+  font-size: 15px; line-height: 1.65; color: #3E3A33;
+}
+.cb-empty-list { list-style: none; margin: 26px 0 0; padding: 0; border-top: 1px solid #1B1916; }
+.cb-empty-list li { border-bottom: 1px solid #E3DED3; }
+/* A button and a link sit in the same column here, so the button is stripped
+   back to the anchor's own shape rather than carrying any of .btn with it. */
+.cb-empty-row {
+  width: 100%; padding: 14px 0;
+  background: none; border: none; cursor: pointer;
+  text-align: left; font: inherit; color: inherit;
+}
+.cb-empty-row .nf-row-title { font-size: 16px; }
+.cb-empty-row .nf-row-note { font-size: 13.5px; }
+@media (max-width: 560px) {
+  .cb-empty-title { font-size: 19px; }
+  .cb-empty-list { margin-top: 22px; }
+  .cb-empty-row .nf-row-title { font-size: 15px; }
+  .cb-empty-row .nf-row-note { font-size: 13px; }
+}
+
 .err-actions {
   display: flex; align-items: baseline; gap: 18px;
   margin-top: 30px; padding-top: 22px; border-top: 1px solid #E3DED3;
