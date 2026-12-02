@@ -36,6 +36,85 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-02 — A creator's standfirst stops being the whole biography
+
+**Changed** — `src/app/creators/[slug]/page.tsx` only. 23 lines: one import,
+one `splitStandfirst(c.bio)` call, `standfirst={bio.lead}` in place of
+`standfirst={c.bio}`, and a `{bio.rest && <P>…</P>}` block between the band and
+Tagged. No new dependency, no font, no CSS, no URL, no data, and not one word of
+copy changed — every sentence that was on the page is still on the page, in the
+same order. The generated `src/data/contests-snapshot.json` the build rewrites
+was reverted before the commit.
+
+**Was** — `ArticleHeader`'s `standfirst` is a standfirst: the sentence or two
+that say what a page is, set at `clamp(16px, 1.6vw, 19px)` in the tint's own
+colour inside the coloured band. The helper that enforces that, `splitStandfirst`,
+has sat in `ArticleLayout.tsx` since the article shell was built, with a comment
+that says in as many words: *a standfirst is a sentence or two, not the whole
+abstract*. `/guide`, `/topics` and the craft guides all call it. Every other
+caller passes a field that is already short — `tool.description`,
+`loc.description`, `cat.description`.
+
+`/creators/[slug]` passed `c.bio`. The five bios run 433, 498, 569, 580 and 805
+characters, so on all five profiles the entire biography was the standfirst.
+
+On Asi Oren's page that meant ten lines of 19px display prose in `#7C3A31` on
+`#FDEEEC` — the `music-video` tint his slug hashes to — filling the band from the
+title to the hairline. Three things followed from it.
+
+The evidence was buried in the middle of a wall. *"won First Prize at Curious
+Refuge's Feel-Good AI Film Competition (2026)"* — the one fact that makes a
+profile on a contest directory worth having, and a contest we list — sat on line
+seven, mid-sentence, between a tram and a felt-world. On Ruminate X the sentence
+doing the same work is *"AI Film Contests is run by the same creative group, so
+read this profile as a disclosure, not a review"*, which is the single line on
+that page a reader is owed plainly. It was the eleventh line of a tinted block.
+
+It was being read at the wrong setting. Tint text is a label colour — the file
+calls it *"readable label colour on the tint"* — and the Principles say body
+prose is `#3E3A33`. Reading matter does not belong in either the colour or the
+size reserved for the two sentences above it.
+
+And at 390px the band ran a screen and a half deep: the title, then ten lines
+grown to seventeen, then the facts, then the control. The one thing a profile
+page exists to offer — *Visit asioren.com* — was below the fold twice over.
+
+**Now** — the lead the helper returns stays in the band, and the remainder is
+set with the shared `P` component underneath it: 17px/1.75, `#3E3A33`, at the
+700px measure every other piece of prose on the site uses. The split falls on
+whole sentences, so each page keeps a band that introduces the person and a
+paragraph that proves it:
+
+- Asi Oren — band: cinematographer, London, Haaretz, European Press Prize.
+  Below: the Curious Refuge First Prize and the Dior exhibition film.
+- Robert Gaudette — band: Canadian filmmaker, Welland, founder of Nolia Studios.
+  Below: the Runway AI Film Festival Grand Prix and the Omni Best Picture.
+- Ruminate X — band: what the studio makes and where. Below: the pricing and the
+  disclosure.
+- Mathery and Ariel Kotzer split the same way.
+
+The JSON-LD `description` still carries the full `c.bio`, so nothing changed for
+a machine reading the page. `npm run build` exits 0 and `✓ no horizontal
+overflow` holds at 1440px, 390px and 375px.
+
+**Inspired by** — Letterboxd's director pages. `/director/claire-denis/` prints
+one identifying sentence — born, nationality, what she does — then the start of
+the next, and cuts it with a *… more*. The rest of the biography is a click
+away, because the page's weight is meant to go to the films, not to the prose
+about the person. Mubi's cast pages go further still: name, the roles as a short
+list, one pull-quote, then straight into the work. Neither site sets a
+biography as display type. We do not need a truncation control — our bios are a
+paragraph, not an encyclopedia article — but the ranking is the same one, and it
+is the ranking the band was inverting: who they are at display size, what they
+have done at reading size, and the work itself below that.
+
+**Before/after** — `reports/design/2026-12-02-before.png` (1440) and
+`reports/design/2026-12-02-before-390.png`;
+`reports/design/2026-12-02-after.png` (1440, live) and
+`reports/design/2026-12-02-after-390.png` (live).
+
+---
+
 ## 2026-12-01 — The browse list's empty state, ruled instead of boxed, and told what it knows
 
 **Changed** — `src/components/ContestBrowser.tsx` (the no-results branch, the
