@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { ArticleHeader } from '@/components/ArticleLayout'
+import { ArticleHeader, P, splitStandfirst } from '@/components/ArticleLayout'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import InnerLayout from '@/components/InnerLayout'
@@ -59,6 +59,16 @@ export default async function CreatorProfile({ params }: { params: Promise<{ slu
 
   const openCount = (await getAllContests()).filter(x => x.status === 'open').length
 
+  /* The band holds a standfirst: the two or three sentences that say who this
+     person is. Every creator bio here runs 430 to 805 characters — the whole
+     biography, awards and all — and all of it was being set as that standfirst:
+     19px display prose in the tint's own colour, ten lines deep inside a
+     coloured box. The split helper the guide and topic pages have used since
+     they were built keeps the identifying sentences in the band and hands the
+     rest back as body prose. Nothing is dropped; the evidence just moves to
+     reading size and reading ink. */
+  const bio = splitStandfirst(c.bio)
+
   const mailto =
     'mailto:abhixchawla@gmail.com?subject=' +
     encodeURIComponent('Feature me on AI Film Contests')
@@ -95,7 +105,7 @@ export default async function CreatorProfile({ params }: { params: Promise<{ slu
           slug={c.slug}
           kind="Creator"
           title={c.name}
-          standfirst={c.bio}
+          standfirst={bio.lead}
           meta={[c.type === 'studio' ? 'Studio' : 'Filmmaker', c.location, `Featured since ${fmt(c.featuredSince)}`]}
         >
           <a
@@ -108,6 +118,15 @@ export default async function CreatorProfile({ params }: { params: Promise<{ slu
             Visit {c.website.replace(/^https?:\/\//, '').replace(/\/$/, '')} →
           </a>
         </ArticleHeader>
+
+        {/* The rest of the biography, at the site's reading size and measure.
+            This is where the awards and the client work actually live, so it is
+            the half of the text a reader came to check. */}
+        {bio.rest && (
+          <section style={{ marginBottom: 22 }}>
+            <P>{bio.rest}</P>
+          </section>
+        )}
 
         {/* Tags — a fact line under a caption, not a row of chips. See .ctags. */}
         {c.tags.length > 0 && (
