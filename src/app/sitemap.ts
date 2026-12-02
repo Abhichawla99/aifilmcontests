@@ -253,6 +253,7 @@ const TOPICS = [
   'flick-ai-film-festival-2027',
   'ai-film-festival-early-bird-deadlines-2027',
   'film-festivals-that-ban-ai-films-2027',
+  'cascade-greenlight-competition-2026',
   'ai-film-awards-2026-2027',
   'ai-short-film-competitions-2026',
   '1-billion-followers-summit-ai-film-award-2027',
