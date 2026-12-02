@@ -148,6 +148,29 @@ function nameTokenOverlap(nameA, nameB) {
   const union = new Set([...a, ...b]).size
   return shared / union
 }
+
+// Signal 3 only reaches this far after already confirming the same
+// non-platform host and an exact deadline match on the same day — a
+// stronger starting point than the bare name comparison nameTokenOverlap()
+// is built for. When a name reduces to exactly one significant token once
+// generic words are stripped (e.g. "Dubai AI Film Award — 2nd Edition" and
+// "Dubai AI Film Award" both -> just "dubai"), nameTokenOverlap()'s
+// >=2-token guard always returns 0, silently switching the safeguard off
+// for short names, even when both sides reduce to the literal same word.
+// Tested live before settling on "both sides, exactly" rather than "either
+// side, shared": the looser form (one side a single token present anywhere
+// in the other's set) wrongly matches "Reply AI Music Contest" with "Reply
+// AI Film Festival" — the same organizer+deadline false positive signal 4's
+// own comment already warns about ("Reply" is the lone token on the film
+// side; "music" on the other side is real distinguishing content, not
+// noise). Requiring both sides to reduce to the identical single word, with
+// nothing else left to tell them apart, is what the Dubai pair actually
+// has and the Reply pair does not.
+function singleTokenNameMatches(nameA, nameB) {
+  const a = significantTokens(nameA), b = significantTokens(nameB)
+  if (a.size !== 1 || b.size !== 1) return false
+  return [...a][0] === [...b][0]
+}
 const DOMAIN_MATCH_MIN_NAME_OVERLAP = 0.5
 
 function daysBetween(a, b) {
@@ -215,8 +238,10 @@ function duplicateSignal(a, b) {
       a.deadline && a.deadline === b.deadline) {
     // Same host + same deadline can still be two unrelated programs (e.g. a
     // company running both a music and a film challenge), so also require
-    // their names to actually overlap.
-    if (nameTokenOverlap(a.name, b.name) >= DOMAIN_MATCH_MIN_NAME_OVERLAP) return 'same domain+deadline'
+    // their names to actually overlap — or, for a short name that reduces
+    // to one word, that one word being shared (see singleTokenNameMatches).
+    if (nameTokenOverlap(a.name, b.name) >= DOMAIN_MATCH_MIN_NAME_OVERLAP ||
+        singleTokenNameMatches(a.name, b.name)) return 'same domain+deadline'
   }
 
   // Same organizer + same exact deadline + same exact event date, regardless
