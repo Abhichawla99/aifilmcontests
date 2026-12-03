@@ -129,6 +129,24 @@ export const creators: Creator[] = [
     contests: ['curious-refuge-feelgood-2026'],
     featuredSince: '2026-11-28',
   },
+  {
+    slug: 'hal-watmough',
+    name: 'Hal Watmough',
+    type: 'filmmaker',
+    location: 'London Area, United Kingdom',
+    website: 'https://www.edit9.co.uk',
+    oneLiner: 'BAFTA-winning filmmaker whose AI short "LATE" won the world\'s first AI animation competition.',
+    bio:
+      'Hal Watmough is a BAFTA-winning filmmaker based in the London area who has spent over 20 years crafting stories, producing more than 300 hours of film and TV and receiving BAFTA, RTA, NTA, Grierson, Rose D\'Or and Broadcast awards. ' +
+      'His first AI-driven short, LATE, won 1st place and $10,000 at Curious Refuge and Promise Studios\' AI Animation Competition (2026), the world\'s first competition of its kind. ' +
+      'He now runs the AI content studio Edit9, developing shorts, pitch trailers and documentaries that blend human performance with generative tools.',
+    tags: ['ai-film', 'animation', 'bafta', 'london', 'edit9'],
+    workLinks: [
+      { title: 'LATE', url: 'https://www.youtube.com/watch?v=LoahOtY6R30' },
+    ],
+    contests: ['curious-refuge-animation-2026'],
+    featuredSince: '2026-12-03',
+  },
 ]
 
 export function getCreator(slug: string): Creator | undefined {
