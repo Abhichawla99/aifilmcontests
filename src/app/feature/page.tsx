@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getContestsByStatus } from '@/lib/contests-db'
+import { daysUntilDeadline, formatDeadline, timeLeftPhrase } from '@/lib/deadline'
 import { getConfirmedSubscriberCount } from '@/lib/subscribers'
 import InnerLayout from '@/components/InnerLayout'
 
@@ -26,25 +27,42 @@ function payUrl(contestId: string) {
 }
 
 /* The picker speaks the same deadline language as every card on the site:
-   the figure is what remains, the date beneath it is the proof. */
-function timeLeft(deadline: string) {
-  const diff = new Date(deadline).getTime() - Date.now()
-  if (diff <= 0) return { label: 'closing', days: 0 }
-  const days = Math.floor(diff / 86_400_000)
-  if (days >= 1) return { label: `${days} ${days === 1 ? 'day' : 'days'} left`, days }
-  const hours = Math.floor(diff / 3_600_000)
-  return { label: `${hours} ${hours === 1 ? 'hour' : 'hours'} left`, days: 0 }
+   the figure is what remains, the date beneath it is the proof — which is what
+   the CSS for this column has always said it was. It used to say it with its
+   own arithmetic, and that arithmetic was the one src/lib/deadline.ts exists to
+   replace: `new Date('2026-12-05')` is midnight UTC, so flooring the difference
+   lost a day on every row (Dec 5 read "1 day left" while the ticker at the top
+   of the same site read "2d"), tomorrow read "17 hours left" out of a date that
+   holds no hour, and today and last week both read "closing". It now asks the
+   shared helper, like ContestCard and FeaturedSpotlight — including the sample
+   card this page displays ten lines above the list. */
+function deadlineLines(deadline: string) {
+  const days = daysUntilDeadline(deadline)
+  const left = timeLeftPhrase(days)
+  const date = formatDeadline(deadline)
+  // Past its day, a row stops counting down to nothing and leads with the date,
+  // captioned, exactly as a card does.
+  return left
+    ? { figure: left, caption: date, urgent: days <= 7 }
+    : { figure: date, caption: 'Deadline', urgent: false }
 }
 
-const shortDate = (d: string) =>
-  new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-
 /* Contests arrive sorted by deadline. Month rules are the only wayfinding in a
-   list this long, and they are what make the sort order visible at all. */
+   list this long, and they are what make the sort order visible at all. The
+   label is read off the date string's own numerals, for the same reason
+   formatDeadline is: parsed as an instant, a deadline of 2026-12-01 is midnight
+   UTC, which is still November 30 west of Greenwich — and a row dated DEC 1 was
+   filing itself under a NOVEMBER 2026 rule. */
+function monthLabel(deadline: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(deadline.trim())
+  const d = m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12)) : new Date(deadline)
+  return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
+
 function byMonth<T extends { deadline: string }>(list: T[]) {
   const out: [string, T[]][] = []
   for (const c of list) {
-    const label = new Date(c.deadline).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    const label = monthLabel(c.deadline)
     const last = out[out.length - 1]
     if (last && last[0] === label) last[1].push(c)
     else out.push([label, [c]])
@@ -166,18 +184,18 @@ export default async function FeaturePage({ searchParams }: { searchParams: Prom
                       </h3>
                       <div className="feat-list">
                         {list.map(c => {
-                          const t = timeLeft(c.deadline)
+                          const d = deadlineLines(c.deadline)
                           return (
                             <Link
                               key={c.id}
                               href={`/feature?contest=${encodeURIComponent(c.id)}`}
-                              className={`feat-row${t.days <= 7 ? ' feat-urgent' : ''}`}
+                              className={`feat-row${d.urgent ? ' feat-urgent' : ''}`}
                             >
                               <span className="feat-name">{c.name}</span>
                               <span className="feat-org">{c.organizer}</span>
                               <span className="feat-when">
-                                <span className="feat-left">{t.label}</span>
-                                <span className="feat-date">{shortDate(c.deadline)}</span>
+                                <span className="feat-left">{d.figure}</span>
+                                <span className="feat-date">{d.caption}</span>
                               </span>
                               <span className="feat-go" aria-hidden="true">→</span>
                               <span className="sr-only">Feature this contest</span>
