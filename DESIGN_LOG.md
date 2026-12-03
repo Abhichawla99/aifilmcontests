@@ -36,6 +36,100 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-03 — /feature's picker reads its deadlines the way the rest of the site does
+
+**Changed** — `src/app/feature/page.tsx` only. 35 lines in, 17 out: one import,
+the page's private `timeLeft()` and `shortDate()` replaced by a
+`deadlineLines()` that calls the shared `daysUntilDeadline` / `timeLeftPhrase` /
+`formatDeadline`, the row using it, and `byMonth`'s label read off the date
+string's own numerals. Not one line of CSS, no new dependency, no font, no URL,
+no data, no copy. The generated `src/data/contests-snapshot.json` the build
+rewrites was reverted before the commit.
+
+**Was** — `/feature` is the page somebody is on when they are about to pay $49.
+Below the price sits "Pick your contest": all 76 open contests, closing soonest
+first, each row carrying the deadline in the column the stylesheet describes,
+in as many words, as *"the deadline, set exactly as it is on a card: the figure
+is what remains, the date beneath it is the proof."*
+
+The stylesheet was telling the truth. The JavaScript above it was not. The page
+had its own deadline arithmetic — and it was precisely the arithmetic
+`src/lib/deadline.ts` was written to delete, reproduced in full, a year's worth
+of reasoning reinvented wrong:
+
+```
+             /feature said          the rest of the site said
+2026-12-02   closing · Dec 2        Dec 2, 2026 · DEADLINE
+2026-12-03   closing · Dec 3        Closes today · Dec 3, 2026
+2026-12-04   17 hours left          1 day left
+2026-12-05   1 day left             2 days left
+2026-12-10   6 days left            7 days left
+2027-01-31   58 days left           59 days left
+```
+
+Three faults, and the first is the one that matters.
+
+**Every count was a day short.** `new Date('2026-12-05')` is midnight UTC — the
+*start* of the deadline day, not the end of it — and `Math.floor` on that
+difference drops the day the contest actually closes. So every row in the list
+was early, in the direction that makes a contest look more urgent than it is.
+This was not a subtle disagreement. The site's own ticker, across the top of the
+homepage, read **2d DEC 5** for the JIFF competition at the same moment this
+list read **1 day left**. And ten lines above the list, `/feature` displays a
+real `ContestCard` as a sample of what a featured contest gets — *"this is
+exactly what a featured contest gets"* — and that card, being a card, used the
+shared helper and got it right. The page contradicted the component it was
+holding up as the product.
+
+**"17 hours left" was never in the data.** Every `deadline` in the table is a
+bare `YYYY-MM-DD`. There is no hour in it. The hour was an artefact of the parse,
+and `deadline.ts` says so in its header comment: *"A date-only deadline cannot
+support an hour; the precision was an artefact of the parse."*
+
+**"closing" did the work of a number.** It landed on the day a contest closes —
+the most urgent row on the page — and it landed identically on rows whose day
+had already gone. The vaguest word in the column, reserved for the two moments
+that needed the column to be exact.
+
+**Now** — the row asks the shared helper, like `ContestCard` and
+`FeaturedSpotlight` do. "Closes today" on the day. "2 days left" for Dec 5,
+which is what the ticker says. Past its day, the row stops counting down to
+nothing and leads with the date itself under a `DEADLINE` caption — the exact
+fallback `ContestCard` already uses, and the reason `timeLeftPhrase` returns
+null rather than a phrase. The burnt-orange urgency ink follows the corrected
+count, so a contest eight real days out is no longer painted as closing within
+seven.
+
+The month rules got the same treatment. `byMonth` was formatting that same
+midnight-UTC instant in the reader's timezone, which means a contest with a
+Dec 1 deadline, read anywhere west of Greenwich, filed itself under a **NOVEMBER
+2026** heading while its own row printed **DEC 1, 2026**. Now the label is built
+from the string's numerals in UTC, like `formatDeadline`.
+
+**Why this and not something prettier** — the design log is thirty entries of
+making one fact read correctly at a time, and the deadline is the fact this site
+exists to carry. A number that is wrong by one is worse than a number that is
+ugly: a filmmaker who plans around "1 day left" and a buyer who pays $49 against
+a list that disagrees with the ticker both have a reason not to come back. There
+was nothing to design here. The design was already written down in the
+stylesheet; the fix was making the code say what the CSS had been claiming.
+
+**Inspiration** — Metrograph's calendar strip, which runs the next two weeks as
+a row of numerals with the weekday above each. Today is picked out in red and
+the days with no programming go grey, but the *shape* of every cell is identical:
+a weekday and a number, never a word standing in for a date. Nothing in that
+strip is ever vague, and that is what makes it scannable at a glance. Our picker
+was three rows reading "closing" and a fourth reading "1 day left"; it now has
+one shape in every row, a figure over its date, and the ink is the only thing
+that changes.
+
+**Before / after** — `reports/design/2026-12-03-before.png`,
+`reports/design/2026-12-03-before-desktop.png`,
+`reports/design/2026-12-03-after.png`,
+`reports/design/2026-12-03-after-desktop.png`.
+
+---
+
 ## 2026-12-02 — A creator's standfirst stops being the whole biography
 
 **Changed** — `src/app/creators/[slug]/page.tsx` only. 23 lines: one import,
