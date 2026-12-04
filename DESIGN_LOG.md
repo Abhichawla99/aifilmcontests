@@ -36,6 +36,105 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-04 — The day count stops fusing its ones
+
+**Changed** — one declaration in each of seven places, plus the note that
+explains them. `fontVariantNumeric: 'tabular-nums'` → `'proportional-nums'` on
+`ContestCard`'s days-left figure, `FeaturedSpotlight`'s figure,
+`ContestBrowser`'s right-hand `11d left` column and the contest page's 26px
+headline; `font-variant-numeric` on `.cbg-count`, `.tick-days` and `.feat-left`
+in `globals.css`. Twelve lines of comment under the heading "Counting down" in
+`globals.css`, which the other six sites point at. No colour, no size, no
+spacing, no copy, no data, no URL, no dependency, no font. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit.
+
+**Was** — the homepage, this morning, with eleven contests closing inside a week:
+
+```
+CLOSING THIS WEEK  ·  11
+```
+
+and that `11`, at 12px in muted burnt orange, printed as **one mark with an
+unbroken bar through it**. Not tight. Fused. A reader scanning the page could
+not tell eleven from one struck-out digit without stopping and looking twice.
+
+The cause is a single glyph, and it took a test page to pin down rather than a
+guess. Space Grotesk's **tabular** `1` is a slab-footed figure — drawn with a
+foot serif so a lone `1` does not look lost inside a monospaced slot — and that
+foot runs the full width of the slot. Set two of them side by side and the feet
+touch, with no gap left to touch across. Rendered the same string at five
+tracking values and three stylistic sets before settling:
+
+```
+font-variant-numeric   letter-spacing     "11 days left"
+tabular-nums           -0.01em            fused
+tabular-nums            0                 fused
+tabular-nums            0.02em            fused
+tabular-nums            0.04em            fused
+tabular-nums            0.06em            fused
+tabular + ss01/02/03   -0.01em            fused (Google's static cut
+                                           exposes no alternate figures)
+proportional-nums      -0.01em            two ones, read at a glance
+```
+
+Letter-spacing is the obvious reach and it is the wrong one: in `tnum` the
+advance is fixed, the foot fills it, and extra tracking pushes the *pair* apart
+without opening the seam between them. Proportional figures were the only lever
+CSS has here, because the proportional `1` is a plain narrow upright with no
+foot at all.
+
+So the question became where tabular is actually earning its keep. The
+Principles say "tabular figures wherever numbers **stack**", and that is right —
+a prize column, a spec table, the three hero figures all line up and should.
+But a countdown does not stack. `Closes today`, `1 day left`, `11 days left` are
+sentences of three different lengths, set right-aligned, so their digits sit in
+a different place on every row no matter which figures they use. Tabular bought
+nothing there and cost the number its legibility, every day a count had two ones
+in it — the 11th through the 19th of a contest's last three weeks, and the 11th,
+12th and so on of every bucket tally.
+
+**Now** — the figure is proportional in the seven places the site counts down: a
+card, the featured spotlight, the browse list's column, the bucket heading (which
+`/feature` reuses for its month groups), the ticker chip, `/feature`'s picker row
+and the contest page's 26px headline. Everything else is untouched.
+The date beneath each figure is still tabular, and deliberately so: `/feature`'s
+own comment says the date column scans vertically, and the contest page's says
+its three dates were made to column together. Those stay. The
+comment above `.feat-when` was amended to say which of its two lines is which,
+rather than left claiming both are tabular.
+
+The single `1` improved too, which was not the point but is the better tell:
+`1 day left` on a card used to set a wide slab-footed digit that read closer to
+a `7` with a bar than to a one, and now sets a narrow upright that sits in the
+phrase like a letter.
+
+**Inspired by** — Metrograph's calendar strip, which is nothing but two-digit
+day numbers in a row of cells: `16 17 18`, each large, each in its own box.
+Every one of them is countable in the time it takes to glance, because the face
+they set it in gives `1` a plain upright with no foot, so a two-digit day can
+never read as one mark. Their figures *are* the interface, so the glyph is not
+allowed to be ambiguous. Ours is the same job at a twentieth of the size: the
+days-left count is the one number on a card that decides whether somebody
+clicks today or next week.
+
+**Verified** — `npm run build` exit 0. Both widths clean, `✓ no horizontal
+overflow (390px in 390px)` on `/`, `/feature`, `/submit` and
+`/contests/florence-ai-festival-2026`. Checked the live render at each of the
+seven sites rather than trusting the grep: the homepage ticker (`1d`), the
+spotlight (`1 day left`), the bucket heading (`· 11`), six cards at 1440px and
+three at 390px, `/feature`'s picker, and `/contests/florence-ai-festival-2026`,
+which is eleven days out today and whose headline now reads `11 days left` with
+two visible ones. The hero's `74 / 6 / $2.2M+` and every prize figure are
+unchanged and still tabular.
+
+**Before/after** — `reports/design/2026-12-04-before.png` and
+`-after.png` (1440px, the browse grid with the fused `· 11` heading and six
+`1 day left` cards); `-before-390.png` and `-after-390.png` (390px, the same
+cards).
+
+---
+
 ## 2026-12-03 — /feature's picker reads its deadlines the way the rest of the site does
 
 **Changed** — `src/app/feature/page.tsx` only. 35 lines in, 17 out: one import,
