@@ -255,6 +255,7 @@ const TOPICS = [
   'film-festivals-that-ban-ai-films-2027',
   'cascade-greenlight-competition-2026',
   'hong-kong-ai-international-film-festival-2027',
+  'free-ai-film-contests-2027',
   'ai-film-awards-2026-2027',
   'ai-short-film-competitions-2026',
   '1-billion-followers-summit-ai-film-award-2027',
