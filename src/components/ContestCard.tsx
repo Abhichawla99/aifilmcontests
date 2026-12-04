@@ -183,7 +183,10 @@ export default function ContestCard({ contest }: { contest: Contest }) {
             <div style={{
               fontSize: 13, fontWeight: 700,
               fontFamily: 'Space Grotesk, sans-serif',
-              fontVariantNumeric: 'tabular-nums',
+              /* Proportional, unlike the date beneath it: see "Counting down"
+                 in globals.css. "11 days left" is a sentence, and Space
+                 Grotesk's tabular 1 fuses with the 1 next to it. */
+              fontVariantNumeric: 'proportional-nums',
               letterSpacing: '-0.01em',
               lineHeight: 1.15,
               color: isClosed ? '#8B867C' : isUrgent ? '#C2410C' : '#1B1916',

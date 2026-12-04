@@ -79,7 +79,8 @@ export default function FeaturedSpotlight({ contest }: { contest: Contest }) {
             <span style={{
               fontFamily: 'Space Grotesk, sans-serif', fontSize: 'clamp(18px, 2.2vw, 22px)', fontWeight: 700,
               color: isUrgent ? '#C2410C' : '#1B1916',
-              letterSpacing: '-0.02em', lineHeight: 1.2, fontVariantNumeric: 'tabular-nums',
+              /* Proportional: see "Counting down" in globals.css. */
+              letterSpacing: '-0.02em', lineHeight: 1.2, fontVariantNumeric: 'proportional-nums',
             }} suppressHydrationWarning>
               {left ?? formatDeadline(contest.deadline)}
             </span>

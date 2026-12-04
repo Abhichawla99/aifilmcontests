@@ -470,7 +470,9 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
                   <div style={{
                     fontFamily: 'Space Grotesk, sans-serif',
                     fontSize: 26, fontWeight: 700, lineHeight: 1.1,
-                    letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums',
+                    /* Proportional, unlike the two dates beneath it: see
+                       "Counting down" in globals.css. */
+                    letterSpacing: '-0.02em', fontVariantNumeric: 'proportional-nums',
                     color: isClosed ? '#8B867C' : isUrgent ? '#C2410C' : '#1B1916',
                   }}>
                     {isOpen && dl > 0 ? `${dl} day${dl !== 1 ? 's' : ''} left` : isOpen && dl <= 0 ? 'Closes today' : formatDeadline(contest.deadline)}

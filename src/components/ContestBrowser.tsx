@@ -208,7 +208,8 @@ function Row({ c }: { c: Contest }) {
       <RowPrize text={c.prize} color={tint.text} />
       <span style={{
         fontSize: 12.5, fontWeight: 700, fontFamily: 'Space Grotesk, sans-serif',
-        fontVariantNumeric: 'tabular-nums', textAlign: 'right', whiteSpace: 'nowrap',
+        /* Proportional: see "Counting down" in globals.css. */
+        fontVariantNumeric: 'proportional-nums', textAlign: 'right', whiteSpace: 'nowrap',
         color: c.status !== 'open' ? '#8B867C' : urgent ? '#C2410C' : '#3E3A33',
         minWidth: 76,
       }}>

@@ -95,7 +95,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .tick-urgent .dot { background: #C2410C; }
 .tick-name { font-size: 12.5px; color: #5E594F; transition: color 0.15s ease; }
 .tick-item:hover .tick-name { color: #1B1916; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #C9C4B8; }
-.tick-days { font-size: 12.5px; font-weight: 600; color: #1B1916; font-variant-numeric: tabular-nums; }
+.tick-days { font-size: 12.5px; font-weight: 600; color: #1B1916; font-variant-numeric: proportional-nums; }
 .tick-urgent .tick-days { color: #C2410C; }
 .tick-date {
   font-size: 10.5px; font-weight: 500; color: #7A7469;
@@ -1105,9 +1105,21 @@ img, svg, video, canvas { max-width: 100%; }
   letter-spacing: 0.09em;
   color: #1B1916;
 }
+/* ── Counting down, in proportional figures ─────────────────────────────────
+   Every number the site counts *down* — "11 days left", "11d", the "· 11" on a
+   deadline bucket — is set in proportional figures, while every date, prize and
+   table figure stays tabular. The reason is one glyph. Space Grotesk's tabular
+   `1` is a slab-footed figure drawn to fill a monospaced slot, and its foot
+   runs the full width of that slot, so two of them abut: "11" prints as one
+   mark with an unbroken bar through it, and no amount of letter-spacing pulls
+   them apart (0.06em still fuses them — the advance is fixed, the foot fills
+   it). The proportional `1` is a plain upright with no foot and reads as two
+   marks at once. Tabular earns its keep in a column of figures that line up;
+   a countdown is a sentence with a number in it, right-aligned, of a length
+   that changes every day, so nothing columns and the fusing is pure cost. */
 .cbg-count {
   flex: none;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: proportional-nums;
   color: #8B867C;
 }
 .cbg-count::before {
@@ -1481,7 +1493,8 @@ img, svg, video, canvas { max-width: 100%; }
   color: #8B867C;
 }
 /* The deadline, set exactly as it is on a card: the figure is what remains,
-   the date beneath it is the proof. Tabular so the column scans vertically. */
+   the date beneath it is the proof. The date is tabular so the column scans
+   vertically; the figure above it is not — see "Counting down" above. */
 .feat-when {
   grid-column: 2;
   grid-row: 1 / span 2;
@@ -1494,7 +1507,8 @@ img, svg, video, canvas { max-width: 100%; }
   font-family: 'Space Grotesk', sans-serif;
   font-size: 13px;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  /* Proportional: see "Counting down" above. The date under it stays tabular. */
+  font-variant-numeric: proportional-nums;
   color: #3E3A33;
 }
 .feat-urgent .feat-left { color: #C2410C; }
