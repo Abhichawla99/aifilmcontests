@@ -147,6 +147,24 @@ export const creators: Creator[] = [
     contests: ['curious-refuge-animation-2026'],
     featuredSince: '2026-12-03',
   },
+  {
+    slug: 'gabriela-cardona-walther',
+    name: 'Gabriela Cardona Walther',
+    type: 'filmmaker',
+    location: 'Tijuana, Mexico & San Diego, California, USA',
+    website: 'https://www.hausumedia.com',
+    oneLiner: 'Mixed-media artist and Hausu Media co-founder whose AI film "The Afterlife of Aphrodite" screened at the Bochnia International AI Film Festival.',
+    bio:
+      'Gabriela Cardona Walther is a Mexican mixed-media artist based on the Tijuana–San Diego border, where she co-founded the production and content studio Hausu Media in 2019. ' +
+      'Her short film The Afterlife of Aphrodite, a mythic reflection on memory and the feminine, earned an Official Selection cinema screening at the Bochnia International AI Film Festival (BIAIFF) 2026 and has drawn multiple festival nominations. ' +
+      'She graduated with a degree in Graphic Design from the Autonomous University of Baja California, and her documentary work has also been selected as a finalist at the Reply AI Film Festival in Venice, Italy.',
+    tags: ['ai-film', 'mixed-media', 'tijuana', 'san-diego', 'hausu-media'],
+    workLinks: [
+      { title: 'The Afterlife of Aphrodite', url: 'https://www.hausumedia.com/theafterlifeofaphrodite' },
+    ],
+    contests: ['bochnia-ai-film-festival-2026'],
+    featuredSince: '2026-12-04',
+  },
 ]
 
 export function getCreator(slug: string): Creator | undefined {
