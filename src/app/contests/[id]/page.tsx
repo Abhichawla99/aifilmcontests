@@ -415,16 +415,49 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
                 <PrizeValue
                   text={contest.prize}
                   color={tint.text}
-                  gap={contest.prizeDetails?.length ? 16 : 0}
+                  gap={contest.prizeDetails?.length ? 10 : 0}
                 />
+                {/* The prize breakdown, set as a breakdown of the prize.
+                    288 of 309 contests carry one, so this list is on nearly
+                    every contest page. It was set at 14px in body ink with a
+                    full-measure `1px solid #ECE9E2` between items — the exact
+                    hairline Section draws above PRIZE, WHO CAN ENTER and AI
+                    TOOLS ALLOWED. Four rules of the same weight, colour and
+                    length ran down the column, and the only thing saying which
+                    of them opened a new section was a 10px caption. "Audience
+                    Award" and "Best Use of AI Award" read as two more unlabelled
+                    sections rather than as the two awards the €10,000 above them
+                    is split into.
+
+                    Two things carry the nesting now. The rules are inset 16px
+                    and a step lighter than Section's, so they are visibly
+                    contained by the full-measure rule above; and the type drops
+                    to 13.5px in the quieter ink, which is the move ToolsAllowed
+                    below already makes for instances of a rule. Mubi sets a
+                    film's award breakdown exactly this way — "Cannes Film
+                    Festival" in body ink, "2021 | 3 wins including: Best
+                    Screenplay" one size and one ink-step under it, no rule
+                    between them at all.
+
+                    Tabular figures go. They are for columns of numbers that
+                    stack; these are sentences with money inside them at a
+                    different position on every line ("Jury Award: €3,000",
+                    "All selected filmmakers: €250 + travel"), so the monospaced
+                    slots bought nothing and cost the prose its fit. Held to a
+                    measure for the same reason the prize sentence above it is:
+                    the Screenvision breakdown is 103 characters and would
+                    otherwise run the full column at 13.5px. No item is
+                    reordered, shortened or dropped. */}
                 {contest.prizeDetails && contest.prizeDetails.length > 0 && (
-                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
+                  <ul style={{
+                    listStyle: 'none', display: 'flex', flexDirection: 'column',
+                    marginLeft: 16, maxWidth: '56ch',
+                  }}>
                     {contest.prizeDetails.map((detail, i) => (
                       <li key={i} style={{
-                        fontSize: 14, color: '#3E3A33', lineHeight: 1.5,
-                        padding: '9px 0',
-                        borderTop: i === 0 ? 'none' : '1px solid #ECE9E2',
-                        fontVariantNumeric: 'tabular-nums',
+                        fontSize: 13.5, color: '#5B574F', lineHeight: 1.6,
+                        padding: '7px 0',
+                        borderTop: i === 0 ? 'none' : '1px solid #EFECE5',
                       }}>
                         {detail}
                       </li>
