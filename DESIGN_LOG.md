@@ -36,6 +36,88 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-05 — The prize breakdown, nested under the prize instead of ruled like a section
+
+**Changed** — one block in `src/app/contests/[id]/page.tsx`, the prize detail
+list, plus the comment that explains it. Rules inset 16px and lightened from
+`#ECE9E2` to `#EFECE5`; type from 14px/`#3E3A33` to 13.5px/`#5B574F`; row
+padding 9px → 7px and line-height 1.5 → 1.6; `fontVariantNumeric:
+'tabular-nums'` removed; `maxWidth: '56ch'` added; the gap between the prize
+value and the list, 16 → 10. No colour outside the existing palette, no
+copy, no data, no URL, no dependency, no font. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit.
+
+**Was** — 288 of the 309 contests in the snapshot carry a prize breakdown, so
+this list is on very nearly every contest page. It was separating its items
+with `1px solid #ECE9E2` at full measure — the exact hairline `Section` draws
+above PRIZE, WHO CAN ENTER and AI TOOLS ALLOWED — at body size in body ink.
+Berlin AI Film Festival this morning:
+
+```
+────────────────────────────────────────   Section rule
+PRIZE
+TBA
+
+Awards across categories
+────────────────────────────────────────   li border
+Best Full AI Film
+────────────────────────────────────────   li border
+Best Mixed AI Film
+
+────────────────────────────────────────   Section rule
+WHO CAN ENTER
+```
+
+Four rules of the same weight, the same colour and the same length, and the
+only thing saying which of them opened a new section was a 10px caption. So
+"Best Full AI Film" read as a third unlabelled section sitting between PRIZE
+and WHO CAN ENTER, rather than as one of the three awards the prize above it
+is split into. The 16px gap under the value made it worse: the list was
+further from the thing it belongs to than from the section that follows it.
+
+**Now** — two things carry the nesting, and neither is a new material. The
+rules are inset 16px and one step lighter than `Section`'s, so they are
+visibly contained by the full-measure rule above rather than peers of it; and
+the type drops one size into the quieter ink. That second move is already this
+page's idiom — `ToolsAllowed`, directly below, sets named tools as "instances
+of the rule, not more rules" by exactly the same two steps (2026-10-19). The
+gap to the value closes to 10, so the breakdown sits with what it breaks down.
+
+Tabular figures go. They are for columns of numbers that stack, and these
+items are sentences with money at a different position on every line — "Jury
+Award: €3,000", "All selected filmmakers: €250 + travel/accommodation". The
+monospaced slots bought no alignment and cost the prose its fit. (Second day
+running that this site has found tabular figures doing harm where nothing
+stacks; the 12-04 entry has the Space Grotesk `11` case.) Held to 56ch for the
+same reason the prize sentence above it already is: The One Show's longest
+breakdown item is 148 characters and would otherwise run the full 1030px
+column at 13.5px.
+
+**Looked at** — Mubi's film pages set an award breakdown with no rule between
+the parts at all: the awarding body ("Cannes Film Festival") in body ink, and
+"2021 | 3 wins including: Best Screenplay" one size and one ink-step beneath
+it. Nothing but size and colour says the lower line belongs to the upper one,
+and it is unmistakable. Metrograph does the same thing one level up — a film's
+director, year, runtime and format run as a single quieter line under the
+title, unruled and unweighted. Both sites spend their rules on separating
+programmes, not on separating a fact from its own detail. Ours were spending
+them on both at once.
+
+**Checked** — Berlin AI Film Festival (3 short items) and The One Show 2027
+(4 items, three of which wrap on a phone) at 1440px and at 390px. On a phone
+the rules still reach the right edge, since 56ch is wider than the 310px
+measure, but the 16px inset on the left and the lighter tint keep the group
+legible against the full-measure section rule that follows it. No horizontal
+overflow at either width.
+
+**Before/after** — `reports/design/2026-12-05-before.png`,
+`reports/design/2026-12-05-before-390.png`,
+`reports/design/2026-12-05-after.png`,
+`reports/design/2026-12-05-after-390.png`.
+
+---
+
 ## 2026-12-04 — The day count stops fusing its ones
 
 **Changed** — one declaration in each of seven places, plus the note that
