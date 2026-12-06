@@ -36,6 +36,102 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-06 — The past-contest archive, as a row instead of a disclosure arrow
+
+**Changed** — the `#past-contests` block at the foot of
+`src/components/ContestBrowser.tsx`, and one new CSS section in
+`globals.css`. 93 lines changed across two files, 25 of the additions being
+the comment block in the stylesheet. One new rule set (`.bb-archive`,
+`.bb-archive-name`, `.bb-archive-count`, `.bb-archive-mark`) and four lines
+in a new `@media (max-width: 620px)` block. No new colour, face, dependency,
+route, copy or data. The generated `src/data/contests-snapshot.json` the
+build rewrites was reverted before the commit.
+
+**Was** — 230 of the 309 contests in the directory are past, and the way into
+them was this, measured on the live page at 1440px:
+
+```
+───────────────────────────────────────────────────────────  rule, 1112px
+▶ Show past contests (230)                                   172.2px wide
+```
+
+A 13px line in `#7A7469` led by a `▶` the browser draws 7.4px wide, under a
+hairline running the browser's full 1112px. Directly above it, the next
+twelve *active* contests are opened by a 24px-padded indigo button with
+`12 of 77` set in tabular figures underneath it. The larger set had the
+smaller control by a wide margin, the only thing marking the control as a
+control was a glyph at 7px, and the number that says how much is in there —
+230, the single most useful fact about the shelf — was in brackets at the end
+of a muted sentence, at the same 13px as the words around it.
+
+The 172px also meant the target was 172px. The rule above it is 1112px and
+the rows it opens are 1112px; the thing between them was a sixth of that.
+
+**Looked at** — Metrograph's calendar, It's Nice That's front page, Sundance's
+Festival Archives. Criterion and Dense Discovery both returned a Cloudflare
+403 and were skipped. It's Nice That ends every section with
+`See more from Projects + Creatives` set at the section heading's own weight,
+on its own line, never shrunk; Sundance gives its archive a page with a
+title, a sentence saying what is inside it, and a decade index
+(`2020-2026 / 2010-2019 / 2000-2009 …`) before a single year. Metrograph
+prints no field labels at all and lets `Lee Chang-dong / 2010 / 139min / DCP`
+carry itself. **The observation is that none of the three hides a larger set
+behind an arrow you have to recognise: the entrance is named at the weight of
+a real line, and it carries its own size.** Ours was doing the opposite —
+naming the action rather than the thing, and demoting the size into brackets.
+
+**Now** — one row, set on `.cr-row`'s own tracks (`1fr auto 18px`, 18px gap,
+the same `17px 8px 18px 2px` padding), between the rule that was already
+there and a new `#ECE9E2` hairline of its own:
+
+```
+───────────────────────────────────────────────────────────
+Past contests                                       230   ↓
+───────────────────────────────────────────────────────────
+```
+
+The name is left at `.cr-name`'s 17px/600 Space Grotesk in `#1B1916`. The
+count is right at `.cr-count`'s 15px/600, tabular, `#3E3A33` — the 2026-11-02
+and 2026-11-03 rule again: level with the name, not promoted to display size
+and not demoted into a caption or, here, into brackets. The mark is alone in
+the 18px track. Measured after the change at 1440px: row 1112px wide and
+57.3px tall, the count's right edge at 1232px and the mark's at 1268px, which
+is the rule's own right edge. The whole 1112px is the target now.
+
+The mark is `↓`, which is not a new glyph: the no-results row already prints
+`↓` on `Look in the past contests (29)` to point at this same shelf. It is
+the only thing that moves — `transform: rotate(180deg)` on
+`[aria-expanded='true']`, 0.16s — so the row says open or shut without a word
+changing. `aria-expanded` and `aria-controls` carry the state to a screen
+reader, which previously got it from the words `Show` and `Hide`.
+
+The figure still comes from `closed`, which the search box filters, so typing
+`runway` turns the row into `Past contests · 29` and the number on it stays
+the number you get. Confirmed by driving the field: 230 → 29.
+
+On a phone the 84px count track is most of the row, so it gives its minimum
+back, the name steps to 16px and the mark's track narrows to 14px with a 12px
+gap — the same move `.cr-row` makes at 620px. Measured at 390px: row 350px,
+count's right edge 342px, mark's 368px.
+
+**Left alone, and why** — the `rows(closed)` list the shelf opens. It is the
+same bordered `.cb-row` list the Browse view uses, 14,200px of it, and
+nothing about today's change touches how a past contest is set. The `▶`/`▼`
+pair is gone from the codebase but no other control used it.
+
+**Checked** — `npm run build` exit 0. Homepage 200 at both widths with
+`✓ no horizontal overflow` (1440px in 1440px, 390px in 390px), closed *and*
+with the shelf open (14,200px of rows, no overflow at either width).
+`.bb-archive:focus-visible` resolves to `2px solid #4F46E5` at `-2px` offset,
+the same ring `.cr-row` uses.
+
+**Before/after** — `reports/design/2026-12-06-before.png` (desktop) and
+`2026-12-06-before-390.png`; `2026-12-06-after.png` and
+`2026-12-06-after-390.png`, all four the homepage at the foot of the browse
+list, before and after from the live site.
+
+---
+
 ## 2026-12-05 — The prize breakdown, nested under the prize instead of ruled like a section
 
 **Changed** — one block in `src/app/contests/[id]/page.tsx`, the prize detail
