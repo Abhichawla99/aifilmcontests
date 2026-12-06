@@ -6,10 +6,16 @@ import { Contest } from '@/data/contests'
 import { daysUntilDeadline, formatDeadline, timeLeftPhrase } from '@/lib/deadline'
 
 /* Same words, and now the same arithmetic, as ContestCard — so the featured
-   contest and the grid under it agree. See src/lib/deadline.ts. */
+   contest and the grid under it agree. See src/lib/deadline.ts.
+   Starts at null, same reason as ContestCard's own useDaysLeft: the count is
+   the reader's own calendar day, which a UTC server and a browser elsewhere
+   can disagree on, so computing it on the very first render (server and
+   client both) was a real, every-pageload hydration mismatch for anyone not
+   on UTC. null matches on both, and the effect fills in the live count right
+   after mount. */
 function useDaysLeft(deadline: string) {
   const calc = () => daysUntilDeadline(deadline)
-  const [d, setD] = useState(calc)
+  const [d, setD] = useState<number | null>(null)
   useEffect(() => {
     setD(calc())
     const id = setInterval(() => setD(calc()), 30_000)
@@ -20,8 +26,8 @@ function useDaysLeft(deadline: string) {
 
 export default function FeaturedSpotlight({ contest }: { contest: Contest }) {
   const daysLeft = useDaysLeft(contest.deadline)
-  const left = timeLeftPhrase(daysLeft)
-  const isUrgent = daysLeft >= 0 && daysLeft <= 7
+  const left = daysLeft === null ? null : timeLeftPhrase(daysLeft)
+  const isUrgent = daysLeft !== null && daysLeft >= 0 && daysLeft <= 7
 
   return (
     <div style={{

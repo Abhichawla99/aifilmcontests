@@ -11,10 +11,18 @@ import { CardPrize } from '@/components/PrizeValue'
 /* The deadline is a calendar day, not an instant — see src/lib/deadline.ts for
    why that distinction was printing yesterday's date on every card west of
    UTC. The count re-reads on an interval so a card left open overnight rolls
-   to "Closes today" on its own. */
+   to "Closes today" on its own.
+   The initial value is always null, never the server/client's own "today" —
+   that read is in the *reader's* timezone (deadline.ts's own comment), so a
+   server in UTC and a browser anywhere else land on different calendar days
+   near midnight and disagree on day one, before any interval has a chance to
+   run: a real, every-pageload React hydration error for any reader not on
+   UTC. null renders the same fallback (the plain date) on the server and on
+   the client's first paint, then the effect below fills in the live count a
+   beat later — a state update, not a hydration mismatch. */
 function useDaysLeft(deadline: string, status: string) {
   const calc = () => (status === 'open' ? daysUntilDeadline(deadline) : null)
-  const [d, setD] = useState(calc)
+  const [d, setD] = useState<number | null>(null)
   useEffect(() => {
     setD(calc())
     const id = setInterval(() => setD(calc()), 60_000)
