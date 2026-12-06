@@ -2661,3 +2661,79 @@ img, svg, video, canvas { max-width: 100%; }
   font-size: 12px;
   line-height: 1.5;
 }
+
+/* ── The archive entrance, as a row instead of a disclosure arrow (2026-12-06) ─
+   230 of the 309 contests in the directory are past, and the way into them was
+   172px of 13px #7A7469 type — "Show past contests (230)" — led by a 7.4px text
+   "▶", sitting under a rule that runs the browser's full 1112px. Directly above
+   it, the twelve *active* contests behind "Show 12 more" get a 24px-padded
+   indigo button and "12 of 77" set in tabular figures. The larger set had the
+   smaller control, the count that says how much is in there was in brackets at
+   the end of a muted sentence, and the only thing marking the control as a
+   control was a glyph the browser draws at 7px.
+
+   Metrograph, It's Nice That and Sundance all refuse that shape. It's Nice That
+   closes each section with "See more from Projects + Creatives" set at the
+   section heading's own weight; Sundance gives its archive a page with a title,
+   a sentence saying what is inside and a decade index before a single year.
+   None of them hides a larger set behind an arrow you have to recognise: the
+   entrance is named, and it carries its size.
+
+   So this is a row, on .cr-row's tracks (1fr auto 18px, 18px gap, the same
+   17/18/2px padding): the name left at .cr-name's 17px/600, the count right at
+   .cr-count's 15px/600 tabular — level with the name, not shrunk into brackets
+   — and the mark alone in the 18px track. The whole width is the target now
+   rather than 172px of it. The mark is "↓", the same glyph the no-results row
+   already uses to point at this shelf, and it is the only thing that moves:
+   rotating to point up when the shelf is open. No new colour, no new face. */
+.bb-archive {
+  display: grid;
+  grid-template-columns: 1fr auto 18px;
+  align-items: baseline;
+  gap: 18px;
+  width: 100%;
+  padding: 17px 8px 18px 2px;
+  border: none;
+  border-bottom: 1px solid #ECE9E2;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+.bb-archive:hover { background: rgba(27, 25, 22, 0.035); }
+.bb-archive:focus-visible { outline: 2px solid #4F46E5; outline-offset: -2px; }
+.bb-archive-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #1B1916;
+}
+.bb-archive-count {
+  min-width: 84px;
+  text-align: right;
+  white-space: nowrap;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: #3E3A33;
+}
+.bb-archive-mark {
+  justify-self: end;
+  font-size: 13px;
+  line-height: 1.25;
+  color: #4F46E5;
+  transition: transform 0.16s ease;
+}
+.bb-archive[aria-expanded='true'] .bb-archive-mark { transform: rotate(180deg); }
+/* On a phone the 84px count track is most of the row, so it gives its minimum
+   back and the mark's track narrows with the gap, the way .cr-row's does. */
+@media (max-width: 620px) {
+  .bb-archive { grid-template-columns: 1fr auto 14px; gap: 12px; padding-right: 2px; }
+  .bb-archive-name { font-size: 16px; }
+  .bb-archive-count { min-width: 0; }
+}

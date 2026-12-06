@@ -542,18 +542,28 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
         </div>
       )}
 
-      {/* ── Past contests ── */}
+      {/* ── Past contests ──
+         230 of the 309 rows in the directory are in here, and the way in was
+         172px of muted 13px type led by a 7.4px "▶" — a smaller control than
+         the indigo button that opens the next twelve *active* ones, directly
+         above it. It is a row now: name, count and mark on .cr-row's tracks,
+         the full width clickable, and the count level with the name instead of
+         in brackets at the end of a sentence. The figure still follows the
+         search box (see `closed` above), so it stays the number you get. */}
       {closed.length > 0 && (
-        <div id="past-contests" style={{ marginTop: 44, borderTop: '1px solid #ECE9E2', paddingTop: 18, scrollMarginTop: 24 }}>
+        <div id="past-contests" style={{ marginTop: 44, borderTop: '1px solid #ECE9E2', scrollMarginTop: 24 }}>
           <button
+            type="button"
             onClick={() => setShowClosed(v => !v)}
-            className="link-muted"
-            style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 7, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+            className="bb-archive"
+            aria-expanded={showClosed}
+            aria-controls="past-contests-list"
           >
-            <span style={{ fontSize: 9 }}>{showClosed ? '▼' : '▶'}</span>
-            {showClosed ? 'Hide' : 'Show'} past contests ({closed.length})
+            <span className="bb-archive-name">Past contests</span>
+            <span className="bb-archive-count">{closed.length}</span>
+            <span aria-hidden className="bb-archive-mark">&darr;</span>
           </button>
-          {showClosed && <div style={{ marginTop: 18 }}>{rows(closed)}</div>}
+          {showClosed && <div id="past-contests-list" style={{ marginTop: 18 }}>{rows(closed)}</div>}
         </div>
       )}
     </div>
