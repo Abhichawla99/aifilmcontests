@@ -53,7 +53,12 @@ function prizeValue(prize: string): number {
 }
 
 /* A deadline is a calendar day, not an instant — see src/lib/deadline.ts.
-   The list view and the card view now count and print it the same way. */
+   The list view and the card view now count and print it the same way.
+   daysUntilDeadline reads "today" in the *reader's* timezone by design, so it
+   must never run during the render that has to match the server (ContestCard's
+   useDaysLeft already carries this same note) — here it's gated behind
+   `mounted` instead, since the day count feeds a group heading, not just a
+   number inside an unchanged DOM node. */
 const daysUntil = daysUntilDeadline
 const fmtShort = formatDeadlineShort
 
@@ -166,9 +171,11 @@ function RowPrize({ text, color }: { text: string; color: string }) {
 
 /* ── One compact row. 70 contests are far easier to scan as rows than as cards,
      so the view toggle is a real feature, not decoration. ─────────────────── */
-function Row({ c }: { c: Contest }) {
-  const d = daysUntil(c.deadline)
-  const urgent = c.status === 'open' && d <= 7
+function Row({ c, mounted }: { c: Contest; mounted: boolean }) {
+  /* null (not the reader-timezone count) on the render that must match the
+     server — see the note above `daysUntil`. */
+  const d = mounted ? daysUntil(c.deadline) : null
+  const urgent = c.status === 'open' && d !== null && d <= 7
   const tint = normalizeCategory(c.categories?.[0] ?? '')
   return (
     <a
@@ -213,7 +220,7 @@ function Row({ c }: { c: Contest }) {
         color: c.status !== 'open' ? '#8B867C' : urgent ? '#C2410C' : '#3E3A33',
         minWidth: 76,
       }}>
-        {c.status === 'open' && d >= 0 ? (d === 0 ? 'today' : `${d}d left`) : fmtShort(c.deadline)}
+        {c.status === 'open' && d !== null && d >= 0 ? (d === 0 ? 'today' : `${d}d left`) : fmtShort(c.deadline)}
       </span>
     </a>
   )
@@ -228,6 +235,16 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
   const [view, setView] = useState<View>('cards')
   const [limit, setLimit] = useState(PAGE)
   const [showClosed, setShowClosed] = useState(false)
+  /* The server renders "today" in its own timezone; the reader's browser reads
+     daysUntilDeadline in theirs (by design — see deadline.ts). Near a 7/30/90
+     day boundary those two disagree on which bucket a contest falls in, so
+     grouping by real day counts on the render that has to match the server
+     produced a structural hydration mismatch (React #418/#423/#425) on every
+     page load. False until the first effect runs, same beat as ContestCard's
+     useDaysLeft: the render that must match the server never touches a
+     reader-timezone day count. */
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
 
   // Read filters from the URL once, so a filtered view can be linked and shared.
   useEffect(() => {
@@ -302,7 +319,7 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
 
   const shown = filtered.slice(0, limit)
   const groups = useMemo(() => {
-    if (sort !== 'deadline') return null
+    if (sort !== 'deadline' || !mounted) return null
     const map = new Map<string, Contest[]>()
     shown.forEach(c => {
       const k = bucket(c)
@@ -310,7 +327,7 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
       map.get(k)!.push(c)
     })
     return BUCKET_ORDER.filter(k => map.has(k)).map(k => [k, map.get(k)!] as const)
-  }, [shown, sort])
+  }, [shown, sort, mounted])
 
   const hasFilters = Boolean(q) || status !== 'all' || freeOnly || category !== 'all'
   const clear = () => { setQ(''); setStatus('all'); setFreeOnly(false); setCategory('all') }
@@ -322,7 +339,7 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
   )
   const rows = (list: Contest[]) => (
     <div style={{ border: '1px solid #E7E4DC', borderRadius: 12, background: '#fff', overflow: 'hidden' }}>
-      {list.map(c => <Row key={c.id} c={c} />)}
+      {list.map(c => <Row key={c.id} c={c} mounted={mounted} />)}
     </div>
   )
   const render = (list: Contest[]) => (view === 'list' ? rows(list) : grid(list))
