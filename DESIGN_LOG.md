@@ -36,6 +36,97 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-07 — /subscribed's contest grid, on the same tracks as the other fifteen
+
+**Changed** — the `While you wait` grid in `src/app/subscribed/page.tsx` and the
+comment above `.card-grid` in `globals.css`. 20 insertions, 13 deletions across
+two files, 9 of the insertions being the comment block in the page and 10 the
+rewritten one in the stylesheet. No new class, colour, face, dependency, route
+or data. The generated `src/data/contests-snapshot.json` the build rewrites was
+reverted before the commit.
+
+**Was** — the 2026-11-29 run gave the contest card two blocks, body and foot,
+and let the parent grid size both: a card spans two of its grid's rows and
+subgrids them, so the foot is a track the whole row shares and every card's
+hairline starts at the top of it. Fifteen grids opted in with `card-grid`.
+/subscribed could not, and that entry said so at the time — it wrapped each
+card in a flex column so it could hang an `Entry fee` caption underneath, which
+left the card a flex child with no parent tracks to borrow.
+
+Measured on the production build at 1440px, the five cards in a 984px grid:
+
+| | card 1 | card 2 | card 3 | spread |
+|---|---|---|---|---|
+| row 1 height | 389 | 303 | 323 | 86px |
+| row 1 rule, y | 671 | 652 | 671 | 19px |
+| row 1 caption, y | 817 | 731 | 751 | 86px |
+| row 2 height | 346 | 327 | — | 19px |
+| row 2 rule, y | 1100 | 1081 | — | 19px |
+
+Three cards side by side, three different heights, three hairlines on three
+lines, and three grey captions floating on paper at three heights — the exact
+raggedness 11-29 was written to remove, on the one page that could not take the
+fix.
+
+The caption was also carrying very little. Of the five, three read
+`Entry fee: Free` directly beneath a card already printing `FREE ENTRY` in its
+status line — the marker the 2026-11-24 run put there — so the page said the
+same thing twice, once inside the card's grammar and once outside it. A fourth
+read `Entry fee: See FilmFreeway`, which is not a fee but a pointer. Only
+`Entry fee: US$30 per work, per category` was a fact the card did not already
+hold, and that fact is a spec row on the contest page this card links to,
+which is where the other fifteen grids leave it. 11px, centred, in `#8B867C`:
+the one piece of centred type on the page, and the only caption on the site
+hanging outside the thing it describes.
+
+**Looked at** — Mubi's Now Showing and Metrograph's calendar. Mubi prints the
+credit as `MEIKE WÜSTENBERG 2024` burned into the bottom edge of the tile —
+director in white caps, year in grey, no comma, no label, no second line;
+Metrograph sets the whole spec as `Ye Lou / 2000 / 83min / DCP` directly under
+the still, inside the entry, with no field names at all. **The observation is
+that neither puts a word outside the tile: everything an entry has to say is
+said within its own edges, which is what lets a row of them sit on one
+baseline.** Ours had the entry saying one thing inside its border and a caption
+repeating it just below, in a different size, alignment and colour.
+
+**Now** — `card-grid` on the grid and the card as its direct child, the same
+nine characters every other contest grid on the site carries. Re-measured after
+the change: row 1 at 389 / 389 / 389 with all three rules at y 671; row 2 at
+347 / 347 with both rules at 1076. Zero spread on both rows, and the band now
+reads as one block of three rather than three cards of three lengths. Captions
+on the page: 0.
+
+What a visitor loses is the `US$30` on one of five cards, and the two strings
+that were not telling them anything. What they get is the row — and the fee is
+one tap away in the contest page's spec rail, set as `ENTRY FEE  US$30 per
+work, per category`, which is where it reads as a fee rather than as a note
+under a picture.
+
+**Left alone, and why** — `ContestCard.tsx` itself, which the 2026-12-07
+optimizer item had its hands in this morning, and the grid's
+`repeat(auto-fit, minmax(260px, 1fr))` and 16px gap, which already match the
+other grids exactly. The stylesheet rule is unchanged; only the comment above
+it is, because the exception it documented no longer exists and a comment that
+names a page as the reason for a guard should stop doing so when the page
+stops being the reason.
+
+**Checked** — `npm run build` exit 0. /subscribed 200 at both widths with
+`✓ no horizontal overflow` (1440px in 1440px, 390px in 390px). A phone shows
+one card per row so nothing there competes for a height; the change at 390px is
+the five captions going. Regression-checked the grids that already had the
+subgrid: /contests/closing-soon still measures its first six rules at 841 ×3 and
+1223 ×3, and its cards still compute `grid-template-rows: subgrid`.
+
+**Before/after** — `reports/design/2026-12-07-before.png` (production build
+before the change) and `2026-12-07-after.png` (the deployed page), /subscribed
+at 1440px, plus `2026-12-07-before-390.png` and `2026-12-07-after-390.png` at
+390px. Headless Chrome reached the live site this run, so the deployed page was
+measured rather than inferred: 389 / 389 / 389 with all three rules at 671, 347
+/ 347 with both at 1076, zero `Entry fee` captions in the document, and the
+cards computing `grid-template-rows: subgrid`.
+
+---
+
 ## 2026-12-06 — The past-contest archive, as a row instead of a disclosure arrow
 
 **Changed** — the `#past-contests` block at the foot of
