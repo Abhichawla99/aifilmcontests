@@ -496,7 +496,7 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
   const jsonLd = [articleSchema, itemListSchema, faqSchema].filter(Boolean)
 
   return (
-    <InnerLayout>
+    <InnerLayout studioPick>
       {jsonLd.map((schema, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       ))}

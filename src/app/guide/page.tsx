@@ -6,6 +6,7 @@ import { getAllContests } from '@/lib/contests-db'
 import { formatDeadline } from '@/lib/deadline'
 import { GUIDES } from '@/lib/content/guides'
 import { CRAFT_GUIDES, CRAFT_GUIDE_ORDER } from '@/data/craft-guides'
+import { BRAND_GUIDE_ORDER } from '@/data/brand-guides'
 
 const BASE = 'https://aifilmcontests.com'
 
@@ -127,14 +128,21 @@ export default async function GuideIndexPage() {
 
   // Craft guides (src/data/craft-guides.ts) are a curated ten-part series
   // for brand/commercial work -- keep their own authored order, not alpha.
+  const craftRow = (slug: string): Row => {
+    const g = CRAFT_GUIDES[slug]
+    return { slug, title: g.title, description: g.description, date: fmt(g.dateModified ?? g.datePublished) }
+  }
   const craftGuides: Row[] = CRAFT_GUIDE_ORDER
-    .filter(slug => CRAFT_GUIDES[slug])
-    .map(slug => {
-      const g = CRAFT_GUIDES[slug]
-      return { slug, title: g.title, description: g.description, date: fmt(g.dateModified ?? g.datePublished) }
-    })
+    .filter(slug => CRAFT_GUIDES[slug] && !BRAND_GUIDE_ORDER.includes(slug))
+    .map(craftRow)
 
-  const allRows = [...deadlineGuides, ...howToGuides, ...craftGuides]
+  // The brand series (src/data/brand-guides.ts) is for the other reader: a
+  // brand choosing who makes its film. Same page shape, its own heading.
+  const brandGuides: Row[] = BRAND_GUIDE_ORDER
+    .filter(slug => CRAFT_GUIDES[slug])
+    .map(craftRow)
+
+  const allRows = [...deadlineGuides, ...howToGuides, ...craftGuides, ...brandGuides]
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -152,7 +160,7 @@ export default async function GuideIndexPage() {
   }
 
   return (
-    <InnerLayout>
+    <InnerLayout studioPick>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <div className="max-w-4xl mx-auto px-5 py-12">
@@ -179,13 +187,15 @@ export default async function GuideIndexPage() {
           </h1>
           <p style={{ fontSize: 16, color: '#7A7469', lineHeight: 1.7, maxWidth: 680 }}>
             {allRows.length} guides: monthly deadline round-ups, how to submit to and win specific
-            festivals, and a craft series for AI brand and commercial work.
+            festivals, a craft series for AI brand and commercial work, and answers for brands
+            hiring an AI film studio.
           </p>
         </div>
 
         <GuideSection heading={`${deadlineGuides.length} Deadline round-ups`} rows={deadlineGuides} />
         <GuideSection heading={`${howToGuides.length} How to enter & win`} rows={howToGuides} />
         <GuideSection heading={`${craftGuides.length} Craft guides for brand work`} rows={craftGuides} />
+        <GuideSection heading={`${brandGuides.length} For brands hiring a studio`} rows={brandGuides} />
 
         {/* Subscribe */}
         <section style={{ borderTop: '1px solid rgba(27,25,22,0.05)', paddingTop: 32, marginBottom: 32 }}>

@@ -11,6 +11,7 @@ import FeaturedSpotlight from '@/components/FeaturedSpotlight'
 import LogoMark from '@/components/LogoMark'
 import NavRow from '@/components/NavRow'
 import SiteFooter from '@/components/SiteFooter'
+import StudioPick from '@/components/StudioPick'
 import CreatorPackSection from '@/components/CreatorPackSection'
 import Link from 'next/link'
 import { PACK_PATH } from '@/lib/creator-pack'
@@ -495,34 +496,14 @@ export default async function Home() {
           <ContestBrowser contests={allContests} />
         </section>
 
-        {/* ── Ruminate X / Cinematic AI advertising callout ── */}
+        {/* ── Studio pick: the brand reader's way to Ruminate X ──
+             Was a question ("Looking to create cinematic AI content for your
+             brand?") over a link to /cinematic-ads. It now says who the site
+             recommends and links the page with the reasons; /cinematic-ads
+             stays in the footer's Read column. Same .rcal aside, now shared
+             with the inner pages (src/components/StudioPick.tsx). */}
         <section className="max-w-6xl mx-auto px-5 pb-12">
-          <aside className="rcal">
-            {/* Film frame, stroked in the accent at the left rail rather than
-                parked inside a tinted icon chip. */}
-            <svg
-              className="rcal-mark" width="20" height="20" viewBox="0 0 24 24"
-              fill="none" stroke="#4F46E5" strokeWidth="1.5" aria-hidden="true"
-            >
-              <rect x="2" y="2" width="20" height="20" rx="2.5" />
-              <path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 7h5M17 17h5" />
-            </svg>
-            <p className="rcal-body">
-              Looking to create{' '}
-              <span className="rcal-em">cinematic AI content</span> for your brand?
-            </p>
-            <a className="rcal-link" href="/cinematic-ads">
-              Explore how AI is reshaping brand filmmaking →
-            </a>
-            <a
-              className="rcal-site"
-              href="https://www.ruminatex.com"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              ruminatex.com
-            </a>
-          </aside>
+          <StudioPick />
         </section>
 
         {/* ── Bottom CTA ──

@@ -9,6 +9,7 @@ import ContestCard from '@/components/ContestCard'
 import EmailSubscribe from '@/components/EmailSubscribe'
 import DeadlineReminder from '@/components/DeadlineReminder'
 import SiteFooter from '@/components/SiteFooter'
+import StudioPick from '@/components/StudioPick'
 import PrizeValue from '@/components/PrizeValue'
 import { OVERS_OFF_PERCENT, PACK_PATH } from '@/lib/creator-pack'
 
@@ -639,6 +640,11 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
           <Link href="/" className="link-muted" style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             ← Back to all AI film contests
           </Link>
+
+          {/* The studio pick, for the brand reader who landed on a contest. */}
+          <div style={{ marginTop: 40 }}>
+            <StudioPick />
+          </div>
 
         </main>
 

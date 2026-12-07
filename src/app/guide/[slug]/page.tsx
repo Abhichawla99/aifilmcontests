@@ -122,7 +122,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const guideLead = splitStandfirst(guide.intro)
 
   return (
-    <InnerLayout>
+    <InnerLayout studioPick>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />
       {faqLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />

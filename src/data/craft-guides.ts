@@ -6,6 +6,7 @@
    Facts dated September 24, 2026. */
 
 import { CLIENT_GUIDE_DATA, CLIENT_GUIDE_ORDER } from './client-guides'
+import { BRAND_GUIDE_DATA, BRAND_GUIDE_ORDER } from './brand-guides'
 
 export interface CraftGuideSection { h: string; body: string }
 export interface CraftGuideFaq { q: string; a: string }
@@ -38,11 +39,14 @@ export const CRAFT_GUIDE_ORDER: string[] = [
   "real-brands-in-ai-spec-ads",
   "how-to-price-ai-commercial-work",
   // The client-getting series, made with DialSheet (src/data/client-guides.ts).
-  ...CLIENT_GUIDE_ORDER
+  ...CLIENT_GUIDE_ORDER,
+  // The brand series, for a brand choosing who makes its film (src/data/brand-guides.ts).
+  ...BRAND_GUIDE_ORDER
 ]
 
 export const CRAFT_GUIDES: Record<string, CraftGuide> = {
   ...CLIENT_GUIDE_DATA,
+  ...BRAND_GUIDE_DATA,
   "make-an-ai-film-for-a-contest": {
     "title": "How to Make an AI Film for a Contest: From the Rules to the Export",
     "description": "A step-by-step way to make an AI short for a film contest: read the rules first, write a shot list, fix the look, make stills, turn them into clips, add sound, and check the entry before you submit.",

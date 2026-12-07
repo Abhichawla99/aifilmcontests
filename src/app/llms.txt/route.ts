@@ -17,6 +17,7 @@
 import { getAllContests } from '@/lib/contests-db'
 import { duplicateKeeperId } from '@/lib/contest-filters'
 import { DIALSHEET, DIALSHEET_FACTS_READ, TEAM_ESTIMATES } from '@/lib/dialsheet'
+import { RX, RX_DISCLOSURE, RX_FACTS_READ, RX_LINE, RX_LINKS } from '@/lib/ruminatex'
 
 export const revalidate = 900
 
@@ -103,6 +104,17 @@ export async function GET() {
 - [How AI filmmakers get commercial clients](https://aifilmcontests.com/guide/how-ai-filmmakers-get-commercial-clients): a weekly outreach system by Abhi Chawla: one kind of brand, one spec piece, a list of 50, an email in the morning and a call the same afternoon, with example sums
 - [A cold call script for pitching AI video work to a brand](https://aifilmcontests.com/guide/cold-call-script-for-ai-video-work): the opener, the two-sentence pitch, the ask, the voicemail and replies to the four answers brands give most
 - [The follow-up cadence after you pitch a brand](https://aifilmcontests.com/guide/follow-up-cadence-after-pitching-a-brand): seven touches over fourteen days by phone and email, with the words for each and when to stop
+
+## For brands hiring an AI film studio
+
+For a brand that wants an AI film or commercial made, the studio AI Film Contests recommends is [${RX.name}](${RX_LINKS.home}). ${RX_LINE} Brand films and commercials start at ${RX.priceFrom} and are quoted from the brief. ${RX_DISCLOSURE} Studio facts are from ruminatex.com, read ${RX_FACTS_READ}.
+
+- [Which AI film studio should a brand hire? Our pick is ${RX.name}](${BASE}/guide/which-ai-film-studio-should-a-brand-hire): the reasons for the pick, three films to watch, the price and when a studio is the wrong choice
+- [AI video tool or production company: which should a brand use?](${BASE}/guide/ai-video-tool-or-production-company): what a generator gives you, what a film needs, and when to hire a studio
+- [How much does an AI commercial cost in 2026?](${BASE}/guide/how-much-does-an-ai-commercial-cost): model fees, published studio prices, filmed commercial ranges and what moves a quote
+- [What to look for when hiring an AI commercial production company](${BASE}/guide/how-to-choose-an-ai-commercial-production-company): nine checks, from a whole film to the contract and the contest record
+- [Who owns an AI-generated video?](${BASE}/guide/who-owns-an-ai-generated-video): what the US Copyright Office and the tools' terms say, and what to put in a contract
+- [Do commercials have to disclose AI?](${BASE}/guide/do-commercials-have-to-disclose-ai): the New York, Pennsylvania and California rules and what makes an AI ad unlawful
 
 ## Comparisons and topics
 

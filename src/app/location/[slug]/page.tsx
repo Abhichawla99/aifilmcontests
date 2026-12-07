@@ -65,7 +65,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
   }
 
   return (
-    <InnerLayout>
+    <InnerLayout studioPick>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <div className="max-w-5xl mx-auto px-5 py-12">
