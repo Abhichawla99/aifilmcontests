@@ -182,12 +182,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .card-v.card-sub { row-gap: 12px; }
 
 /* The grid that holds them says so, rather than the card assuming it is in
-   one. A card can also sit inside something that is not a grid — /subscribed
-   hangs an "Entry fee" caption under each one, so the card is a flex child —
-   and `subgrid` asked for there has no parent tracks to borrow: Chrome keeps
-   the two blocks but gives them no rows to sit in, and the card prints its
-   prize on top of its own title. The class is the guard. Everything above
-   this line is the flex column those cards keep. */
+   one. `subgrid` asked for by a card that is not a grid child has no parent
+   tracks to borrow: Chrome keeps the two blocks but gives them no rows to sit
+   in, and the card prints its prize on top of its own title. The class is the
+   guard, and everything above this line is the flex column a card outside a
+   grid keeps — which is also what a browser without subgrid gets.
+   /subscribed was the one page that needed it: until 2026-12-07 it wrapped
+   each card in a flex column to hang an "Entry fee" caption underneath. That
+   caption is gone and the page is on this grid, so every contest grid on the
+   site now takes the card as a direct child. */
 @supports (grid-template-rows: subgrid) {
   .card-grid > .card-v.card-sub {
     display: grid;

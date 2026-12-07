@@ -63,18 +63,22 @@ export default async function SubscribedPage() {
         {next5.length > 0 && (
           <section style={{ marginBottom: 40 }}>
             <h2 style={sectionLabel}>While you wait — {open.length} open right now</h2>
-            <div style={{
+            {/* card-grid, direct children: the same grid the other fifteen
+                contest grids use, so each row's cards share a height and draw
+                their rule on one line (see the 2026-11-29 design log entry).
+                This was the one grid that wrapped the card in a flex column to
+                hang an "Entry fee" caption under it — the caption repeated the
+                card's own "Free entry" marker on three of the five, and cost
+                the whole row its alignment. A fee that is not free is a spec
+                row on the contest page the card already links to, which is
+                where every other grid on the site leaves it. */}
+            <div className="card-grid" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
               gap: 16,
             }}>
               {next5.map(c => (
-                <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <ContestCard contest={c} />
-                  <p style={{ fontSize: 11, color: '#8B867C', textAlign: 'center' }}>
-                    Entry fee: {c.entryFee || 'Free'}
-                  </p>
-                </div>
+                <ContestCard key={c.id} contest={c} />
               ))}
             </div>
           </section>
