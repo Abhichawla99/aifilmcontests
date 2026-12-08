@@ -31,6 +31,8 @@ type Stats = {
   confirmedSubs: number
 }
 
+type DuplicateRow = { id: string; name: string; url: string; createdAt: string | null; score: number }
+
 type Log = { type: 'success' | 'error' | 'info'; msg: string }
 
 function fmtShort(d: string) {
@@ -232,7 +234,7 @@ function EditModal({
 }
 
 // ── Main dashboard ─────────────────────────────────────────────────────────────
-export default function AdminDashboard({ contests: initial, stats }: { contests: Contest[]; stats: Stats }) {
+export default function AdminDashboard({ contests: initial, stats, duplicateGroups }: { contests: Contest[]; stats: Stats; duplicateGroups: DuplicateRow[][] }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [contests, setContests] = useState(initial)
@@ -377,6 +379,42 @@ export default function AdminDashboard({ contests: initial, stats }: { contests:
             </div>
           ))}
         </div>
+
+        {/* Possible duplicates — same groups scripts/find-duplicate-contests.mjs
+            finds, surfaced here so a duplicate is one glance away on any day
+            instead of waiting for the weekly review. */}
+        {duplicateGroups.length > 0 && (
+          <div style={{ border: '1px solid rgba(194,65,12,0.25)', borderRadius: '10px', marginBottom: '24px', background: 'rgba(194,65,12,0.04)', overflow: 'hidden' }}>
+            <div style={{ padding: '14px 18px 10px', fontSize: '11px', color: '#C2410C', textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700 }}>
+              ⚠ Possible duplicates ({duplicateGroups.length})
+            </div>
+            <div style={{ padding: '0 18px 16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {duplicateGroups.map((group, gi) => (
+                <div key={gi} style={{ border: '1px solid rgba(27,25,22,0.08)', borderRadius: '8px', background: '#FFFFFF', overflow: 'hidden' }}>
+                  {group.map((r, ri) => (
+                    <div
+                      key={r.id}
+                      style={{
+                        display: 'flex', alignItems: 'baseline', gap: '10px', padding: '8px 12px', fontSize: '12.5px',
+                        borderBottom: ri < group.length - 1 ? '1px solid rgba(27,25,22,0.06)' : 'none',
+                      }}
+                    >
+                      <span style={{ fontWeight: 600, color: ri === 0 ? '#22c55e' : '#C2410C', fontSize: '11px', textTransform: 'uppercase', minWidth: '44px' }}>
+                        {ri === 0 ? 'keep' : 'extra'}
+                      </span>
+                      <span style={{ color: '#26231E', fontWeight: 500, flex: '1 1 260px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
+                      <span style={{ color: '#A8A296', fontFamily: 'monospace', fontSize: '11px' }}>{r.id}</span>
+                      <span style={{ color: '#8B867C', whiteSpace: 'nowrap' }}>added {r.createdAt ? fmtShort(r.createdAt) : '—'}</span>
+                      <span style={{ color: '#8B867C', whiteSpace: 'nowrap' }}>{r.score} fields filled</span>
+                      <a href={r.url} target="_blank" rel="noopener noreferrer" style={{ color: '#4F46E5', textDecoration: 'none', whiteSpace: 'nowrap' }}>Site ↗</a>
+                      <a href={`/contests/${r.id}`} target="_blank" style={{ color: '#8B867C', textDecoration: 'none', whiteSpace: 'nowrap' }}>View ↗</a>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Quick actions */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '24px' }}>
