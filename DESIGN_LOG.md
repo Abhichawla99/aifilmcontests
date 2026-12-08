@@ -36,6 +36,92 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-08 — The rail's affirmative green stops over-claiming on a conditional fee
+
+**Changed** — `SpecRow` in `src/app/contests/[id]/page.tsx`. 15 insertions, 2
+deletions in one file, 13 of the insertions being the comment above the new
+line. No new class, colour, face, dependency, route or data. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit.
+
+**Was** — the contest rail's `Entry fee` row took its green and its 700 weight
+from `highlight={isFree(contest.entryFee)}`. `isFree` lives in
+`src/lib/contest-filters.ts` and is a word-boundary match — `/\bfree\b/`,
+`/\bno\s+fee\b/`, `/\$\s?0/`, `/\bnone\b/`. That is exactly right for what it
+was written for: the `/contests/free` route, the `Free entry` chip on a card,
+the Free-entry filter in the browser. The note in that file explains
+that boundary carefully, because a plain `includes('free')` reads "Paid entry
+via FilmFreeway" as free.
+
+But a filter's question is "could this be free for somebody", and the rail was
+borrowing that answer to make a typographic statement. The predicate fires on
+any sentence that happens to carry the word, so the rail printed these in the
+same green bold it gives the bare word `Free`:
+
+| contest | what the rail said in green | what it means |
+|---|---|---|
+| Jade Lens Awards | Free to enter (requires a paid ZenCreator subscription) | you must pay |
+| AKOOL AI Film Challenge | No entry fee stated on the official page | we do not know |
+| Gossip Goblin x Showrunner | No fee published (see official rules) | we do not know |
+| Upstream AI Short Film Festival | Free until Jan 1, 2027; then €7, rising to €15 | free for 24 more days |
+| AARON Awards 2027 | Free (early bird through 15 Jan 2027), then $150 … then $250 | free for 38 more days |
+| African AI Film Festival 2026 | Free for Africa-based, student and emerging filmmakers; paid tiers otherwise | free if you qualify |
+
+Two of those are not an answer at all. "No entry fee stated on the official
+page" is us admitting we read the page and could not find out, set in the
+colour the site reserves for good news. A directory that calls itself the
+source of truth should not render a verdict over its own blank.
+
+It was also the loudest thing in the rail. On the African AI Film Festival
+page the fee ran three lines at 14px/700 in `#15803D`, directly under a
+deadline set in muted `#8B867C` because the contest is closed — so the second
+fact shouted while the first whispered.
+
+**Now** — `SpecRow` already knows which of its values are sentences. The
+2026-09-27 entry that introduced `SPEC_VALUE_IS_A_SENTENCE = 28` set the rule:
+past 28 characters a value stops being a figure, drops under its caption and
+sets ragged-left at full measure. That same test now gates the highlight —
+`const affirm = highlight && !stacked`. A value short enough to sit inline on
+the right keeps the green and the 700; a value long enough to stack sets in
+body ink `#26231E` at the rail's ordinary 500, the same as Location and
+Categories beside it, and lets its own words carry its own conditions.
+
+Measured against the 310 rows in the table today:
+
+| | rows | green before | green after |
+|---|---|---|---|
+| short, inline (`Free`, `$0`, `None`) | 116 | yes | yes |
+| long, stacked, matches isFree | 16 | yes | **no** |
+| long, stacked, no match | 58 | no | no |
+| everything else | 120 | no | no |
+
+Five of the sixteen are open contests, so five live pages change today and
+eleven archive pages do. The green now only ever sits on a fact with nothing
+attached to it.
+
+`isFree()` itself is untouched, and so is every other thing that reads it: the
+`Free entry` chip on the card, the `/contests/free` route, the browser's
+Free-entry filter, the `price: '0'` in the page's schema.org Event. A reader
+who wants the signal still gets it in four places; what they stop getting is a
+colour promising something the sentence underneath it withdraws.
+
+**Seen** — Criterion's film page (criterion.com, The Graduate). Its FILM INFO
+column is a stack of flat grey facts at one size and one weight — country,
+year, running time, colour, aspect ratio, language, spine number — with no
+colour anywhere in it. The only coloured words in the whole right-hand column
+are the two that constitute a verdict, `Now Available` in their amber, and the
+price. Everything qualified sits in small plain grey: `1 Disc`, the struck
+`ABD $39.95`. Colour there is a verdict, and a verdict is two words long. Ours
+was trying to be a verdict over a 76-character sentence.
+
+**Before / after** — `reports/design/2026-12-08-before.png` and
+`2026-12-08-after.png` (1440px, African AI Film Festival 2026),
+`2026-12-08-before-390.png` and `2026-12-08-after-390.png` (390px). The
+short-fee case is in `2026-12-08-after-short-390.png` (1 Billion AI Film Award,
+`Free`, still green). No horizontal overflow at either width.
+
+---
+
 ## 2026-12-07 — /subscribed's contest grid, on the same tracks as the other fifteen
 
 **Changed** — the `While you wait` grid in `src/app/subscribed/page.tsx` and the
