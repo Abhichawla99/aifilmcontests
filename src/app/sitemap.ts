@@ -259,6 +259,7 @@ const TOPICS = [
   'ai-film-festivals-in-europe-2027',
   'ai-film-festivals-in-usa-2027',
   'ai-film-festivals-in-asia-2027',
+  'ai-film-contests-with-cash-prizes-2027',
   'ai-film-awards-2026-2027',
   'ai-short-film-competitions-2026',
   '1-billion-followers-summit-ai-film-award-2027',
