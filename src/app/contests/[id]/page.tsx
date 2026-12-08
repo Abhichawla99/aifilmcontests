@@ -745,6 +745,19 @@ function SpecRow({ label, value, highlight = false }: { label: string; value: st
   // scannable. A long one drops under its caption and sets at full measure,
   // left-aligned, the way a programme sets a note under a screening.
   const stacked = value.length > SPEC_VALUE_IS_A_SENTENCE
+  // The affirmative green is a verdict, and a verdict is short. `highlight` is
+  // set from isFree(), a word-boundary match -- right for a filter, but it
+  // fires on any sentence carrying the word somewhere inside it. So the rail
+  // was printing "Free to enter (requires a paid ZenCreator subscription)" and
+  // "No entry fee stated on the official page" in the same green bold it gives
+  // the bare word "Free": announcing free entry over a sentence that says the
+  // opposite, or over an admission that we never found out. A value long
+  // enough to stack is a sentence by this component's own test, so it sets in
+  // body ink at the rail's normal weight and lets its own words carry the
+  // conditions. 116 of today's 310 fees are short enough to stay green; the 16
+  // that are not stop over-claiming, and the green only ever sits on a fact
+  // with no conditions attached -- "Free", "$0", "None".
+  const affirm = highlight && !stacked
   return (
     <div style={{
       borderTop: '1px solid #ECE9E2', padding: '11px 20px',
@@ -761,9 +774,9 @@ function SpecRow({ label, value, highlight = false }: { label: string; value: st
         {label}
       </span>
       <span style={{
-        fontSize: stacked ? 14 : 13.5, color: highlight ? '#15803D' : '#26231E',
+        fontSize: stacked ? 14 : 13.5, color: affirm ? '#15803D' : '#26231E',
         textAlign: stacked ? 'left' : 'right',
-        fontFamily: 'Space Grotesk, sans-serif', fontWeight: highlight ? 700 : 500,
+        fontFamily: 'Space Grotesk, sans-serif', fontWeight: affirm ? 700 : 500,
         fontVariantNumeric: 'tabular-nums', lineHeight: stacked ? 1.5 : 1.4,
       }}>
         {value}
