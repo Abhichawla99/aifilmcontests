@@ -36,6 +36,80 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-09 — The contest hubs head their grid with the order, not the count again
+
+**Changed** — the list head on the five contest hubs:
+`src/app/contests/closing-soon/page.tsx`, `free`, `new`, `student`,
+`cash-prizes`, plus four lines of comment in `src/app/globals.css`. 68
+insertions, 10 deletions across six files, most of the insertions being the
+note above the new head. No new class, colour, face, dependency, route or
+data. The generated `src/data/contests-snapshot.json` the build rewrites was
+reverted before the commit.
+
+**Was** — each of the five pages opened with an `ArticleHeader` band whose
+meta line carries the count with its unit and its qualifier — "19 free
+contests open now", "9 contests closing within 14 days" — and then, 40px
+below it and outside the band, a second statement of the same figure in
+`sectionLabel` grey small caps:
+
+```
+19 free contests open now
+Contest facts checked against live sources daily
+
+19 CONTESTS
+[cards]
+```
+
+The second one is the same number, restated in a shorter form, in the spot
+the reader's eye lands on next. It is the only list head on the site that
+does this: /tools, /categories, /prize, /location and /vs put their count on
+a rule with a column head beside it (2026-11-03), and the browse list heads
+each bucket with `.cbg` — a label, a count, and a hairline running to the
+right edge.
+
+And what none of the five said is the order they are in. Four sort by
+deadline ascending. `/contests/new` does not: it sorts by `createdAt`,
+newest first. The two look identical, so a reader who learns the order on
+/contests/free learns the wrong thing on /contests/new — where today the top
+card reads **52 days left** while the top card on the other four reads 5.
+Nothing on the page accounted for either.
+
+**Now** — the head names the order and drops the figure, which the band two
+lines above already gives in its fuller form. It is set in the existing
+`.cbg` head rather than a new one, so the hubs stop being the only lists on
+the site with a head of their own:
+
+```
+CLOSING SOONEST ────────────────────────────────
+[cards: 5 days left · 6 days left · 6 days left]
+```
+
+and on /contests/new, `NEWEST FIRST`. The count is not lost to a screen
+reader: it stays on every one of the five as an `.sr-only` span inside the
+`h2`, in the same shape `ContestBrowser` already uses for its bucket heads
+(`, 19 contests`), so the heading still announces both the order and the
+size. `.cbg` was written with a `.cbg-count` child; it is a flex row, so it
+lays out correctly with that child absent, and a note in `globals.css` above
+the `.cbg` block now says the hubs depend on that.
+
+`sectionLabel` stays in all five files — it still sets the "Never miss a
+deadline" head over the subscribe band.
+
+**Inspiration** — Metrograph's calendar (metrograph.com/nyc). The list's
+organising principle is declared exactly once, at the top, as the date strip;
+every film underneath carries values only — "Chantal Akerman / 1978 / 127min
+/ 4K DCP", slashes, no captions, nothing repeating what the strip already
+said. The strip also keeps the days with no programming in the row, greyed
+rather than dropped, so the shape of the week survives. Looked, did not copy:
+our hubs are one list each, so the principle adapts to one line of head
+rather than a strip.
+
+**Before / after** — `reports/design/2026-12-09-before.png` and
+`-before-desktop.png` (/contests/free at 390px and 1440px),
+`reports/design/2026-12-09-after.png` and `-after-desktop.png`.
+
+---
+
 ## 2026-12-08 — The rail's affirmative green stops over-claiming on a conditional fee
 
 **Changed** — `SpecRow` in `src/app/contests/[id]/page.tsx`. 15 insertions, 2
