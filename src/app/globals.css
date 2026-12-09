@@ -1088,6 +1088,10 @@ img, svg, video, canvas { max-width: 100%; }
   .bmast-agent { margin-top: 4px; }
 }
 
+/* Also used, since 2026-12-09, by the five contest hubs (/contests/closing-soon,
+   /free, /new, /student, /cash-prizes) to head their grid with the order the
+   list is in. Those uses carry no .cbg-count: the count is already in the band
+   above them. Keep .cbg working with the count span absent. */
 /* ── Contest-grid group headings (.cbg) ─────────────────────────────────────
    The deadline buckets are the only wayfinding in a list of 80-odd contests,
    so each one is set as a heading rather than as fine print. The count used to

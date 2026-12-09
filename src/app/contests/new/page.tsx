@@ -88,8 +88,14 @@ export default async function NewContestsPage() {
 
         {contests.length > 0 ? (
           <section style={{ marginBottom: 40 }}>
-            <h2 style={sectionLabel}>
-              {contests.length === 1 ? '1 Contest' : `${contests.length} Contests`}
+            {/* The list's order, not its size — see the note on the other four
+                hubs. This is the one of the five that does not sort by deadline:
+                it sorts by createdAt, newest first, and looked identical to the
+                deadline-sorted hubs while being ordered by something else. */}
+            <h2 className="cbg">
+              <span className="cbg-label">Newest first</span>
+              <span className="sr-only">, {contests.length} contest{contests.length === 1 ? '' : 's'}</span>
+              <span className="cbg-rule" aria-hidden="true" />
             </h2>
             <div className="card-grid" style={{
               display: 'grid',

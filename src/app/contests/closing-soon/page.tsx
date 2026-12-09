@@ -93,8 +93,20 @@ export default async function ClosingSoonPage() {
 
         {contests.length > 0 ? (
           <section style={{ marginBottom: 40 }}>
-            <h2 style={sectionLabel}>
-              {contests.length === 1 ? '1 Contest' : `${contests.length} Contests`}
+            {/* The list's order, not its size. Every one of these five hubs already
+                prints its count in the band above ("19 free contests open now"),
+                so a bare "19 Contests" 40px under it restated the one figure the
+                reader had just read and left unsaid the thing that is nowhere on
+                the page: what the order is. Four of the five sort by deadline
+                ascending, /new sorts by newest first, and nothing told you which
+                you were looking at. Set in the grouped-list head the browse list
+                has used since the grid was written — label, hairline to the right
+                edge — so the hubs stop being the only lists on the site with a
+                head of their own. The count stays for a screen reader. */}
+            <h2 className="cbg">
+              <span className="cbg-label">Closing soonest</span>
+              <span className="sr-only">, {contests.length} contest{contests.length === 1 ? '' : 's'}</span>
+              <span className="cbg-rule" aria-hidden="true" />
             </h2>
             <div className="card-grid" style={{
               display: 'grid',
