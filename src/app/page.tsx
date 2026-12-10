@@ -1,6 +1,6 @@
 import { getAllContests, getSnapshotStatus } from '@/lib/contests-db'
 import { Contest } from '@/data/contests'
-import { isFree, duplicateKeeperId } from '@/lib/contest-filters'
+import { isFree, isRecent, duplicateKeeperId } from '@/lib/contest-filters'
 import { formatDeadlineShort } from '@/lib/deadline'
 import ContestBrowser from '@/components/ContestBrowser'
 import { ClapperDrawing, CalendarDrawing, EnvelopeDrawing, FilmmakerDoodle } from '@/components/Illustrations'
@@ -69,6 +69,14 @@ export default async function Home() {
   const tickerItems = [...ticker, ...ticker]
 
   const freeOpenCount = open.filter(c => isFree(c.entryFee)).length
+
+  // Same predicate /contests/new uses, imported rather than re-guessed — see
+  // that page and src/lib/contest-filters.ts. Newest first, capped so the
+  // strip stays one row; the full set is still one click away at /contests/new.
+  const justAdded = open
+    .filter(c => isRecent(c.createdAt))
+    .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime())
+    .slice(0, 8)
 
   const homeFaqs = [
     {
@@ -469,6 +477,59 @@ export default async function Home() {
 
         {/* ── Free creator pack ── */}
         <CreatorPackSection />
+
+        {/* ── Just added: evidence this week (see OPTIMIZER_BACKLOG.md) is that
+             /contests/new is the fastest-growing signup source on the site,
+             while the homepage — the biggest single source of signups — had no
+             "just added" surface at all; a visitor had to already know that
+             page existed. One row, scrollable rather than wrapped, so it never
+             pushes the Browse section down; hidden entirely when nothing has
+             been added in the last two weeks, same window /contests/new uses. ── */}
+        {justAdded.length > 0 && (
+          <section className="max-w-6xl mx-auto px-5 pt-2 pb-10">
+            <h2 className="cbg">
+              <span className="cbg-label">Just added</span>
+              <span className="cbg-rule" aria-hidden="true" />
+              <Link href="/contests/new" className="link-muted" style={{ fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap' }}>
+                See all new →
+              </Link>
+            </h2>
+            <div style={{
+              display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4,
+              scrollbarWidth: 'thin',
+            }}>
+              {justAdded.map(c => (
+                <Link
+                  key={c.id}
+                  href={`/contests/${c.id}`}
+                  className="link-muted"
+                  style={{
+                    flex: '0 0 auto', maxWidth: 240,
+                    border: '1px solid #E3DED3', borderRadius: 12,
+                    background: '#FFFFFF', padding: '10px 14px',
+                    display: 'flex', flexDirection: 'column', gap: 4,
+                  }}
+                >
+                  <span style={{
+                    fontSize: 9.5, color: '#4f46e5', fontFamily: 'Space Grotesk, sans-serif',
+                    fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase',
+                  }}>
+                    New
+                  </span>
+                  <span style={{
+                    fontSize: 13, color: '#1B1916', fontWeight: 600, lineHeight: 1.3,
+                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                  }}>
+                    {c.name}
+                  </span>
+                  <span style={{ fontSize: 11.5, color: '#8B867C' }}>
+                    Closes {fmtShort(c.deadline)}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* ── Browse ── */}
         <section id="contests" className="max-w-6xl mx-auto px-5 py-14">
