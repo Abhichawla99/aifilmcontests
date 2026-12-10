@@ -139,7 +139,7 @@ export default function EmailSubscribe({ compact = false, openCount }: { compact
             required
             className="input sub-compact-field"
             {...errorProps(emailInvalid)}
-            style={{ padding: '9px 12px', fontSize: '13px', ...invalidInput }}
+            style={invalidInput ?? undefined}
           />
           <label className="sub-compact-consent">
             <input

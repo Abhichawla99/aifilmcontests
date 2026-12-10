@@ -2633,7 +2633,10 @@ img, svg, video, canvas { max-width: 100%; }
     'consent'
     'button';
 }
-.sub-compact-field   { grid-area: field; }
+/* Its padding and 13px used to be written inline on the element in
+   EmailSubscribe.tsx, where no media query could reach them. They are the same
+   two values, moved here so the phone rule at the foot of this file can. */
+.sub-compact-field   { grid-area: field; padding: 9px 12px; font-size: 13px; }
 .sub-compact-consent { grid-area: consent; }
 .sub-compact-button  { grid-area: button; justify-content: center; }
 
@@ -2743,4 +2746,34 @@ img, svg, video, canvas { max-width: 100%; }
   .bb-archive { grid-template-columns: 1fr auto 14px; gap: 12px; padding-right: 2px; }
   .bb-archive-name { font-size: 16px; }
   .bb-archive-count { min-width: 0; }
+}
+
+/* ── Text controls, on a phone ──────────────────────────────────────────────
+   Every control you can type into on this site sets itself below 16px: .input
+   is 14px, .bb-select and the compact subscribe field are 13px. Those sizes
+   are right on a desktop, where a field sits in a toolbar and wants to be
+   quieter than the body text around it.
+
+   On an iPhone they are not a size, they are a trigger. Mobile Safari reads
+   any focused control under 16px as too small to type into and zooms the
+   whole page in to meet it — the masthead slides off the left edge, the
+   layout no longer fits the screen, and the reader has to pinch back out to
+   see the field they are already typing in. It fires on every typing
+   interaction the site has: the contest search, the subscribe field, the
+   unsubscribe field and all nine controls on /submit, which is the one form
+   where a stranger is asked for more than an address.
+
+   16px switches it off. It also puts the type inside a field at the size of
+   the body type beside it, instead of two sizes smaller inside a 46px box.
+   Above 760px nothing changes, and no control changes height anywhere: the
+   browse toolbar's search and sort set theirs outright, and 16px type sits
+   inside that box with room to spare, so the bar's row lines up as it did.
+   (Measured there while checking: the search and the sort render 40px, not
+   the 38px the toolbar's own note above claims, because .input's min-height
+   outranks the height they set, while .bb-view really is 38. A 2px step
+   nobody asked for — left alone today, noted in the log.) ── */
+@media (max-width: 760px) {
+  .input,
+  .bb-select,
+  .sub-compact-field { font-size: 16px; }
 }
