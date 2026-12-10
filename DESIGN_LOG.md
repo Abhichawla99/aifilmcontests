@@ -36,6 +36,99 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-10 — Text controls go to 16px on a phone, so Safari stops zooming the page
+
+**Changed** — one media query at the foot of `src/app/globals.css`, plus two
+declarations moved out of an inline style in `src/components/EmailSubscribe.tsx`
+and into the class they belong to. 35 insertions, 2 deletions across two files,
+most of the insertions being the note above the query. No new class, colour,
+face, dependency, route or data. The generated `src/data/contests-snapshot.json`
+the build rewrites was reverted before the commit.
+
+**Was** — every control on this site you can type into sets its own size, and
+every one of them sets it below 16px:
+
+```
+.input              14px   /submit ×9, /unsubscribe, the full subscribe form,
+                           admin login
+.bb-select          13px   the browse toolbar's sort
+.sub-compact-field  13px   the compact subscribe field — written inline on the
+                           element, where no media query could reach it
+```
+
+On a desktop those are the right sizes. A field sitting in a toolbar should be
+quieter than the body text beside it, and 14px in a 46px box is what every
+entry here has been tuning toward.
+
+On an iPhone they are not a size, they are a trigger. Mobile Safari reads any
+focused control under 16px as too small to type into and zooms the whole page
+in to meet it: the masthead slides off the left edge, the layout stops fitting
+the screen, and the reader has to pinch back out of the field they are already
+filling. It fires on every typing interaction the site has — the contest
+search, the subscribe field, the unsubscribe field, and all nine controls on
+/submit, which is the one form where a stranger is asked for more than an
+address. Measured on the build before the change, at 375px: `.input` 14px in a
+46px box, `.bb-select` 13px, `.sub-compact-field` 13px. Nothing in the
+stylesheet raised any of them at any width.
+
+**Now** — one query, three selectors, at the foot of the file where a rule that
+crosses three components can be found:
+
+```css
+@media (max-width: 760px) {
+  .input,
+  .bb-select,
+  .sub-compact-field { font-size: 16px; }
+}
+```
+
+Two things follow from it. The zoom stops. And the type inside a field is now
+the size of the body type beside it, instead of two sizes smaller inside a box
+with 16px of air above and below it — which is what made the nine controls on
+/submit read as floating white pills rather than as part of the page.
+
+The compact subscribe field had its `padding: 9px 12px` and `font-size: 13px`
+written inline on the element. An inline style outranks any stylesheet rule, so
+the query could not have reached it. Both values moved into
+`.sub-compact-field` unchanged; the element now carries only the error
+border it already carried, spelled the way the full form's own email input
+spells it.
+
+**Checked** — desktop is provably untouched: the 1440×900 shot of /submit is
+byte-identical before and after (sha256 `eeb8cf23…`). No control changes height
+at any width — the toolbar's search and sort set theirs outright and 16px type
+clears the box, so the bar's row lines up as it did; the /submit fields grow
+46px → 48px because `.input` is padded rather than fixed. At 390px the
+homepage, /submit and /unsubscribe all still print `✓ no horizontal overflow`.
+The sort select is the only thing that gets wider, 147px → 170px, and it shares
+its row with the 115px Cards/List group inside a 335px track, so 50px of that
+row is still empty.
+
+**Seen, not changed** — the browse toolbar's own note says "All three controls
+in the top row share one 38px height so the bar reads as one object". They do
+not. `.bb-search .input` and `.bb-select` both render 40px, because `.input`'s
+`min-height: 40px` outranks the `height: 38px` they set, while `.bb-view` has
+no `.input` on it and really is 38. A 2px step, there since the toolbar was
+built, unrelated to today and not touched by it. Noted here so the next run can
+decide whether the note or the heights are the thing that is wrong.
+
+**Inspiration** — MUBI's email field and its Watch Now button are one object:
+square corners, no radius anywhere, the button flush against the field's right
+edge on a shared seam, both the same height. Nothing about the pair says
+"control" except that it is a rectangle you can type in. Metrograph does the
+same thing to a showtime — the date is a small solid block, day name stacked
+over the numeral, and it is the only loud element in the listing. Both sites
+make a control carry its weight through size and alignment rather than through
+a border drawn around it. Not copied: the thing taken from them is that the
+type inside a control should be at full strength, not shrunk to fit a box, and
+on a phone that is literally what 16px buys here.
+
+**Before/after** — `reports/design/2026-12-10-before.png` (390px, /submit),
+`reports/design/2026-12-10-after.png` (390px, /submit, live),
+`reports/design/2026-12-10-before-desktop.png` (1440px, identical after).
+
+---
+
 ## 2026-12-09 — The contest hubs head their grid with the order, not the count again
 
 **Changed** — the list head on the five contest hubs:
