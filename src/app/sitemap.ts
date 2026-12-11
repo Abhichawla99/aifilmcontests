@@ -255,6 +255,7 @@ const TOPICS = [
   'film-festivals-that-ban-ai-films-2027',
   'cascade-greenlight-competition-2026',
   'dobogo-ai-series-awards-2027',
+  'omni-tokyo-ai-film-festival-2027',
   'hong-kong-ai-international-film-festival-2027',
   'free-ai-film-contests-2027',
   'ai-film-festivals-in-europe-2027',
