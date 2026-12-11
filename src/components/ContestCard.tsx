@@ -130,6 +130,23 @@ export default function ContestCard({ contest }: { contest: Contest }) {
   const isUrgent = isOpen && daysLeft !== null && daysLeft >= 0 && daysLeft <= 7
   const isFeatured = !!contest.featuredUntil && new Date(contest.featuredUntil).getTime() > Date.now()
 
+  /* ── The row still filed as open, whose day has already gone ───────────────
+     A deadline passes at midnight in the reader's timezone; the row is closed
+     by the research robot the next time it reads the official page. Between
+     those two moments — and that gap is a whole night for anyone east of the
+     agent — the card was saying nothing about it: `timeLeftPhrase` returns
+     null once the day is past (by design, deadline.ts), so the figure fell
+     back to the plain date in full-strength ink with the generic "Deadline"
+     caption, the exact rendering an upcoming contest gets, while the dot beside
+     it kept its green `live` pulse. The one date on the grid whose meaning had
+     changed was the only one printed with no word at all.
+     So it gets the fourth state it always needed, in the shape the other three
+     already use — a phrase about time over the date it refers to, the way
+     "3 days left" sits over "DEC 14, 2026" — in the muted ink closed rows use,
+     with the pulse stopped. The status word itself is left alone: "Open" is the
+     organizer's claim and the database's, not ours to overwrite from a date. */
+  const isPast = isOpen && daysLeft !== null && daysLeft < 0
+
   /* The notes that sit after the status on the card's meta line. Same two
      conditions, same labels and same inks as the contest page's header band —
      the card and the page it opens now say these two facts the same way. */
@@ -171,7 +188,7 @@ export default function ContestCard({ contest }: { contest: Contest }) {
               <span className="card-meta-status" style={{
                 color: isOpen ? '#15803D' : isClosed ? '#8B867C' : '#B45309',
               }}>
-                <span className={`dot ${isOpen ? 'dot-open' : isClosed ? 'dot-closed' : 'dot-upcoming'} ${isOpen && !isUrgent ? 'live' : ''}`} />
+                <span className={`dot ${isOpen ? 'dot-open' : isClosed ? 'dot-closed' : 'dot-upcoming'} ${isOpen && !isUrgent && !isPast ? 'live' : ''}`} />
                 {isOpen ? 'Open' : isClosed ? 'Closed' : 'Coming Soon'}
               </span>
               {notes.length > 0 && (
@@ -197,9 +214,9 @@ export default function ContestCard({ contest }: { contest: Contest }) {
               fontVariantNumeric: 'proportional-nums',
               letterSpacing: '-0.01em',
               lineHeight: 1.15,
-              color: isClosed ? '#8B867C' : isUrgent ? '#C2410C' : '#1B1916',
+              color: isClosed || isPast ? '#8B867C' : isUrgent ? '#C2410C' : '#1B1916',
             }} suppressHydrationWarning>
-              {isOpen && left ? left : formatDeadline(contest.deadline)}
+              {isPast ? 'Deadline passed' : isOpen && left ? left : formatDeadline(contest.deadline)}
             </div>
             <div style={{
               fontSize: 9.5, color: '#8B867C',
@@ -208,7 +225,7 @@ export default function ContestCard({ contest }: { contest: Contest }) {
               letterSpacing: '0.07em', textTransform: 'uppercase',
               marginTop: 3,
             }} suppressHydrationWarning>
-              {isOpen && left ? formatDeadline(contest.deadline) : 'Deadline'}
+              {isPast || (isOpen && left) ? formatDeadline(contest.deadline) : 'Deadline'}
             </div>
           </div>
         </div>
