@@ -36,6 +36,96 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-11 — A card whose deadline has gone says so, instead of printing the date like any other
+
+**Changed** — `src/components/ContestCard.tsx` only: one derived boolean, one
+class condition, two ternaries. 21 insertions, 4 deletions, 17 of the
+insertions being the note above the boolean. No new class, colour, face,
+dependency, route or data; nothing in `globals.css`. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit.
+
+**Was** — the homepage's "Closing this week" group opened, this morning, on
+this:
+
+```
+🎞 ● OPEN                    Dec 10, 2026
+                             DEADLINE
+   Turquoise International AI Film Festival (Turkuaz) — Ankara
+```
+
+A deadline a day behind the reader, set in full-strength `#1B1916` under the
+generic caption, with a green dot pulsing beside it. Directly below it,
+`3 days left / DEC 14, 2026` in burnt orange. The two cards were given the
+same visual weight; only one of them was still true.
+
+That is not a one-off data error waiting on the research robot. It is a state
+the card never had. A deadline passes at midnight **in the reader's own
+timezone** — `daysUntilDeadline` reads "today" there deliberately, see
+`src/lib/deadline.ts` — and the row is closed whenever the research robot next
+reads the official page. Between those two moments there is at minimum a night,
+and more for any reader east of the agent. For that whole window the card knew
+the day had gone and said nothing: `timeLeftPhrase` returns null once
+`days < 0` (correct — a card that can no longer promise time should not count
+down to nothing), so line 202 fell through to `formatDeadline()` and line 211
+to the literal `'Deadline'`, which is **exactly** the rendering a contest
+closing in March 2027 gets. The `live` pulse stayed on too, because its
+condition was only `isOpen && !isUrgent`, and a past deadline is not urgent.
+
+Checked live before building anything: 1 of the 304 rows was in this state
+today (`turquoise-ai-film-festival-ankara-2027`, status `open`, deadline
+`2026-12-10`). One row, but the state recurs every single day, on whichever
+contest closed last, in the group the homepage puts first.
+
+**Now** — a fourth deadline state, in the shape the other three already use —
+a phrase about time over the date it refers to, the way `3 days left` sits over
+`DEC 14, 2026`:
+
+```
+🎞 ● OPEN                Deadline passed
+                             DEC 10, 2026
+```
+
+`Deadline passed` takes the `#8B867C` of a closed row, so the figure stops
+reading as live; the date moves down into the caption line it occupies on every
+other open card; the pulse stops (`isOpen && !isUrgent && !isPast`).
+
+The status word is deliberately untouched. "Open" is the organizer's claim and
+the database's, and a date going past is not evidence the contest closed —
+festivals extend. The card now reports both facts and lets them disagree in
+public, which is the honest reading and the more useful one.
+
+Because `daysLeft` is null until the effect runs (the 2026-12-06 hydration
+fix), first paint still shows the plain-date fallback on server and client
+alike; the new state arrives a beat later as an ordinary state update. Verified
+in the browser after hydration: the Turquoise card renders `Deadline passed` /
+`Dec 10, 2026` at `rgb(139,134,124)` with class `dot dot-open` and no `live`;
+the five urgent cards below it still render `#C2410C` counts; the ordinary open
+cards still carry `live`; "Coming soon" cards are byte-for-byte unchanged
+(`Feb 15, 2027` / `Deadline`, `rgb(27,25,22)`). Closed rows cannot reach it —
+`isPast` requires `isOpen`. No hydration warnings in the console.
+
+**Inspired by** — Metrograph's calendar strip (metrograph.com/nyc). Twenty-odd
+columns of `Saturday / December / 12`, and exactly one of them replaces the
+weekday with the word **Today**. The one column whose meaning depends on when
+you are reading is the one that gets a word instead of a label; the rest are
+left as plain dates. Our grid had the inverse problem — the single date whose
+meaning had changed was the only one we printed with no word at all.
+
+**Still open** — `FeaturedSpotlight.tsx` (the hero's featured contest) and
+`ContestBrowser.tsx`'s list view have the same gap and were left alone today,
+one component per run. The contest page's own rail should be checked against
+this too. A future run can carry the same fourth state across, or lift
+`isPast` into `deadline.ts` once there are three callers for it.
+
+**Before/after** — `reports/design/2026-12-11-before.png`,
+`reports/design/2026-12-11-after.png` (390px, homepage at 4850px scroll, both
+from a local production build; the live site's bot checkpoint returns 403 to
+the headless shot tool, so the after frame was taken from the pushed commit
+locally and the live render verified separately in a real browser).
+
+---
+
 ## 2026-12-10 — Text controls go to 16px on a phone, so Safari stops zooming the page
 
 **Changed** — one media query at the foot of `src/app/globals.css`, plus two
