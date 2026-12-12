@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T01:47:29.898Z",
+  "generatedAt": "2026-12-12T00:38:29.292Z",
   "contests": [
     {
       "id": "wsxa-hailuo-2026",
@@ -9915,7 +9915,7 @@
         "No cash prize — winners receive Official Festival Laurels and the Turquoise AI Film Festival Trophy"
       ],
       "url": "https://filmfreeway.com/turquoiseai",
-      "status": "open",
+      "status": "closed",
       "categories": [
         "short-film",
         "commercial",
@@ -9934,7 +9934,7 @@
       "location": "Ankara, Türkiye",
       "event_date": "2027-01-15",
       "created_at": "2026-10-19T11:10:32.575855+00:00",
-      "updated_at": "2026-10-19T11:10:32.575855+00:00",
+      "updated_at": "2026-12-11T08:00:05.320988+00:00",
       "featured_until": null,
       "featured_paid_at": null,
       "organizer_email": null,
@@ -10511,9 +10511,7 @@
       "url": "https://studio.dobogo.app/awards/",
       "status": "open",
       "categories": [
-        "AI Series",
-        "Drama",
-        "Episodic"
+        "short-film"
       ],
       "ai_tools_allowed": [
         "Any AI tool"
@@ -10525,12 +10523,13 @@
         "ai series",
         "vertical drama",
         "korea",
-        "episodic ai"
+        "episodic ai",
+        "web series"
       ],
       "location": "Online (Dobogó platform, South Korea)",
       "event_date": "2027-03-05",
       "created_at": "2026-12-10T01:09:16.598113+00:00",
-      "updated_at": "2026-12-10T15:00:44.144143+00:00",
+      "updated_at": "2026-12-11T23:42:14.241207+00:00",
       "featured_until": null,
       "featured_paid_at": null,
       "organizer_email": "wonji@fana.club",
@@ -11078,6 +11077,47 @@
       "outreach_status": "draft"
     },
     {
+      "id": "omni-errata-2027",
+      "name": "OMNI: ERRATA 2027",
+      "organizer": "OMNI International AI Film Festival",
+      "description": "A special global edition of OMNI judged live on stage at Splice Festival in Sydney. Films must run three minutes or less and be at least 90% generative AI; twenty finalists screen before a live audience on 17 January 2027, with the winner named on stage.",
+      "deadline": "2027-01-04",
+      "submission_open": "2026-12-01",
+      "prize": "Screening at Splice Festival, Sydney + winner named live on stage",
+      "prize_details": [
+        "Twenty finalists screen at Splice Festival, UNSW Art & Design, Sydney, 17 January 2027",
+        "OMNI judges discuss each film live on stage and name the winner"
+      ],
+      "url": "https://www.omnifilmfestival.com/ai-events-around-the-world-with-omni-film-festival",
+      "status": "open",
+      "categories": [
+        "short-film",
+        "experimental"
+      ],
+      "ai_tools_allowed": [
+        "Any AI tools"
+      ],
+      "eligibility": "Open globally to AI artists, explorers and visual storytellers",
+      "entry_fee": "See FilmFreeway",
+      "featured": false,
+      "tags": [
+        "Australia",
+        "Sydney",
+        "generative-ai",
+        "Splice Festival"
+      ],
+      "location": "Sydney, Australia",
+      "event_date": "2027-01-17",
+      "created_at": "2026-12-01T23:40:51.369311+00:00",
+      "updated_at": "2026-12-02T15:00:43.942051+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": "omni@omnifilmfestival.com",
+      "organizer_contact_url": "https://www.omnifilmfestival.com/about",
+      "outreach_sent_at": null,
+      "outreach_status": "draft"
+    },
+    {
       "id": "montreal-ai-indie-festival-2027",
       "name": "Montreal AI Indie Festival",
       "organizer": "Montreal AI Indie Festival",
@@ -11117,47 +11157,6 @@
       "featured_paid_at": null,
       "organizer_email": "inquiry@montrealaiffestival.com",
       "organizer_contact_url": null,
-      "outreach_sent_at": null,
-      "outreach_status": "draft"
-    },
-    {
-      "id": "omni-errata-2027",
-      "name": "OMNI: ERRATA 2027",
-      "organizer": "OMNI International AI Film Festival",
-      "description": "A special global edition of OMNI judged live on stage at Splice Festival in Sydney. Films must run three minutes or less and be at least 90% generative AI; twenty finalists screen before a live audience on 17 January 2027, with the winner named on stage.",
-      "deadline": "2027-01-04",
-      "submission_open": "2026-12-01",
-      "prize": "Screening at Splice Festival, Sydney + winner named live on stage",
-      "prize_details": [
-        "Twenty finalists screen at Splice Festival, UNSW Art & Design, Sydney, 17 January 2027",
-        "OMNI judges discuss each film live on stage and name the winner"
-      ],
-      "url": "https://www.omnifilmfestival.com/ai-events-around-the-world-with-omni-film-festival",
-      "status": "open",
-      "categories": [
-        "short-film",
-        "experimental"
-      ],
-      "ai_tools_allowed": [
-        "Any AI tools"
-      ],
-      "eligibility": "Open globally to AI artists, explorers and visual storytellers",
-      "entry_fee": "See FilmFreeway",
-      "featured": false,
-      "tags": [
-        "Australia",
-        "Sydney",
-        "generative-ai",
-        "Splice Festival"
-      ],
-      "location": "Sydney, Australia",
-      "event_date": "2027-01-17",
-      "created_at": "2026-12-01T23:40:51.369311+00:00",
-      "updated_at": "2026-12-02T15:00:43.942051+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": "omni@omnifilmfestival.com",
-      "organizer_contact_url": "https://www.omnifilmfestival.com/about",
       "outreach_sent_at": null,
       "outreach_status": "draft"
     },
@@ -11638,11 +11637,50 @@
       "location": "Sydney, Australia",
       "event_date": "2027-03-18",
       "created_at": "2026-05-28T08:09:06.075225+00:00",
-      "updated_at": "2026-12-08T02:54:13.89612+00:00",
+      "updated_at": "2026-12-11T02:53:46.487128+00:00",
       "featured_until": null,
       "featured_paid_at": null,
       "organizer_email": null,
       "organizer_contact_url": "https://www.lundinstudio.com/contact",
+      "outreach_sent_at": null,
+      "outreach_status": null
+    },
+    {
+      "id": "ai-film-festival-lundinstudio-2027",
+      "name": "Ai Film Festival 2027 (LundinStudio)",
+      "organizer": "LundinStudio",
+      "description": "Duplicate listing — see /contests/lundinstudio-ai-film-festival-2027. LundinStudio's third annual AI short film festival; ten finalists are showcased via a live event stream and judged on storytelling, character consistency, pacing, cinematography and production value.",
+      "deadline": "2027-01-21",
+      "submission_open": null,
+      "prize": "Laurel (1st place); up to $300 cash with submission fee refunded (2nd place); 3rd place TBA",
+      "prize_details": [
+        "1st: Laurel",
+        "2nd: Up to $300 cash + submission fee refunded",
+        "3rd: More coming soon"
+      ],
+      "url": "https://www.aifilmfestival.com.au/",
+      "status": "closed",
+      "categories": [
+        "short-film"
+      ],
+      "ai_tools_allowed": [
+        "Any AI video tool"
+      ],
+      "eligibility": "Open worldwide. Film 1-10 minutes, based on an original script, all visual footage AI-generated, entrant must own all copyrights/licenses, non-English dialogue needs English subtitles.",
+      "entry_fee": "See FilmFreeway",
+      "featured": false,
+      "tags": [
+        "international",
+        "short-film"
+      ],
+      "location": null,
+      "event_date": "2027-03-18",
+      "created_at": "2026-09-27T11:12:32.881402+00:00",
+      "updated_at": "2026-10-25T16:08:23.42066+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": null,
+      "organizer_contact_url": "https://aifilmfestival.com.au/contact_us",
       "outreach_sent_at": null,
       "outreach_status": null
     },
@@ -11693,45 +11731,6 @@
       "featured_paid_at": null,
       "organizer_email": null,
       "organizer_contact_url": null,
-      "outreach_sent_at": null,
-      "outreach_status": null
-    },
-    {
-      "id": "ai-film-festival-lundinstudio-2027",
-      "name": "Ai Film Festival 2027 (LundinStudio)",
-      "organizer": "LundinStudio",
-      "description": "Duplicate listing — see /contests/lundinstudio-ai-film-festival-2027. LundinStudio's third annual AI short film festival; ten finalists are showcased via a live event stream and judged on storytelling, character consistency, pacing, cinematography and production value.",
-      "deadline": "2027-01-21",
-      "submission_open": null,
-      "prize": "Laurel (1st place); up to $300 cash with submission fee refunded (2nd place); 3rd place TBA",
-      "prize_details": [
-        "1st: Laurel",
-        "2nd: Up to $300 cash + submission fee refunded",
-        "3rd: More coming soon"
-      ],
-      "url": "https://www.aifilmfestival.com.au/",
-      "status": "closed",
-      "categories": [
-        "short-film"
-      ],
-      "ai_tools_allowed": [
-        "Any AI video tool"
-      ],
-      "eligibility": "Open worldwide. Film 1-10 minutes, based on an original script, all visual footage AI-generated, entrant must own all copyrights/licenses, non-English dialogue needs English subtitles.",
-      "entry_fee": "See FilmFreeway",
-      "featured": false,
-      "tags": [
-        "international",
-        "short-film"
-      ],
-      "location": null,
-      "event_date": "2027-03-18",
-      "created_at": "2026-09-27T11:12:32.881402+00:00",
-      "updated_at": "2026-10-25T16:08:23.42066+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": null,
-      "organizer_contact_url": "https://aifilmfestival.com.au/contact_us",
       "outreach_sent_at": null,
       "outreach_status": null
     },
@@ -12303,40 +12302,6 @@
       "outreach_status": "draft"
     },
     {
-      "id": "seoul-international-ai-film-festival-2027",
-      "name": "Seoul International AI Film Festival (SIAFF), 6th edition",
-      "organizer": "Seoul International AI Film Festival",
-      "description": "The festival invites submissions that utilize AI tools in their production. It focuses on innovative storytelling and creative use of technology. Winners will have their films screened at the festival in Seoul.",
-      "deadline": "2027-02-15",
-      "submission_open": null,
-      "prize": "$1,000,000 Grand Prize",
-      "prize_details": [
-        "Grand Prize: $1,000,000"
-      ],
-      "url": "https://gasptv.com/ai-film-festivals/",
-      "status": "open",
-      "categories": [
-        "short-film"
-      ],
-      "ai_tools_allowed": [
-        "Set tools only"
-      ],
-      "eligibility": "Open to all filmmakers using AI tools.",
-      "entry_fee": "Free",
-      "featured": true,
-      "tags": [],
-      "location": null,
-      "event_date": null,
-      "created_at": "2026-12-09T08:15:12.934179+00:00",
-      "updated_at": "2026-12-09T08:15:12.934179+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": null,
-      "organizer_contact_url": null,
-      "outreach_sent_at": null,
-      "outreach_status": null
-    },
-    {
       "id": "waiff-cannes-2027",
       "name": "World AI Film Festival (Cannes) 2027",
       "organizer": "WAIFF / Institut EuropIA",
@@ -12373,6 +12338,40 @@
       "organizer_contact_url": null,
       "outreach_sent_at": null,
       "outreach_status": "draft"
+    },
+    {
+      "id": "seoul-international-ai-film-festival-2027",
+      "name": "Seoul International AI Film Festival (SIAFF), 6th edition",
+      "organizer": "Seoul International AI Film Festival",
+      "description": "The festival invites submissions that utilize AI tools in their production. It focuses on innovative storytelling and creative use of technology. Winners will have their films screened at the festival in Seoul.",
+      "deadline": "2027-02-15",
+      "submission_open": null,
+      "prize": "$1,000,000 Grand Prize",
+      "prize_details": [
+        "Grand Prize: $1,000,000"
+      ],
+      "url": "https://gasptv.com/ai-film-festivals/",
+      "status": "open",
+      "categories": [
+        "short-film"
+      ],
+      "ai_tools_allowed": [
+        "Set tools only"
+      ],
+      "eligibility": "Open to all filmmakers using AI tools.",
+      "entry_fee": "Free",
+      "featured": true,
+      "tags": [],
+      "location": null,
+      "event_date": null,
+      "created_at": "2026-12-09T08:15:12.934179+00:00",
+      "updated_at": "2026-12-09T08:15:12.934179+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": null,
+      "organizer_contact_url": null,
+      "outreach_sent_at": null,
+      "outreach_status": null
     },
     {
       "id": "kerala-international-ai-film-festival-2027",
@@ -12445,7 +12444,7 @@
       "location": null,
       "event_date": null,
       "created_at": "2026-11-29T23:40:58.836247+00:00",
-      "updated_at": "2026-12-10T07:55:56.872419+00:00",
+      "updated_at": "2026-12-11T02:53:46.059778+00:00",
       "featured_until": null,
       "featured_paid_at": null,
       "organizer_email": null,
