@@ -36,6 +36,100 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-12 — The hero's featured deadline stacks its date, and says when it has passed
+
+**Changed** — `src/components/FeaturedSpotlight.tsx` only: one derived boolean,
+one colour ternary, one phrase ternary, and the deadline's two nodes unpacked
+from a baseline flex row into a stack. 32 insertions, 17 deletions, 20 of the
+insertions being the two comment blocks. No new class, colour, face,
+dependency, route or data; nothing in `globals.css`. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit.
+
+**Was** — the spotlight is the paid slot: the one contest a reader meets before
+the grid, on the right of the hero at 861px and up. Its deadline read like
+this, on one line:
+
+```
+DEADLINE
+65 days left   FEB 15, 2027
+```
+
+with the date set at 11px, 0.07em, uppercase, as a trailing annotation on the
+phrase's baseline. Nowhere else on the site does a date sit beside the phrase
+that interprets it. A ContestCard has put `3 days left` over `DEC 14, 2026`
+since 2026-11-22. The contest page's own rail does the same thing one size up —
+`Submission deadline` / `65 days left` / `Feb 15, 2027` / `Verified Dec 9,
+2026`, four lines down a column. Three places on the site quote the same fact
+about the same contest, and the most prominent of the three was the only one
+setting it sideways.
+
+Underneath that was the gap the 2026-12-11 entry left open by name. A featured
+listing is pinned for 30 days, so its deadline can go past while it is still on
+the hero. `timeLeftPhrase()` returns null once the day has gone, and the
+fallback behind it was the bare date — so the card printed `FEB 15, 2027` in
+full-strength `#1B1916` under the word `Deadline`, which is exactly the shape a
+live deadline wears. The paid position was the one most able to show a dead
+date as a live one.
+
+**Now** — the phrase takes the line and the date takes the line under it, at
+the rail's own 13px / `#7A7469` / tabular figures, so the two figures column
+with the prize above them. The caption `DEADLINE` is untouched, and so is the
+burnt-orange `#C2410C` inside seven days.
+
+And the fourth state arrives in the shape the other three already use:
+
+```
+DEADLINE
+Deadline passed
+Feb 15, 2027
+```
+
+`Deadline passed` takes the `#8B867C` of a closed row, so the figure stops
+reading as live; the date stays underneath. The status claim is deliberately
+untouched here as it was on the card — a date going past is not evidence the
+contest closed, festivals extend, and the honest reading is to report both
+facts and let them disagree in public.
+
+No live row is in that state today — zero open contests have a deadline before
+2026-12-12, the Turquoise row that prompted yesterday's entry having been
+corrected since — so the state was verified against a forced one rather than
+claimed. With `daysLeft` pinned to -2 in a local production build, the
+spotlight rendered `Deadline passed` at `rgb(139,134,124)`, 22px/700, over
+`Feb 15, 2027` at 13px `rgb(122,116,105)`, with no hydration warning in the
+console; the hack was reverted and the shipped build re-read, which renders
+`65 days left` at `rgb(27,25,22)` proportional over `Feb 15, 2027` tabular.
+`isUrgent` already excluded a negative count, so nothing else moved.
+
+**Inspired by** — Metrograph's NYC calendar (metrograph.com/nyc). Its day strip
+sets every column as three stacked lines — `Today / December / 12`, then
+`Sunday / December / 13` — and the schedule under it runs `JURASSIC PARK` /
+`Steven Spielberg / 1993 / 127min / 35mm` / `11:00am`. **The observation is that
+Metrograph never hangs a date off the end of the thing it qualifies**: each fact
+gets its own line at its own weight, in the order you use it, and the word that
+interprets the date (`Today`) sits above the date rather than beside it. Our
+grid and our contest page already worked that way. The hero did not.
+
+**Still open** — `ContestBrowser.tsx`'s list view, named alongside the
+spotlight yesterday, still has the past-deadline gap; one component per run.
+`isPast` is now computed in two files with the same two operands, so a third
+caller is the point at which it should be lifted into `deadline.ts`. The
+spotlight is also hidden below 861px (`globals.css`, the 860px block), so none
+of today's change reaches a phone — the card a phone reader meets first is the
+ContestCard grid, which already speaks this way.
+
+**Before/after** — `reports/design/2026-12-12-before.png` and
+`2026-12-12-after.png` (1440px, homepage at scroll 0, where the spotlight sits);
+`2026-12-12-before-390.png` and `2026-12-12-after-390.png` are the 390px pair,
+which are unchanged by design and are kept as the record that nothing moved
+there. `2026-12-12-after-past-state.png` is the forced `daysLeft = -2` frame
+described above, kept because no live row can show that state today. All five
+from a local production build; the live site's bot checkpoint
+returns 403 to the headless shot tool, so the live render was verified
+separately.
+
+---
+
 ## 2026-12-11 — A card whose deadline has gone says so, instead of printing the date like any other
 
 **Changed** — `src/components/ContestCard.tsx` only: one derived boolean, one
