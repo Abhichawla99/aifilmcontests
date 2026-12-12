@@ -28,6 +28,15 @@ export default function FeaturedSpotlight({ contest }: { contest: Contest }) {
   const daysLeft = useDaysLeft(contest.deadline)
   const left = daysLeft === null ? null : timeLeftPhrase(daysLeft)
   const isUrgent = daysLeft !== null && daysLeft >= 0 && daysLeft <= 7
+  /* The fourth deadline state ContestCard grew on 2026-12-11, carried to the
+     slot that needs it most. The spotlight is the paid position: a listing can
+     be pinned here for 30 days, so its deadline can go past while it is still
+     on the hero. Until now that printed as a plain date in full-strength ink
+     under the word "Deadline" — the same shape a live one wears — because
+     timeLeftPhrase() returns null once the day has gone and the fallback below
+     it was the bare date. The row said nothing about the one fact that had
+     changed. */
+  const isPast = daysLeft !== null && daysLeft < 0
 
   return (
     <div style={{
@@ -81,24 +90,30 @@ export default function FeaturedSpotlight({ contest }: { contest: Contest }) {
         </div>
         <div style={{ padding: '14px 0 16px', borderTop: '1px solid #E7E4DC' }}>
           <div className="spot-label">Deadline</div>
-          <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 12, rowGap: 4 }}>
-            <span style={{
-              fontFamily: 'Space Grotesk, sans-serif', fontSize: 'clamp(18px, 2.2vw, 22px)', fontWeight: 700,
-              color: isUrgent ? '#C2410C' : '#1B1916',
-              /* Proportional: see "Counting down" in globals.css. */
-              letterSpacing: '-0.02em', lineHeight: 1.2, fontVariantNumeric: 'proportional-nums',
-            }} suppressHydrationWarning>
-              {left ?? formatDeadline(contest.deadline)}
-            </span>
-            {left && (
-              <span style={{
-                fontSize: 11, color: '#7A7469', fontFamily: 'Space Grotesk, sans-serif', fontWeight: 500,
-                letterSpacing: '0.07em', textTransform: 'uppercase', fontVariantNumeric: 'tabular-nums',
-              }} suppressHydrationWarning>
-                {formatDeadline(contest.deadline)}
-              </span>
-            )}
+          {/* The phrase takes the line; the date takes the line under it. That is
+              the grammar the grid below has used since 2026-11-22 and the one the
+              contest page's own rail uses, and it was the one shape this card did
+              not share: the date sat beside the phrase, tracked out in 11px caps,
+              as a trailing annotation. Three places quote the same deadline; now
+              all three set it the same way. Stacking is also what the "Deadline
+              passed" state needs — a word about the date, over the date. */}
+          <div style={{
+            fontFamily: 'Space Grotesk, sans-serif', fontSize: 'clamp(18px, 2.2vw, 22px)', fontWeight: 700,
+            color: isPast ? '#8B867C' : isUrgent ? '#C2410C' : '#1B1916',
+            /* Proportional: see "Counting down" in globals.css. */
+            letterSpacing: '-0.02em', lineHeight: 1.2, fontVariantNumeric: 'proportional-nums',
+          }} suppressHydrationWarning>
+            {isPast ? 'Deadline passed' : left ?? formatDeadline(contest.deadline)}
           </div>
+          {(isPast || left) && (
+            /* Tabular, like the rail's second line: these figures column with
+               the prize above them. */
+            <div style={{
+              fontSize: 13, color: '#7A7469', marginTop: 4, fontVariantNumeric: 'tabular-nums',
+            }} suppressHydrationWarning>
+              {formatDeadline(contest.deadline)}
+            </div>
+          )}
         </div>
       </div>
 
