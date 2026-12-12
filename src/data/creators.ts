@@ -165,6 +165,25 @@ export const creators: Creator[] = [
     contests: ['bochnia-ai-film-festival-2026'],
     featuredSince: '2026-12-04',
   },
+  {
+    slug: 'francesca-fini',
+    name: 'Francesca Fini',
+    type: 'filmmaker',
+    location: 'Rome, Italy',
+    website: 'https://www.francescafini.com',
+    oneLiner: 'Italian video artist and AI creative producer whose film SIMUL/ACTION #1 won Avant-Garde at the Austin AI Film Festival.',
+    bio:
+      'Francesca Fini is an Italian interdisciplinary artist, filmmaker, performer and AI creative producer based in Rome, working across video art, performance, installation and artificial intelligence. ' +
+      'Her film SIMUL/ACTION #1, the opening installment of her ongoing AI series The Gallery, won the Avant-Garde award at the Austin AI Film Festival 2026. ' +
+      'She has presented work internationally for over a decade, including at the WRO Biennale, the Guggenheim Bilbao and MAXXI and MACRO in Rome.',
+    tags: ['ai-film', 'video-art', 'experimental', 'rome', 'generative-ai'],
+    workLinks: [
+      { title: 'SIMUL/ACTION 1: Where the Body Breaks the Algorithm', url: 'https://www.youtube.com/watch?v=TT-2-YK5AAg' },
+      { title: 'The Gallery of Simul/Actions (web series trailer)', url: 'https://www.youtube.com/watch?v=Ud4yGGpFt-w' },
+    ],
+    contests: ['austin-ai-film-festival-2026'],
+    featuredSince: '2026-12-12',
+  },
 ]
 
 export function getCreator(slug: string): Creator | undefined {
