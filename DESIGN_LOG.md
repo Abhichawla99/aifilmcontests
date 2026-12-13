@@ -36,6 +36,79 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-13 — The guide and topic indexes print a lead, not the whole description
+
+**Changed** — `indexLead()` added beside `splitStandfirst()` in
+`src/components/ArticleLayout.tsx`, and one call each in `src/app/guide/page.tsx`
+and `src/app/topics/page.tsx`. 35 insertions, 2 deletions, 24 of the insertions
+being the three comment blocks. No new class, colour, face, dependency, route or
+data; nothing in `globals.css`, and not one word of copy rewritten. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit.
+
+**Was** — eight indexes share the `.cr-list` / `.cr-row` language, and six of
+them carry blurbs that were written short: `/tools` sets a median of 45
+characters, `/creators` 120, `/categories` 148, none of them over 170. Two were
+never written for a row at all. `/guide` prints 49 descriptions at a median of
+215 characters and a maximum of 960; `/topics` prints 108 at a median of 219 and
+a maximum of 509. These are meta descriptions — SEO prose, written to fill a
+search result, and several of them are one enormous sentence with two em-dash
+asides inside it.
+
+Set at `.cr-one`'s 13px over a 56ch measure, that is four to thirteen lines of
+grey prose between one title and the next at 1440px, and up to twenty-one at
+390px. A reader scanning 49 guides for the one about November deadlines had to
+read, or deliberately skip, a paragraph to reach each title. The AKOOL Creator
+Clash row alone ran 383 characters before its first full stop.
+
+The sharper version of the same point: `/guide/[slug]` and `/topics/[slug]` both
+pass this exact field through `splitStandfirst()`, whose comment has said since
+the article shell was built that *a standfirst is a sentence or two, not the
+whole abstract*. The index was therefore showing more of an article than the
+article's own header does — the page you land on holds back what the list you
+came from had already dumped.
+
+**Now** — `indexLead()` is the same idea one size down. It takes whole sentences
+up to ~190 characters, about three lines at this measure and four at 390px. The
+190 is a ceiling as well as a target, which is the part that matters here: a
+quarter of these descriptions are a single sentence already over budget, so when
+no sentence boundary fits, it ends on the last whole word that does and drops
+any comma, colon or dash left hanging — the rule `ContestCard` has used since
+2026-10-08, applied server-side by character budget rather than by canvas.
+
+Measured on the deployed pages: `/guide`'s median falls 215 → 161 and `/topics`'
+219 → 176, and no row on either page is over 191 characters. 35 of 49 guide rows
+and 87 of 108 topic rows now end on a full stop with no ellipsis at all, because
+their first sentence was always inside the budget. At 1440px the guide index
+opens on four titles where it opened on two and a half. Nothing is lost: the full
+description still opens the article itself, and each index's `ItemList` JSON-LD
+still carries every description at its original length — verified on the live
+page, where the longest is still 960 characters.
+
+**Inspired by** — It's Nice That's `/articles`, Criterion's Current index and
+Mubi's Notebook, at 1440px. The index of 25,818 articles at It's Nice That
+carries a headline, a relative age and a discipline, and no blurb whatsoever;
+the headline is written long enough to do the summarising. Criterion's Daily is
+a date and a title. Mubi is the one of the three that keeps a deck, and it holds
+it to roughly one line — *"During World Cup fever, Mexico's capital offers
+Yasujirō Ozu at the Cineteca Nacional, expanded cine"* — cut, in their case,
+mid-word. Three film and editorial sites, three different amounts of prose in a
+row, and not one of them anywhere near two hundred characters. The 2026-10-08
+entry reached the same conclusion from the other side and wrote it down: an
+index earns its density by setting short complete things, not by chopping long
+ones. We cannot delete these blurbs — on `/topics` the title is often a bare
+subject and the sentence is what says whether the page is a round-up or a
+single-festival piece — but a sentence is the right unit, not a paragraph.
+
+**Before/after** — `reports/design/2026-12-13-before.png` (1440) and
+`reports/design/2026-12-13-before-390.png`;
+`reports/design/2026-12-13-after.png` (1440, live) and
+`reports/design/2026-12-13-after-390.png` (live).
+`reports/design/2026-12-13-before-topics.png` and `-after-topics.png` are the
+same change on `/topics`, scrolled to the same row.
+
+---
+
 ## 2026-12-12 — The hero's featured deadline stacks its date, and says when it has passed
 
 **Changed** — `src/components/FeaturedSpotlight.tsx` only: one derived boolean,
