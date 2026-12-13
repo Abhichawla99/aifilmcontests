@@ -42,7 +42,15 @@ export default async function Image({ params }: { params: Promise<{ id: string }
       ? `Deadline ${formatDeadline(contest.deadline)} · ${dl} day${dl !== 1 ? 's' : ''} left`
       : `Closes today · ${formatDeadline(contest.deadline)}`
   })()
-  const prizeLine = contest?.prize?.slice(0, 70) ?? ''
+  // Satori's dynamic Google Font fallback 400s on a few currency symbols
+  // (confirmed live: ₩ and ₹, both outside the default font's Latin-1
+  // range), which fails the whole image render for any open contest whose
+  // prize uses one — swap in the plain currency code first so no glyph here
+  // ever needs a font Satori can't already render.
+  const prizeLine = (contest?.prize ?? '')
+    .replace(/₩/g, 'KRW ')
+    .replace(/₹/g, 'INR ')
+    .slice(0, 70)
 
   return new ImageResponse(
     (
