@@ -7,6 +7,7 @@ import { formatDeadline } from '@/lib/deadline'
 import { GUIDES } from '@/lib/content/guides'
 import { CRAFT_GUIDES, CRAFT_GUIDE_ORDER } from '@/data/craft-guides'
 import { BRAND_GUIDE_ORDER } from '@/data/brand-guides'
+import { indexLead } from '@/components/ArticleLayout'
 
 const BASE = 'https://aifilmcontests.com'
 
@@ -70,7 +71,13 @@ function GuideSection({ heading, rows }: { heading: string; rows: Row[] }) {
           <Link key={row.slug} href={`/guide/${row.slug}`} className="cr-row">
             <div>
               <div className="cr-name">{row.title}</div>
-              <p className="cr-one">{row.description}</p>
+              {/* The lead, not the whole description. These 49 descriptions
+                  run to 960 characters — thirteen lines under one title at
+                  1440px, twenty-one at 390px — so the index printed more of
+                  an article than the article's own standfirst does. Same
+                  helper, same sentence-first rule, as /topics. The ItemList
+                  JSON-LD above still carries each description in full. */}
+              <p className="cr-one">{indexLead(row.description)}</p>
             </div>
             {/* Always rendered, so the arrow keeps its own 18px track and the
                 right edge still lines up down the desktop list. On a phone an

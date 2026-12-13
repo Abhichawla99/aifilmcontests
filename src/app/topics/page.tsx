@@ -4,6 +4,7 @@ import InnerLayout from '@/components/InnerLayout'
 import EmailSubscribe from '@/components/EmailSubscribe'
 import { getAllContests } from '@/lib/contests-db'
 import { TOPICS } from '@/lib/content/topics'
+import { indexLead } from '@/components/ArticleLayout'
 
 const BASE = 'https://aifilmcontests.com'
 
@@ -126,7 +127,13 @@ export default async function TopicsIndexPage() {
               >
                 <div>
                   <div className="cr-name">{topic.title}</div>
-                  <p className="cr-one">{topic.description}</p>
+                  {/* The row's blurb is the description's lead, not the whole
+                      description: 108 rows at a median of 219 characters set
+                      four or five lines each, so a title was never visible
+                      without the one above it already read. indexLead ends on
+                      a whole sentence where it can and a whole word where it
+                      cannot. The JSON-LD above keeps the full text. */}
+                  <p className="cr-one">{indexLead(topic.description)}</p>
                 </div>
                 {cited > 0 && (
                   <div className="cr-since">

@@ -27,6 +27,25 @@ export function splitStandfirst(text: string, max = 280): { lead: string; rest?:
   return { lead: lead.trim(), rest: rest || undefined }
 }
 
+/** The same idea one size down, for an index row rather than a page header.
+    /guide lists 49 descriptions and /topics 108, and a row that prints the
+    whole description buries the next title under up to thirteen lines of
+    prose — more of the article than the article's own standfirst shows.
+    Take whole sentences up to ~190 characters (about three lines at the
+    13px/56ch measure .cr-one sets, four at 390px). The 190 is a ceiling as
+    well as a target: some of these descriptions are a single 380-character
+    sentence, so when one sentence is already over budget, end it on the last
+    whole word that fits and drop any comma, dash or colon the cut leaves
+    hanging — the rule ContestCard has used since 2026-10-08. The full text
+    stays on the article itself and in the index's ItemList JSON-LD. */
+export function indexLead(text: string, max = 190): string {
+  const lead = splitStandfirst(text, max).lead
+  if (lead.length <= max) return lead
+  const cut = lead.slice(0, max + 1)
+  const space = cut.lastIndexOf(' ')
+  return cut.slice(0, space > 0 ? space : max).replace(/[\s,;:—–-]+$/, '') + '…'
+}
+
 export function readingMinutes(text: string) {
   return Math.max(1, Math.round(text.split(/\s+/).length / 220))
 }
