@@ -1427,6 +1427,37 @@ img, svg, video, canvas { max-width: 100%; }
 .sbok-more a:hover { color: #3730A3; }
 .sbok-more a:focus-visible { outline: 2px solid #4F46E5; outline-offset: 3px; border-radius: 2px; }
 
+/* ── When .sok IS the page (2026-12-14) ─────────────────────────────────────
+   .sok was drawn for a note inside the subscribe card: 16px head, 13px grey
+   sub, sized against the form sitting a few pixels above it. Two pages use it
+   as their own lead with nothing above it at all — /subscribed ("Check your
+   inbox.") and /confirm, in all three of its states. Measured against what
+   sits under it: ContestCard's own title is 15px/600, so /subscribed's page
+   name beat the cards in its secondary "while you wait" grid by one pixel and
+   one weight step. That is not a hierarchy; it is a rounding error. Neither
+   page carried an <h1> either — /subscribed went straight to an <h2>.
+   .sok-page is the same object at page scale, on the type ramp /submit's
+   header already uses (.sbp-title / .sbp-body): the head takes display size
+   and 600 rather than 700, because Space Grotesk 700 goes heavy past 24px,
+   and the sub becomes a standfirst — 15px, body ink, held to the 54ch measure
+   every other standfirst on the site keeps. The .sok-step blocks below are
+   untouched: they are already the right size for what they are. Not one word
+   of copy changed. ── */
+.sok-page .sok-head {
+  font-size: clamp(24px, 3.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  margin: 0 0 10px;
+}
+.sok-page .sok-sub {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #3E3A33;
+  max-width: 54ch;
+  margin: 0 0 24px;
+}
+
 /* ── The deadline block's second action (2026-09-23) ─────────────────────────
    Was a 🔔-led run of 12.5px text with padding: 0 — an emoji standing in for a
    UI icon, and a 16px-tall tap target, sitting ABOVE the primary Apply button.

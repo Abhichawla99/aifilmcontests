@@ -37,12 +37,16 @@ export default function ConfirmPack() {
   }, [token])
 
   if (state === 'working') {
-    return <p className="sok-head" aria-live="polite">Confirming your email…</p>
+    return (
+      <div className="sok sok-page" style={{ maxWidth: 600 }} aria-live="polite">
+        <h1 className="sok-head">Confirming your email…</h1>
+      </div>
+    )
   }
   if (state === 'error') {
     return (
-      <div className="sok" style={{ maxWidth: 600 }}>
-        <p className="sok-head">That didn&apos;t work.</p>
+      <div className="sok sok-page" style={{ maxWidth: 600 }}>
+        <h1 className="sok-head">That didn&apos;t work.</h1>
         <p className="sok-sub">{message}</p>
         <Link href="/starter-pack" style={itemLink}>Sign up again →</Link>
       </div>
@@ -53,8 +57,8 @@ export default function ConfirmPack() {
   const open = offerOpen()
   return (
     <>
-      <div className="sok" style={{ maxWidth: 600, marginBottom: 48 }} aria-live="polite">
-        <p className="sok-head">{first ? `You're confirmed, ${first}.` : "You're confirmed."}</p>
+      <div className="sok sok-page" style={{ maxWidth: 600, marginBottom: 48 }} aria-live="polite">
+        <h1 className="sok-head">{first ? `You're confirmed, ${first}.` : "You're confirmed."}</h1>
         <p className="sok-sub">Your creator pack is on its way to your inbox. It&apos;s all here too.</p>
         <div className="sok-step">
           <p className="sok-step-label">One favour</p>

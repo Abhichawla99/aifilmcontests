@@ -35,8 +35,8 @@ export default async function SubscribedPage() {
     <InnerLayout>
       <div className="max-w-5xl mx-auto px-5 py-12">
 
-        <div className="sok" style={{ maxWidth: 600, marginBottom: 48 }}>
-          <p className="sok-head">Check your inbox.</p>
+        <div className="sok sok-page" style={{ maxWidth: 600, marginBottom: 48 }}>
+          <h1 className="sok-head">Check your inbox.</h1>
           <p className="sok-sub">
             Click the link we just sent and your creator pack comes straight back: Overs Pro
             at ${OVERS.monthlyUsd} a month ({OVERS_OFF_PERCENT}% off), the contest film guide and {COMMUNITY.name}.
