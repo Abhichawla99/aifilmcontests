@@ -36,6 +36,75 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-14 — The confirm and inbox pages lead at page scale, not card scale
+
+**Changed** — one new block in `globals.css`'s existing `.sok` section
+(`.sok-page`, 31 lines including its comment), the class added at two page-lead
+call sites, and `<p className="sok-head">` promoted to `<h1>` at those two plus
+`/confirm`'s other two states. 42 insertions, 7 deletions across
+`src/app/globals.css`, `src/app/subscribed/page.tsx` and
+`src/app/confirm/ConfirmPack.tsx`. No new colour, face, dependency, route or
+data, and not one word of copy rewritten. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit.
+
+**Was** — `.sok` was drawn on 2026-09-22 for a note *inside* the subscribe
+card: a 16px/700 Space Grotesk head over a 13px `#7A7469` sub, sized against
+the form sitting a few pixels above it. Three places use it now. On `/submit`
+that is still exactly right — the success note sits under the page's own
+`.sbp-label` / `.sbp-title` header and should not compete with it.
+
+The other two have no header at all. `/subscribed` opens on "Check your
+inbox." and `/confirm` opens on one of three states — "Confirming your
+email…", "That didn't work.", "You're confirmed." — and in both cases the
+`.sok` head *is* the page. At 16px it did not read as one.
+
+The measurement that settles it: `ContestCard`'s own title is 15px/600. On
+`/subscribed`, five of those cards sit directly below the lead under a
+"While you wait — 68 open right now" label. So the page's own name beat the
+cards in its secondary grid by one pixel and one weight step. That is not a
+hierarchy, it is a rounding error, and a visitor scanning the page at 1440px
+met the cards first. Neither page carried an `<h1>` either — `/subscribed`
+went straight to the `<h2>` on that same grid label.
+
+`/confirm`'s loading state was worse than small: `return <p className="sok-head"
+aria-live="polite">Confirming your email…</p>`, a bare paragraph with no
+container, no measure and nothing in common with the two states that replace
+it a beat later.
+
+**Now** — `.sok-page` is the same object at page scale, on the ramp `/submit`'s
+header already uses rather than a new one: the head takes
+`clamp(24px, 3.4vw, 30px)` at 600 with `-0.025em` (600, not `.sok-head`'s 700,
+because Space Grotesk 700 goes heavy past 24px — `.sbp-title` is 600 for the
+same reason), and the sub becomes a standfirst at 15px in `#3E3A33` body ink,
+held to the 54ch measure every other standfirst on the site keeps. The
+`.sok-step` blocks below are untouched: an indigo 2px rule with a small-caps
+label is already the right size for what it is, and widening the gap above
+them is what gives the lead its room. All three `/confirm` states now return
+the same container, so the page does not change shape between loading and its
+answer.
+
+30px against a 15px card title is the ratio the rest of the site uses between
+a page and the things listed on it. 24px at 390px, where `.sbp-title` is 30px —
+one step down, because a confirmation is a transaction and not a landing page.
+
+**Inspiration** — Are.na's `/explore` sets the page's own name ("Are.na /
+Explore") larger than any item in the grid beneath it, with the parent segment
+in grey and the current one in ink. The page tells you where you are before it
+tells you what is in it, and it does that with size alone — no rule, no box, no
+badge. Adapted, not copied: our two transactional pages had the relationship
+inverted, and nothing but type sizes changed to right it.
+
+**Screenshots** — `reports/design/2026-12-14-before.png` (/subscribed, 1440px),
+`reports/design/2026-12-14-before-confirm.png` (/confirm, 1440px),
+`reports/design/2026-12-14-after.png` and
+`reports/design/2026-12-14-after-mobile.png`.
+
+**Checked** — `npm run build` exit 0. Both widths via `tools/shot.mjs`:
+`✓ no horizontal overflow (1440px in 1440px)` and `✓ no horizontal overflow
+(390px in 390px)` on `/subscribed` and `/confirm`. `/submit`'s success note
+re-read to confirm it still carries plain `.sok` and is unchanged.
+
 ## 2026-12-13 — The guide and topic indexes print a lead, not the whole description
 
 **Changed** — `indexLead()` added beside `splitStandfirst()` in
