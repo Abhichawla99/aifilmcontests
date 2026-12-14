@@ -637,9 +637,11 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
           )}
 
           {/* Back link */}
-          <Link href="/" className="link-muted" style={{ fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            ← Back to all AI film contests
-          </Link>
+          <p style={{ fontSize: 13 }}>
+            <Link href="/" className="link-muted">← Back to all AI film contests</Link>
+            <span style={{ margin: '0 8px', color: '#D8D4C8' }} aria-hidden="true">·</span>
+            <Link href="/submit" className="link-muted">Know a contest we&apos;re missing?</Link>
+          </p>
 
           {/* The studio pick, for the brand reader who landed on a contest. */}
           <div style={{ marginTop: 40 }}>

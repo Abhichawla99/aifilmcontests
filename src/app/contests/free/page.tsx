@@ -124,7 +124,11 @@ export default async function FreeContestsPage() {
           <EmailSubscribe compact openCount={all.filter(c => c.status === 'open').length} />
         </section>
 
-        <Link href="/" className="link-muted" style={{ fontSize: 13 }}>← Back to all AI film contests</Link>
+        <p style={{ fontSize: 13 }}>
+          <Link href="/" className="link-muted">← Back to all AI film contests</Link>
+          <span style={{ margin: '0 8px', color: '#D8D4C8' }} aria-hidden="true">·</span>
+          <Link href="/submit" className="link-muted">Know a contest we&apos;re missing?</Link>
+        </p>
 
       </div>
     </InnerLayout>
