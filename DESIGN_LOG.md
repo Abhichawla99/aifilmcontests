@@ -36,6 +36,97 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-15 — The guides index, ordered by the date its own column prints
+
+**Changed** — `deadlineGuides`'s sort and the `Row` type in
+`src/app/guide/page.tsx`, plus one three-line rule in `globals.css`'s
+`.cr-since` block. 41 lines touched in the page, 14 added to the stylesheet.
+No new colour, face, dependency, route or data, and not one word of copy
+rewritten. The generated `src/data/contests-snapshot.json` the build rewrites
+was reverted before the commit.
+
+**Was** — `/guide`'s right-hand column prints one of two different facts.
+A deadline round-up still citing a contest anyone can enter gets
+`UPDATED <when the piece was last written>`; once every contest it cites has
+closed it flips to `CLOSED <when the last of them shut>` (the rule added by
+the 2026-11-01 backlog item). Six of the seven round-ups are in that second
+state today.
+
+The section sorted on `row.date` — the published date — while printing
+`row.closedDate` on those six. So the list was ordered by a key it does not
+show, and the column read straight down the page:
+
+    UPDATED  Sep 17, 2026    7 AI Film Festivals Closing September 30
+    CLOSED   Oct 20, 2026    October 2026
+    CLOSED   Nov 30, 2026    September 2026
+    CLOSED   Sep 7, 2026     August 2026
+    CLOSED   Jul 6, 2026     Closing This Week
+    CLOSED   Jul 20, 2026    July 2026
+    UPDATED  May 23, 2026    June 2026
+
+Seven tabular figures in a column, in no order at all. And the one round-up
+still live besides the lead — June 2026 — sat at the bottom, under five rows
+whose contests have all gone.
+
+The two labels were set identically too: `.cr-since-date` is `#3E3A33` at
+12/700 whether the row says Updated or Closed, with only a 9.5px caption
+above it to say which. Two consecutive rows could mean different things by
+the same figure, in the same ink, at the same size.
+
+**Looked at** — Letterboxd's Journal gives every row one dateline, kind then
+date — `Interview 11 DEC 2026`, `Deep Impact 10 DEC 2026`, `Cinemascope
+9 DEC 2026` — and the column runs strictly down. Metrograph's calendar does
+the same with showtimes (3:45, 4:00, 6:00, 7:00, 8:15, 9:25, 9:45) and its
+date strip starts at *Today*: nothing in the index is behind you. Neither
+list sorts by a key it does not print, and neither lets one column mean two
+things on two consecutive rows. Criterion's list view was the third stop and
+is behind a bot check today; the 2026-11-14 reading of it stands unused here.
+
+**Now** — the round-ups are ordered by the date their own column prints: the
+ones still citing something enterable first, the archive under them, each
+group newest down to oldest. `Row` carries a `shownAt` so the sort and the
+render read the same field rather than two.
+
+    UPDATED  Sep 17, 2026    7 AI Film Festivals Closing September 30
+    UPDATED  May 23, 2026    June 2026
+    CLOSED   Nov 30, 2026    September 2026
+    CLOSED   Oct 20, 2026    October 2026
+    CLOSED   Sep 7, 2026     August 2026
+    CLOSED   Jul 20, 2026    July 2026
+    CLOSED   Jul 6, 2026     Closing This Week
+
+And a closed row's date goes to `#8B867C` — the ink every other list on the
+site gives a day that has gone: `ContestCard`'s passed deadline
+(2026-12-11), `closedStyle` in `theme.ts`, the archive row on a contest page
+(2026-12-06). The guides index was the one list not doing it. The label
+stays at `#A39D91`; it is the same caption either way, and lifting it would
+only have made the archive louder. The two facts are now told apart by ink
+at a glance instead of by reading a 9.5px word.
+
+The ordering is scoped to the round-ups, which are a dated list. *How to
+enter & win* carries four closed rows among twenty-two and stays
+alphabetical — it is an A to Z index, and sorting it by date would break the
+only order a reader can predict. Those four get the muted ink. The craft and
+brand series keep their authored order and are all live, so nothing in them
+changes.
+
+Scoped to `/guide` by the `.cr-since-past` class: `/topics` and `/creators`
+share `.cr-since` and neither sets it, both verified unchanged at 200 after
+the deploy.
+
+**Not done** — `AI Film Festival Deadlines in June 2026` still reads
+`UPDATED May 23, 2026` six months after June, because one contest it cites is
+not marked closed in the database. That is a data question for the research
+robot, not a design one, and the muting here deliberately follows the same
+flag rather than second-guessing it from a date.
+
+**Before/after** — `reports/design/2026-12-15-before.png`,
+`2026-12-15-before-390.png`, `2026-12-15-after.png`,
+`2026-12-15-after-390.png`. `npm run build` exit 0; no horizontal overflow at
+1440px or 390px; live at /guide (200) within 60s of the push.
+
+---
+
 ## 2026-12-14 — The confirm and inbox pages lead at page scale, not card scale
 
 **Changed** — one new block in `globals.css`'s existing `.sok` section
