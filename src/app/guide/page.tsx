@@ -49,7 +49,20 @@ function fmt(d: string) {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-type Row = { slug: string; title: string; description: string; date: string | null; closedDate?: string | null }
+/* `shownAt` is the time of the date this row's own column prints -- the last
+   cited deadline on a closed round-up, the published date on a live one --
+   so the list can be ordered by what a reader can actually see. Before
+   2026-12-15 the round-ups sorted on `date` while printing `closedDate` on
+   six of their seven rows, and the column ran Sep 17 / Oct 20 / Nov 30 /
+   Sep 7 / Jul 6 / Jul 20 / May 23. */
+type Row = {
+  slug: string
+  title: string
+  description: string
+  date: string | null
+  closedDate?: string | null
+  shownAt: number
+}
 
 function GuideSection({ heading, rows }: { heading: string; rows: Row[] }) {
   if (rows.length === 0) return null
@@ -85,7 +98,7 @@ function GuideSection({ heading, rows }: { heading: string; rows: Row[] }) {
                 since once the column is inline an empty div is an empty grid
                 row and would open 9px of gap under the blurb on the 10 rows
                 that carry no date. */}
-            <div className="cr-since">
+            <div className={`cr-since${row.closedDate ? ' cr-since-past' : ''}`}>
               {since && (
                 <>
                   <span className="cr-since-label">{since.label}</span>
@@ -123,21 +136,33 @@ export default async function GuideIndexPage() {
       ? all.filter(c => guide.featuredContestIds!.includes(c.id))
       : []
     const allCitedClosed = cited.length > 0 && cited.every(c => c.status === 'closed')
-    const closedDate = allCitedClosed
-      ? formatDeadline(cited.reduce((latest, c) => (!latest || c.deadline > latest) ? c.deadline : latest, ''))
-      : null
-    const row: Row = { slug, title: guide.title, description: guide.description, date: guide.datePublished ? fmt(guide.datePublished) : null, closedDate }
+    const lastDeadline = cited.reduce((latest, c) => (!latest || c.deadline > latest) ? c.deadline : latest, '')
+    const closedDate = allCitedClosed ? formatDeadline(lastDeadline) : null
+    const shownOn = allCitedClosed ? lastDeadline : guide.datePublished
+    const row: Row = {
+      slug,
+      title: guide.title,
+      description: guide.description,
+      date: guide.datePublished ? fmt(guide.datePublished) : null,
+      closedDate,
+      shownAt: shownOn ? new Date(shownOn).getTime() || 0 : 0,
+    }
     if (/deadlines-|closing/.test(slug)) deadlineGuides.push(row)
     else howToGuides.push(row)
   }
-  deadlineGuides.sort((a, b) => (b.date ? new Date(b.date).getTime() : 0) - (a.date ? new Date(a.date).getTime() : 0))
+  /* A round-up is a dated list, so it is ordered by its own dates: the ones
+     still citing something a reader can enter first, the archive under them,
+     each group newest down to oldest on the date its column actually prints. */
+  deadlineGuides.sort((a, b) =>
+    Number(!!a.closedDate) - Number(!!b.closedDate) || b.shownAt - a.shownAt)
   howToGuides.sort((a, b) => a.title.localeCompare(b.title))
 
   // Craft guides (src/data/craft-guides.ts) are a curated ten-part series
   // for brand/commercial work -- keep their own authored order, not alpha.
   const craftRow = (slug: string): Row => {
     const g = CRAFT_GUIDES[slug]
-    return { slug, title: g.title, description: g.description, date: fmt(g.dateModified ?? g.datePublished) }
+    const on = g.dateModified ?? g.datePublished
+    return { slug, title: g.title, description: g.description, date: fmt(on), shownAt: new Date(on).getTime() || 0 }
   }
   const craftGuides: Row[] = CRAFT_GUIDE_ORDER
     .filter(slug => CRAFT_GUIDES[slug] && !BRAND_GUIDE_ORDER.includes(slug))

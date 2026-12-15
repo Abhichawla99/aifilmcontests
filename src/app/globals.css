@@ -1928,6 +1928,20 @@ img, svg, video, canvas { max-width: 100%; }
   font-variant-numeric: tabular-nums;
   color: #3E3A33;
 }
+/* ── A date column that holds two different facts (2026-12-15) ──────────────
+   /guide's right-hand column prints one of two dates: "Updated <when the
+   piece was last written>" on a round-up still citing a contest someone can
+   enter, "Closed <when the last of its contests shut>" once they have all
+   gone. Both were set in the same #3E3A33 body ink at the same 12/700, so
+   two consecutive rows could mean different things by the same figure with
+   nothing to tell them apart but a 9.5px caption above it.
+   Everywhere else on the site a day that has gone is set in #8B867C --
+   ContestCard's passed deadline (2026-12-11), closedStyle in theme.ts, the
+   archive row on a contest page (2026-12-06). The guides index is the one
+   list that was not doing it. It is now, so the archive reads as archive
+   down the column and the live round-ups above it keep full-strength ink.
+   The label stays at #A39D91: it is the same caption either way. */
+.cr-since-past .cr-since-date { color: #8B867C; }
 /* One arrow that arrives on hover, instead of "View profile →" on every row. */
 .cr-go {
   font-size: 14px;
