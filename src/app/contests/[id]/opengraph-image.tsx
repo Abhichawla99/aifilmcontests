@@ -5,7 +5,7 @@ import { formatDeadline } from '@/lib/deadline'
 export const alt = 'AI Film Contests'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
-export const revalidate = 900
+export const revalidate = 300
 
 function daysLeft(deadline: string) {
   return Math.ceil((new Date(deadline).getTime() - Date.now()) / 86_400_000)

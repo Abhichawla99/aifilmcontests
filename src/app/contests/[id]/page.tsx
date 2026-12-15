@@ -13,7 +13,7 @@ import StudioPick from '@/components/StudioPick'
 import PrizeValue from '@/components/PrizeValue'
 import { OVERS_OFF_PERCENT, PACK_PATH } from '@/lib/creator-pack'
 
-export const revalidate = 900
+export const revalidate = 300
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 // `deadline`, `submissionOpen` and `eventDate` are bare `date` columns (see
@@ -61,10 +61,11 @@ function toolKeys(tools?: string[]): string[] {
 
 // ── generateStaticParams ────────────────────────────────────────────────────
 // Pre-rendering every id here is purely a build-time optimization — this
-// route is `force-dynamic`, so any id Next doesn't pre-render still renders
-// correctly on request. A failed read at build time (the DB having a bad
-// moment during a Vercel build, say) should therefore fall back to "pre-render
-// nothing" rather than fail the whole build: that's a different problem from
+// route is ISR (`revalidate` above), so any id Next doesn't pre-render still
+// renders correctly on request and the page itself refreshes on that same
+// schedule. A failed read at build time (the DB having a bad moment during a
+// Vercel build, say) should therefore fall back to "pre-render nothing" rather
+// than fail the whole build: that's a different problem from
 // getAllContests()/getContestById() throwing on a *request-time* read, which
 // is what makes a real outage come back as a 5xx instead of a false 404.
 export async function generateStaticParams() {

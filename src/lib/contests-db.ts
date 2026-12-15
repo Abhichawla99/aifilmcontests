@@ -87,7 +87,14 @@ export function getSnapshotStatus(): { stale: boolean; generatedAt: string | nul
 //
 // A route handler that writes contests can call revalidateTag(CONTESTS_CACHE_TAG)
 // to publish sooner. The robots write straight to Supabase over REST, so their
-// changes take up to fifteen minutes to show.
+// changes — including a merged contest's row disappearing — take up to
+// CONTESTS_REVALIDATE_SECONDS to show. Lowered from 900 to 300 on 2026-12-15:
+// a merged contest's page (`getContestById` below returns it straight out of
+// this same cached list, see its own comment) was still serving 200 on an id
+// Supabase had already dropped, well past when a visitor or a search engine
+// would expect it gone. Still one shared query for the whole site regardless
+// of traffic, same mechanism the Oct 2026 outage fix relies on below — this
+// only triples how often that one query runs, not how many requests make it.
 //
 // Two things defeat this cache, so leave them out of any page that reads
 // through here. `export const fetchCache = 'force-no-store'` makes
@@ -96,11 +103,11 @@ export function getSnapshotStatus(): { stale: boolean; generatedAt: string | nul
 // view into a function run, and Vercel's data cache warms per region: on
 // Oct 19 2026 /feature paid a full 10s live read five times over twenty
 // minutes while the database was down, once per region, before it served
-// from cache. Pages belong on ISR (`revalidate = 900`); one that truly needs
-// request-time data should read searchParams, which renders it per request
-// without either setting.
+// from cache. Pages belong on ISR (`revalidate` matching the value below);
+// one that truly needs request-time data should read searchParams, which
+// renders it per request without either setting.
 export const CONTESTS_CACHE_TAG = 'contests'
-const CONTESTS_REVALIDATE_SECONDS = 900
+const CONTESTS_REVALIDATE_SECONDS = 300
 const LIVE_READ_TIMEOUT_MS = 10_000
 
 type ContestsRead = { contests: Contest[]; snapshotGeneratedAt: string | null }
