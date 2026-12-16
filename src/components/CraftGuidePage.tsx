@@ -97,8 +97,8 @@ export function craftGuideMetadata(slug: string): Metadata {
     title: `${g.title} | AI Film Contests`,
     description: g.description,
     keywords: g.keywords,
-    openGraph: { title: g.title, description: g.description, url, siteName: 'AI Film Contests', type: 'article' },
-    twitter: { card: 'summary_large_image', title: g.title, description: g.description },
+    openGraph: { title: g.title, description: g.description, url, siteName: 'AI Film Contests', type: 'article', images: [`${BASE}/opengraph-image`] },
+    twitter: { card: 'summary_large_image', title: g.title, description: g.description, images: [`${BASE}/opengraph-image`] },
     alternates: { canonical: url },
   }
 }
