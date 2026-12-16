@@ -36,6 +36,96 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-16 — The ticker stops calling a deadline that has gone "today"
+
+**Changed** — the days slot in the homepage ticker (`src/app/page.tsx`) and one
+three-line rule in `globals.css`'s ticker block. 25 lines added, 3 removed, 20
+of the added lines comment. No new colour, face, dependency, route, data or
+breakpoint, and not one word of copy rewritten. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit.
+
+**Was** — the ticker's figure slot read `d <= 0 ? 'today' : `${d}d``. That `<=`
+folded two different facts into one word. A contest whose deadline is today and
+one whose deadline went by last night both printed **today**, both carried
+`tick-urgent`, and so both came out in `#C2410C` behind a `#C2410C` dot — the
+burnt orange this site reserves, by the Principles above, for a deadline inside
+the next seven days. A deadline behind us is not inside the next seven days.
+
+On the morning this was written the ticker printed **today** seven times, and
+six of them were wrong:
+
+    today  DEC 15   Florence AI Festival (FAIF)
+    today  DEC 15   Gossip Goblin x Showrunner Competition
+    today  DEC 15   Muscat AI Film Festival (MAIFF) 2026
+    today  DEC 15   World AI Cinema & Creativity Festival (WAICF) – India
+    today  DEC 15   Greenlight Competition: Cascade Studio × BytePlus Seedance
+    today  DEC 15   JIFF World AI Cinema Competition 2027 — Jaipur
+    today  DEC 16   AI Slop Film Festival 2027 (Season 2)
+
+Seven cells, one of them actually due, and nothing in the setting to tell which.
+The word and the date disagreed inside the same cell — `today` over `DEC 15`,
+on DEC 16 — and the reader had to catch that to know.
+
+Worse, the page already knew better further down. The 2026-12-11 run gave
+`ContestCard` its fourth state for exactly this row: a contest the database
+still files as open whose day has gone now prints **Deadline passed** in the
+muted `#8B867C`, with the dot's pulse stopped. All six DEC 15 rows render that
+way in the grid. So one contest asserted two opposite things on one screen —
+and the ticker, above the hero and the only thing on the page that moves, was
+the louder of the two.
+
+**Now** — `past = d < 0` splits the fold, `urgent` is `d >= 0 && d <= 7`, and
+the slot prints `passed` / `today` / `Nd`. Measured on the production build at
+1440px:
+
+| cell | phrase | phrase ink | dot |
+|---|---|---|---|
+| DEC 15 rows, before | `today` | `#C2410C` | `#C2410C` |
+| DEC 15 rows, after | `passed` | `#8B867C` | `#16A34A` |
+| AI Slop, DEC 16 | `today` | `#C2410C` | `#C2410C` |
+| AKOOL, DEC 20 | `4d` | `#C2410C` | `#C2410C` |
+| NEXMUSE, DEC 28 | `12d` | `#1B1916` | `#16A34A` |
+
+Four states now, each set as what it is. Urgent cells drop from 8 to 2, so the
+burnt orange goes back to meaning the one thing it is supposed to mean, and the
+one contest genuinely closing today is the only cell in the strip wearing it.
+`passed` runs 43.5px against `today`'s 35.9px in the same face and size, so a
+cell grows by about 8px — the ticker is a horizontal scroller, nothing wraps,
+and the no-overflow line stays clean.
+
+The word is `passed`, not `Deadline passed`. The ticker is deliberately
+telegraphic — it writes `4d` where the card writes `4 days left`, `today` where
+the card writes `Closes today` — so this is that register's form of the card's
+phrase, and the `DEC 15` caption already sitting beside it finishes the
+sentence: *passed DEC 15*.
+
+**Not changed** — the green status dot, and the row's place in the ticker. The
+2026-12-11 entry settled this and its reasoning holds: "Open" is the database's
+claim and the organizer's, not ours to overwrite from a date. A row leaves the
+ticker when the research robot reads the official page and closes it, not when
+a clock on this server rolls past midnight. Also untouched: `daysLeft()`'s
+instant-based read in this file, which is a different question from what the
+slot says and belongs to a run that takes the homepage's date helpers together.
+
+**Looked at** — Film Forum's *Now Playing*, today. Six titles on one page and
+it spends a time phrase only where the title's position in time is unusual:
+`Opens Today!` on the one film opening, `HELD OVER THROUGH TUESDAY, DECEMBER 22`
+on the one extended, `MUST END THURSDAY, DECEMBER 17` on the one ending, and
+nothing at all above the three in the ordinary middle of their runs. Four
+states, four different phrases, and *Today* is spent on exactly one row — the
+one it is true of. Nothing that has already ended is on the page in the first
+place; it moves to the archive. We cannot move ours, because a row sits in the
+gap between a deadline passing and the robot reading the page that confirms it.
+But we can stop spending the same word on seven rows when it is true of one.
+
+**Before/after** — `reports/design/2026-12-16-before.png` and
+`2026-12-16-after.png` at 390px, `2026-12-16-before-desktop.png` and
+`2026-12-16-after-desktop.png` at 1440px. No horizontal overflow at 375, 390,
+768 or 1440.
+
+---
+
 ## 2026-12-15 — The guides index, ordered by the date its own column prints
 
 **Changed** — `deadlineGuides`'s sort and the `Row` type in
