@@ -196,7 +196,23 @@ export default async function Home() {
             <div className="ticker-track">
               {tickerItems.map((c, i) => {
                 const d = daysLeft(c.deadline)
-                const urgent = d <= 7
+                /* ── The row still filed as open whose day has already gone ──
+                   `d <= 0` folded two different facts into one word. A row
+                   whose deadline is today and a row whose deadline went by
+                   last night both printed `today`, in the burnt orange this
+                   site reserves for a deadline inside seven days, behind the
+                   same orange dot — and six of the seven cells saying `today`
+                   on the morning this was written were dated DEC 15, with
+                   only one of them actually due. The cards further down the
+                   same page have printed `Deadline passed` in muted ink since
+                   2026-12-11, so one contest was asserting two opposite
+                   things on one screen, and the ticker was the louder of the
+                   two. It gets that run's fourth state in its own telegraphic
+                   register — `passed` where a live row says `4d` — and the
+                   status green behind it is left alone, because `Open` is the
+                   database's claim and the organizer's, not a date's. */
+                const past   = d < 0
+                const urgent = d >= 0 && d <= 7
                 // The second copy only exists to make the loop seamless: keep it out of
                 // the tab order and away from screen readers.
                 const dup = i >= ticker.length
@@ -206,13 +222,13 @@ export default async function Home() {
                     href={c.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`tick-item${urgent ? ' tick-urgent' : ''}${dup ? ' tick-dup' : ''}`}
+                    className={`tick-item${urgent ? ' tick-urgent' : ''}${past ? ' tick-past' : ''}${dup ? ' tick-dup' : ''}`}
                     aria-hidden={dup || undefined}
                     tabIndex={dup ? -1 : undefined}
                   >
                     <span className="dot" />
                     <span className="tick-name">{c.name}</span>
-                    <span className="tick-days">{d <= 0 ? 'today' : `${d}d`}</span>
+                    <span className="tick-days">{past ? 'passed' : d === 0 ? 'today' : `${d}d`}</span>
                     <span className="tick-date">{fmtShort(c.deadline)}</span>
                   </a>
                 )

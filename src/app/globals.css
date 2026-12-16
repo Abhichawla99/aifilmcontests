@@ -97,6 +97,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .tick-item:hover .tick-name { color: #1B1916; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #C9C4B8; }
 .tick-days { font-size: 12.5px; font-weight: 600; color: #1B1916; font-variant-numeric: proportional-nums; }
 .tick-urgent .tick-days { color: #C2410C; }
+/* A row the database still files as open whose deadline has gone. It is not
+   urgent — burnt orange is reserved for a deadline inside the next seven days,
+   and this one is behind us — so the cell keeps the default green dot that
+   stands for the status, and only the time phrase moves, to the muted meta ink
+   the card for the same contest already prints "Deadline passed" in. */
+.tick-past .tick-days { color: #8B867C; }
 .tick-date {
   font-size: 10.5px; font-weight: 500; color: #7A7469;
   letter-spacing: 0.08em; text-transform: uppercase;
