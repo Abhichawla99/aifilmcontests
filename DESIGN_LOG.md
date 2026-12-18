@@ -36,6 +36,80 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-18 — The "Just added" rail gives a contest its name, not 27 characters of it
+
+**Changed** — one card in the Just added strip on the homepage
+(`src/app/page.tsx`). 14 lines added, 2 removed, 9 of the added lines
+comment. No new colour, face, dependency, route, data or breakpoint, and
+not one word of copy rewritten. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before
+the commit.
+
+**Was** — each card set the contest's name on a single `whiteSpace:
+'nowrap'` line inside a 240px box: about 27 characters, after which the
+rest went to an ellipsis. The strip holds up to eight. Today it held
+eight, and six of them were cut mid-word:
+
+    +RAIN Film Festival 2027 — Bar…          (36 chars)
+    The 1st Jeju AI International Cin…        (43)
+    Hapeel Greenlight Challenge               (27, fits)
+    Cinema Shift Festival 2027 — T…           (36)
+    EU–China Film Festival — AI Cin…          (69)
+    Dobogó AI Series Awards 2027              (28, fits)
+    2026–27 STORY LEAGUE AI Video T…          (56)
+    OMNI International AI Film Festi…         (64)
+
+This strip exists for one reason — the 2026-11 evidence that `/contests/new`
+was the fastest-growing signup source while the homepage had no "just
+added" surface at all. The one fact it carries is the name. It was
+withholding the name on three cards in four, and buying nothing with it:
+the third line, "Closes Feb 15", is twelve characters in a 212px measure,
+so most of the card below the title was already empty. "Bar…" and
+"— T…" do not tell a reader whether Barcelona or Toronto is the one near
+them, which on a festival listing is the whole question.
+
+A second, quieter fault came from `flex: '0 0 auto'` with `maxWidth: 240`:
+a short name made a narrower card, so the eight "Closes" dates started at
+eight different left edges and the row had no column to scan down.
+
+**Now** — the name clamps at two lines instead of one (`-webkit-box` /
+`WebkitLineClamp: 2`), which takes it to about 54 characters and prints six
+of today's eight in full. `minHeight: '33.8px'` — two lines at 13px × 1.3 —
+holds both lines whether the name uses them or not, so "Closes" sits on one
+baseline across the row rather than riding up on the short cards. Width is
+now a fixed `flex: '0 0 240px'`, so every card is the same box and the
+dates line up in a column. `title={c.name}` carries the full string for the
+two that still clamp (the 69- and 64-character names), which is a hover
+affordance the card had no way to offer when the text was in the markup
+truncated. Phone peek is unchanged — a 240px card at 390px still leaves the
+next card's edge showing, which is the only thing saying the row scrolls.
+
+**Looked at** — Mubi's rails never truncate a film's title. "MAKING MARIE
+ANTOINETTE" takes three lines over its tile and "TEENAGE SEX AND DEATH AT
+CAMP MIASMA" takes more; what stays fixed is the tile, not the title, and
+the metadata line beneath ("ELEANOR COPPOLA 2026") holds a single baseline
+along the whole row. Metrograph's Now Playing makes the same division from
+the other side: the film's title and its showtimes are always complete, and
+the thing that gets the ellipsis and a "MORE…" is the synopsis. Both sites
+spend their truncation on prose and none of it on names. Ours was spending
+all of it on names and none on prose, because the card had no prose.
+
+**Checked** — the homepage at 1440px and at 390px on the production build,
+before and after, then again on the live deploy. No horizontal overflow at
+either width. "+RAIN Film Festival 2027 — Barcelona", "The 1st Jeju AI
+International Cinema Awards" and "Cinema Shift Festival 2027 — Toronto" now
+read in full; "Hapeel Greenlight Challenge", the one-line name, keeps its
+date on the same baseline as its two-line neighbours. The rail is hidden
+entirely when nothing has been added in two weeks, so there is no empty
+state to break.
+
+**Before/after** — `reports/design/2026-12-18-before.png`,
+`reports/design/2026-12-18-before-390.png`,
+`reports/design/2026-12-18-after.png`,
+`reports/design/2026-12-18-after-390.png`.
+
+---
+
 ## 2026-12-16 — The ticker stops calling a deadline that has gone "today"
 
 **Changed** — the days slot in the homepage ticker (`src/app/page.tsx`) and one
