@@ -261,6 +261,7 @@ const TOPICS = [
   'cinema-shift-festival-toronto-2027',
   'ai-film-pitch-competitions-2027',
   'ai-film-festivals-in-canada-2027',
+  'ai-film-festivals-in-japan-2027',
   'eu-china-film-festival-ai-cinema-2027',
   'hong-kong-ai-international-film-festival-2027',
   'free-ai-film-contests-2027',
