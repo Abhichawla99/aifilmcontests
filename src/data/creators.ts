@@ -184,6 +184,24 @@ export const creators: Creator[] = [
     contests: ['austin-ai-film-festival-2026'],
     featuredSince: '2026-12-12',
   },
+  {
+    slug: 'albert-barque-duran',
+    name: 'Albert Barqué-Duran',
+    type: 'filmmaker',
+    location: 'Barcelona, Spain',
+    website: 'https://albert-data.com',
+    oneLiner: 'Barcelona artist and cognitive scientist whose brain-computer-interface piece SYNAPTICON won the Runway Grand Prize in New Media.',
+    bio:
+      'Albert Barqué-Duran (Albert.DATA), PhD, is a Barcelona-based artist and cognitive scientist, Principal Investigator at IASlab, La Salle Barcelona — Universitat Ramon Llull, whose practice treats cognition itself as an artistic medium. ' +
+      'His work SYNAPTICON, a brain-computer-interface piece built with OpenBCI and Sónar+D that translates neural states into live generative output, won the 2026 Runway Grand Prize in New Media at the Runway AI Film Festival, presented at Lincoln Center for the Performing Arts. ' +
+      'He holds a PhD in Cognitive Science from City St George\'s, University of London, and has held research posts at Harvard and Oxford; his work has also shown at Ars Electronica, SIGGRAPH and Sónar+D.',
+    tags: ['ai-film', 'brain-computer-interface', 'barcelona', 'generative-ai', 'new-media'],
+    workLinks: [
+      { title: 'SYNAPTICON', url: 'https://albert-data.com/pages/synapticon' },
+    ],
+    contests: ['runway-aif-2026'],
+    featuredSince: '2026-12-18',
+  },
 ]
 
 export function getCreator(slug: string): Creator | undefined {
