@@ -519,8 +519,12 @@ export default async function Home() {
                   key={c.id}
                   href={`/contests/${c.id}`}
                   className="link-muted"
+                  title={c.name}
                   style={{
-                    flex: '0 0 auto', maxWidth: 240,
+                    /* Fixed, not `0 0 auto` with a max: a short name used to make
+                       a narrower card, so the row's dates sat at eight different
+                       left edges. One width means one column of "Closes". */
+                    flex: '0 0 240px',
                     border: '1px solid #E3DED3', borderRadius: 12,
                     background: '#FFFFFF', padding: '10px 14px',
                     display: 'flex', flexDirection: 'column', gap: 4,
@@ -532,9 +536,17 @@ export default async function Home() {
                   }}>
                     New
                   </span>
+                  {/* The name is the only thing this rail exists to carry, and a
+                      single nowrap line held about 27 characters — six of today's
+                      eight were cut mid-word ("+RAIN Film Festival 2027 — Bar…").
+                      Two lines take it to ~54. minHeight pins both lines whether
+                      the name uses them or not, so "Closes" keeps one baseline
+                      across the row. */}
                   <span style={{
                     fontSize: 13, color: '#1B1916', fontWeight: 600, lineHeight: 1.3,
-                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                    display: '-webkit-box', WebkitBoxOrient: 'vertical',
+                    WebkitLineClamp: 2, overflow: 'hidden',
+                    minHeight: '33.8px',
                   }}>
                     {c.name}
                   </span>
