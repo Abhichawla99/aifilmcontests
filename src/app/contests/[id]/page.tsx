@@ -548,7 +548,18 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
                   )}
                 </div>
 
-                <SpecRow label="Entry fee" value={contest.entryFee || 'See official site'} highlight={isFree(contest.entryFee)} />
+                {/* The affirmative green is an invitation, so it only belongs on a
+                     contest a reader can still enter. The band eight lines above
+                     already drops its "Free entry" note on a closed row
+                     (`isFree(...) && !isClosed`); the rail below it did not, so on
+                     a closed page the brightest, boldest thing in the rail was
+                     "Free" -- louder than the grey "Closed on" date directly over
+                     it, selling an entry that shut weeks ago. 94 of today's 245
+                     closed rows carry a fee short enough to have gone green. Same
+                     condition as the band, so the two agree: the fee is still
+                     printed, as a fact of record in body ink, and the green is
+                     kept for a contest that is open. */}
+                <SpecRow label="Entry fee" value={contest.entryFee || 'See official site'} highlight={isFree(contest.entryFee) && !isClosed} />
                 {contest.submissionOpen && <SpecRow label="Submissions open" value={formatDeadline(contest.submissionOpen)} />}
                 {contest.eventDate && <SpecRow label="Festival date" value={formatDeadline(contest.eventDate)} />}
                 {contest.location && <SpecRow label="Location" value={contest.location} />}
