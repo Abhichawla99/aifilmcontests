@@ -202,6 +202,25 @@ export const creators: Creator[] = [
     contests: ['runway-aif-2026'],
     featuredSince: '2026-12-18',
   },
+  {
+    slug: 'victor-moreno',
+    name: 'Victor Moreno',
+    type: 'filmmaker',
+    location: 'Stockholm, Sweden',
+    website: 'https://victormoreno.cargo.site',
+    oneLiner: 'Stockholm hybrid-production director whose live-action/AI short 狭間 Hazama won Best Hybrid Film at the Austin AI Film Festival.',
+    bio:
+      'Victor Moreno is a Stockholm-based film director working across live action and AI tools, developing concepts and AI workflows for commercial clients including PlayStation, Netflix, Telia and Lunar Bank. ' +
+      'His short film 狭間 Hazama, a live-action/AI hybrid made with guidance from the Swedish non-profit Suicide Zero, won the Hybrid award at the Austin AI Film Festival 2026 and also screened at AI Film Festival Japan, Cinema Shift Toronto and the Tarzana Film Festival. ' +
+      'He also composes and mixes sound for his own work, and was formerly a collaborator at EMS (Elektronmusikstudion), the Swedish Centre for Electroacoustic Music and Sound Art.',
+    tags: ['ai-film', 'hybrid-production', 'stockholm', 'commercial', 'generative-ai'],
+    workLinks: [
+      { title: '狭間 Hazama', url: 'https://victormoreno.cargo.site/Hazama' },
+      { title: 'Making Of — 狭間 Hazama', url: 'https://victormoreno.cargo.site/Making-Of-Hazama' },
+    ],
+    contests: ['austin-ai-film-festival-2026'],
+    featuredSince: '2026-12-19',
+  },
 ]
 
 export function getCreator(slug: string): Creator | undefined {
