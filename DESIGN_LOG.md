@@ -36,6 +36,77 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-19 — A closed contest's entry fee stops printing in the affirmative green
+
+**Changed** — one call site in the contest page's rail
+(`src/app/contests/[id]/page.tsx`). 13 lines added, 1 removed, 11 of the
+added lines comment. One boolean. No new colour, face, dependency, route,
+data, breakpoint or word of copy. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before
+the commit.
+
+**Was** — the page already knows not to sell a contest that has shut. Its
+header band builds its notes from
+`isFree(contest.entryFee) && !isClosed`, so a closed row loses the green
+"Free entry" line beside its status. Eight lines below that, the rail's
+Entry fee row was handed `highlight={isFree(contest.entryFee)}` with no
+status condition at all, and `SpecRow` turns `highlight` into
+`#15803D` at weight 700.
+
+So one file held both conventions at once. On `nextale-award-2026` the
+rail read:
+
+    CLOSED ON     Dec 14, 2026     ← #8B867C, weight 500
+    ENTRY FEE             Free     ← #15803D, weight 700
+    LOCATION            Online     ← #26231E, weight 500
+    CATEGORIES      Short Film     ← #26231E, weight 500
+
+The brightest and boldest thing in the rail of a dead contest was the
+word that invites you into it, outranking the date that says you cannot
+go. Green on this site means open — the status dot, "Open now", "Free
+entry" — so the rail was contradicting its own first line, in the site's
+own vocabulary, directly under it. Counted against the live table: 245
+closed rows, 94 of them with a fee short enough to stay on one line and
+therefore going green today. Not an edge case; it is most of the archive.
+
+The 2026-12-08 run had already drawn this line once, for a different
+reason: it stopped the green from firing on a fee whose own sentence took
+it back ("Free to enter (requires a paid ZenCreator subscription)"), and
+wrote that "the green only ever sits on a fact with no conditions
+attached". A deadline that has passed is the one condition that outranks
+every other, and it was the one the rule did not check.
+
+**Now** — the same condition the band eight lines above already uses:
+`highlight={isFree(contest.entryFee) && !isClosed}`. A closed contest's
+fee sets in body ink `#26231E` at the rail's normal weight, level with
+Location and Categories, so the grey "Closed on" date is what the rail
+leads with and the fee reads as a fact of record rather than an offer.
+The fee is still printed in full — nothing is hidden, and a reader
+researching next year's edition still learns it was free. Open and
+upcoming rows are untouched: checked in the rendered HTML, the open
+`metamorph-tapnow-winter-2027` still serves `#15803D` at weight 700, and
+`nextale-award-2026`, `runway-gen48-2026` and `kling-nextgen-2026` all
+moved to `#26231E` at 500.
+
+**Looked at** — Metrograph's calendar (metrograph.com/nyc, Dec 19). Every
+screening in the day's programme carries the same quiet credit line —
+director, year, runtime, format — in one ink, and the house gives colour
+to nothing. The only thing with any weight in the row is the showtime,
+the one fact you act on. Nothing in a listing is tinted to sell itself,
+so the programme reads as a record you consult rather than a page
+arguing with you. Ours was doing the opposite in the one place it could
+least afford to: colouring a benefit on a listing whose own headline says
+the benefit is out of reach. The adaptation is not Metrograph's layout,
+only its discipline — let the one actionable fact carry the emphasis, and
+set the rest level.
+
+**Before/after** — `reports/design/2026-12-19-before.png` and
+`-after.png` (390px), `-before-desktop.png` and `-after-desktop.png`
+(1440px), both on `/contests/nextale-award-2026`. `npm run build` exit 0;
+no horizontal overflow at 390px or 1440px.
+
+---
+
 ## 2026-12-18 — The "Just added" rail gives a contest its name, not 27 characters of it
 
 **Changed** — one card in the Just added strip on the homepage
