@@ -36,6 +36,94 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-20 — A search placeholder a phone can finish reading
+
+**Changed** — one string in the homepage browse toolbar
+(`src/components/ContestBrowser.tsx`). 14 lines added, 1 removed, 13 of
+the added lines comment. No new colour, face, dependency, route,
+breakpoint, control or row. The generated `src/data/contests-snapshot.json`
+the build rewrites was reverted before the commit.
+
+**Was** — the box that searches all 73 active contests named the four
+things it reads — `haystack()` takes name, organizer, location, prize,
+tags and tools — in a sentence no phone could finish:
+
+    Search festivals, organizers, tools, cities…
+
+Measured on the live build, in the 16px Inter the 2026-12-10 run moved
+these controls to so Safari would stop zooming the page, that string
+sets **318px**. The field gives its text **234px at 360px** wide,
+**249px at 375px** and **264px at 390px**. It was cut at every phone
+size — at 375px by 69px, about nine characters — and the characters it
+lost were always the last ones, so the word that went was `cities`.
+
+That is the wrong word to lose. Of the four, three are guessable from
+the page around them: the grid is full of festival names, every card
+prints its organizer under the title, and the Category row directly
+below the box is all tools and formats. Nothing anywhere on the
+homepage tells a visitor they can type `Berlin` or `Seoul` into it, and
+262 of the 318 rows name a real place (65 of the 73 active ones). The
+one hint the placeholder existed to give was the one the field ate.
+
+It was not doing much on a desktop either. At 1440px the field runs
+1330px wide and the same 318px sentence sits in it with a thousand
+pixels of paper to its right — a line long enough to break a phone and
+too short to be noticed on a laptop.
+
+**Now** — the verb goes and the nouns stay:
+
+    Festival, organizer, tool, city…
+
+**224px.** Inside the 360px measure with 10px to spare, so it prints
+whole on every phone the site is checked at. Nothing is hidden: the
+field still reads prize text and tags too, which is what the ellipsis
+has always been for.
+
+Dropping `Search` costs nothing because two other things on the same
+element already say it. The ⌕ sits 12px from the left edge of the
+field, and the input carries `aria-label="Search contests"`, which is
+what a screen reader announces — the visible word was the only part of
+the line that repeated something rather than adding to it. Singular
+also reads truer than the old plural: you type one festival, one city,
+not a list.
+
+**Where it came from** — Are.na's /explore sets its whole filter bar as
+two tiny grey labels over hairlines with the options stacked beneath,
+and puts no input chrome around its search at all: the words
+`Search Are.na` sit bare in the top bar. The lesson taken is not the
+layout — ours already labels Sort, Show and Category exactly that way
+— but that a search control earns its space by naming what you can
+type, and nothing else. Mubi's film pages make the same point from the
+other side: under the title they stack `WINNER`, the Locarno mark,
+`GOLDEN LEOPARD`, `DIRECTED BY SHO MIYAKE`, `JAPAN 2025`, every line a
+fact and not one of them a sentence.
+
+**Before/after** — `reports/design/2026-12-20-before.png` and
+`2026-12-20-after.png` (375px, the browse toolbar);
+`2026-12-20-before-desktop.png` and `2026-12-20-after-desktop.png`
+(1440px). The no-overflow line stayed clean at 360, 375 and 390px.
+
+**Noted, not changed** — two things a design run must not touch itself,
+both for Abhi:
+
+1. **The verified dates are not daily.** The homepage says "verified
+   against live sources daily" and the hero says "Deadline-verified
+   daily by an agent that actually reads each page", and every card
+   prints a `Verified <date>` line. Of the 67 open contests, 8 were
+   verified in the last day and 15 in the last week; 28 are 31–90 days
+   old and 6 are over 90, the oldest being `runway-hundred-fund` at
+   `Verified Mar 19, 2026` — which prints, in the same quiet grey as a
+   date from yesterday, on a card that sits in "More open contests like
+   this" on the Berlin page. The design is honest; the data behind it
+   is not keeping the promise the copy makes. Fixing the dates is the
+   research robot's job. Making staleness typographically loud across
+   several hundred cards is a reputational decision, not a design one,
+   and is not something an unattended run should take.
+
+2. **The creator-pack card still says "Ends November 30."** On the
+   homepage and on `/starter-pack`, three weeks after that date. That
+   is copy meaning, which this robot is not allowed to change.
+
 ## 2026-12-19 — A closed contest's entry fee stops printing in the affirmative green
 
 **Changed** — one call site in the contest page's rail
