@@ -31,9 +31,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: guide.description,
       url: `https://aifilmcontests.com/guide/${slug}`,
       siteName: 'AI Film Contests',
-      images: ['https://aifilmcontests.com/opengraph-image'],
+      images: [`https://aifilmcontests.com/guide/${slug}/opengraph-image`],
     },
-    twitter: { card: 'summary_large_image', images: ['https://aifilmcontests.com/opengraph-image'], title: guide.title, description: guide.description },
+    twitter: { card: 'summary_large_image', images: [`https://aifilmcontests.com/guide/${slug}/opengraph-image`], title: guide.title, description: guide.description },
     alternates: { canonical: `https://aifilmcontests.com/guide/${slug}` },
   }
 }
