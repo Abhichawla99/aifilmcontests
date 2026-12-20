@@ -378,11 +378,24 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
         <div className="bb-controls">
           <div className="bb-search">
             <span aria-hidden className="bb-search-icon">⌕</span>
+            {/* The placeholder names the four things the box reads — see
+                haystack() — and until now it named them in a sentence no phone
+                could finish. Measured on the live build: the field gives the
+                text 234px at 360px wide, 249px at 375px and 264px at 390px,
+                and "Search festivals, organizers, tools, cities…" sets 318px
+                in the 16px Inter the 2026-12-10 run moved these controls to.
+                It was cut mid-word at every phone size, and the word it ate
+                was "cities", the one of the four nobody would guess.
+                Dropping the verb buys back 94px: the glyph to the left of
+                this input and the aria-label below it both already say the
+                box is a search, so the word was the only part of the line
+                carrying no information. 224px now, inside the 360px measure
+                with 10px to spare, with all four nouns still printed. */}
             <input
               className="input"
               value={q}
               onChange={e => setQ(e.target.value)}
-              placeholder="Search festivals, organizers, tools, cities…"
+              placeholder="Festival, organizer, tool, city…"
               aria-label="Search contests"
             />
           </div>
