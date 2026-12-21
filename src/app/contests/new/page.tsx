@@ -80,7 +80,6 @@ export default async function NewContestsPage() {
         <ArticleHeader
           slug="new"
           kind="Recently Added"
-          emoji="🆕"
           title="Newest AI film contests"
           standfirst="Open competitions added to our directory in the last two weeks. Be among the first to submit."
           meta={[contests.length === 1 ? '1 new contest open now' : `${contests.length} new contests open now`]}

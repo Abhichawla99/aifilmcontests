@@ -2237,13 +2237,6 @@ img, svg, video, canvas { max-width: 100%; }
   text-transform: uppercase;
   line-height: 1.2;
 }
-.ah-kind-glyph {
-  font-size: 13px;
-  letter-spacing: 0;
-  margin-right: 7px;
-  vertical-align: -1px;
-}
-
 @media (max-width: 640px) {
   .ah-kind { margin-bottom: 18px; }
 }

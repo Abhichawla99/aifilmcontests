@@ -80,7 +80,6 @@ export default async function CashPrizesPage() {
         <ArticleHeader
           slug="cash-prizes"
           kind="Prize"
-          emoji="💰"
           title="AI film contests with cash prizes"
           standfirst="Open competitions offering a cash prize, from small stipends to major purses. Get funded for your next AI short."
           meta={[contests.length === 1 ? '1 cash-prize contest open now' : `${contests.length} cash-prize contests open now`]}

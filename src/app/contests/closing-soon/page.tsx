@@ -85,7 +85,6 @@ export default async function ClosingSoonPage() {
         <ArticleHeader
           slug="closing-soon"
           kind="Deadline"
-          emoji="⏳"
           title="AI film contests closing soon"
           standfirst="Open competitions with a deadline in the next 14 days, soonest first. Get in before the window shuts."
           meta={[contests.length === 1 ? '1 contest closing within 14 days' : `${contests.length} contests closing within 14 days`]}

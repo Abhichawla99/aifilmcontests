@@ -80,7 +80,6 @@ export default async function StudentContestsPage() {
         <ArticleHeader
           slug="student"
           kind="Category"
-          emoji="🎓"
           title="AI film contests for students"
           standfirst="Open competitions whose eligibility explicitly welcomes students, from film-school assignments to open calls with a student division."
           meta={[contests.length === 1 ? '1 student-eligible contest open now' : `${contests.length} student-eligible contests open now`]}

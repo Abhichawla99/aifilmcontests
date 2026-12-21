@@ -51,12 +51,10 @@ export function readingMinutes(text: string) {
 }
 
 export function ArticleHeader({
-  slug, kind, emoji, title, standfirst, updated, minutes, meta, children,
+  slug, kind, title, standfirst, updated, minutes, meta, children,
 }: {
   slug: string
   kind: string
-  /** Defaults per kind; pass one for a new page type. Never a 🚀 or a ✨. */
-  emoji?: string
   title: string
   standfirst?: string
   updated?: string
@@ -66,10 +64,6 @@ export function ArticleHeader({
   meta?: string[]
   children?: React.ReactNode
 }) {
-  const kindEmoji = emoji ?? ({
-    Guide: '📓', Topic: '🧭', Tool: '🎛️', Compare: '⚖️', Prize: '🏆',
-    Location: '🗺️', Category: '🗂️', Creator: '🎥',
-  } as Record<string, string>)[kind] ?? '🎬'
   const tint = tintForSlug(slug)
   const facts = [
     ...(updated ? [`Updated ${updated}`] : []),
@@ -84,17 +78,28 @@ export function ArticleHeader({
       padding: 'clamp(24px, 3.5vw, 40px)',
       marginBottom: 40,
     }}>
-      {/* The band's kind line. This was the last capsule on the site: a white
-          pill with its own border and radius, holding the glyph and the word,
-          sitting inside a band that is already a bordered tinted box — a
-          container inside a container, naming the page it is standing in.
-          Everywhere else the house already names a thing with type over the
-          band's own hairline (.spot-masthead, 10-27) or files it into a meta
-          run (10-26, 10-29). This is that grammar, late. The glyph stays: the
-          emoji are the site's private language and the Principles protect
-          them. Only the shape around them goes. */}
+      {/* The band's kind line. On 2026-11-09 this lost its capsule and kept its
+          glyph, on the reading that "the emoji are the site's private language
+          and the Principles protect them". That was the wrong set. The private
+          language the Principles name is the eight category emoji in
+          `src/lib/theme.ts` — 🎞️ short film, 📽️ feature, 🎠 animation and the rest
+          — each one standing for a fact on a row. These thirteen were a second,
+          undeclared set that stood for a *page type*, which is a UI icon, and
+          the same Principles say never an emoji standing in for a UI icon.
+          Two of them were not even pictures: 🆓 and 🆕 are Unicode's squared
+          badges, so /contests/free printed a blue-and-white FREE sticker in a
+          cream band, the only blue on the page, a few inches under the real
+          indigo FREE pill in the pack banner — one page, two different FREE
+          chips, one of them a glyph. And the word was always right there: the
+          sticker sat in front of ENTRY FEE above a headline reading "Free AI
+          film contests".
+          So the glyph goes and the label stands on its own, which is how every
+          other label on the site is already set — FEATURED CONTEST, PRIZE POOL,
+          CLOSING SOONEST, SUBMIT A CONTEST all carry type and nothing else.
+          The eight in theme.ts are untouched, on the cards and in the category
+          row where they were designed to live, and are now the only emoji in
+          the interface. */}
       <p className="ah-kind" style={{ color: tint.text }}>
-        <span aria-hidden className="ah-kind-glyph">{kindEmoji}</span>
         {kind}
       </p>
 

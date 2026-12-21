@@ -80,7 +80,6 @@ export default async function FreeContestsPage() {
         <ArticleHeader
           slug="free"
           kind="Entry Fee"
-          emoji="🆓"
           title="Free AI film contests"
           standfirst="Open competitions with no entry fee. Build your competition portfolio without spending anything upfront."
           meta={[contests.length === 1 ? '1 free contest open now' : `${contests.length} free contests open now`]}
