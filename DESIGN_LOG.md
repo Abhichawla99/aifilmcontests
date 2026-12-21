@@ -36,6 +36,87 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-21 — The article band's kind line drops its glyph
+
+**Changed** — one component (`src/components/ArticleLayout.tsx`), the
+`.ah-kind-glyph` rule in `globals.css`, and one dead prop in each of the
+five contest hubs. 22 lines added, 29 removed, 19 of the added lines
+comment. No new colour, face, dependency, route, breakpoint, control or
+row. The generated `src/data/contests-snapshot.json` the build rewrites
+was reverted before the commit.
+
+**Was** — every page type on the site except the homepage heads its
+tinted band with a kind line: DEADLINE, GUIDE, TOPIC, TOOL, COMPARE,
+PRIZE, LOCATION, CATEGORY, CREATOR, ENTRY FEE, RECENTLY ADDED. Since
+2026-11-09 each has carried an emoji in front of the word — thirteen of
+them, eight defaults in `ArticleHeader` plus five passed by the hubs:
+
+    📓 🧭 🎛️ ⚖️ 🏆 🗺️ 🗂️ 🎥 🎬    ⏳ 💰 🆓 🆕 🎓
+
+That run took the capsule off this line and kept the glyph, on the
+reading that "the emoji are the site's private language and the
+Principles protect them". That was the wrong set. The private language
+the Principles name is the eight in `src/lib/theme.ts` — 🎞️ short film,
+📽️ feature, 🎠 animation, 🫧 experimental, 🗺️ documentary, 🪩 music
+video, 🏮 commercial, 🎟️ advertising — each standing for **a fact on a
+row**, which is why a card tinted by its first category reads as a
+colour-coded index. These thirteen were a second, undeclared set
+standing for **a page type**. That is a UI icon, and the Principles say
+never an emoji standing in for a UI icon.
+
+Two of them were not pictures at all. `🆓` and `🆕` are U+1F193 and
+U+1F195, Unicode's squared badges, so `/contests/free` printed a
+blue-and-white FREE **sticker** in a cream band — the only blue anywhere
+on the page, fighting a tint system whose whole job is that one colour
+means one thing. It sat a few inches under the real indigo FREE pill in
+the pack banner: one page, two different FREE chips, one of them a
+glyph. And the word was always already there — the sticker stood in
+front of ENTRY FEE, above a headline reading "Free AI film contests".
+
+The CSS was the tell. `.ah-kind-glyph` had to set `letter-spacing: 0`,
+`font-size: 13px` against the label's 11, and `vertical-align: -1px`,
+because a colour bitmap does not sit in a 0.12em-letterspaced small-caps
+run without being argued into it.
+
+**Now** — the glyph goes and the label stands on its own:
+
+    ENTRY FEE
+    Free AI film contests
+
+which is how every other label on the site is already set. FEATURED
+CONTEST, PRIZE POOL, CLOSING SOONEST, SUBMIT A CONTEST, OPEN NOW, WORK,
+CITES — all type, nothing else. The band was the only one that did not
+match, and it is on roughly 190 live pages: the 29 content guides, the
+20 craft guides, 115 topics, the tool, compare, prize, location and
+category hubs, every creator profile, and the five contest hubs.
+
+The eight in `theme.ts` are untouched, on the cards and in the category
+filter row where they were designed to live. Checked after the push:
+they are now the only emoji a visitor can see anywhere on the site. The
+rest that remain in the repo are behind the admin login or inside
+`report.ts`, which is Abhi's own morning report and not the interface.
+
+**Inspiration** — Metrograph's calendar (metrograph.com/nyc). Its day
+strip is a run of identical cells with nothing in them but a weekday and
+a number; the day you are on is told apart by inverting the cell to the
+house red, not by adding anything to it. The one place the strip spends
+a word is replacing "Tuesday" with "Today" in the slot that word already
+had. Its film credits do the same thing — "Lee Chang-dong / 2010 /
+139min / 4K DCP", four facts, one weight, no marks. Difference carried
+by what is already on the page rather than by a glyph added beside it.
+Never copied; the idea adapted is that a label earns its place by being
+read, not by being pointed at.
+
+**Before/after** — `reports/design/2026-12-21-before.png`,
+`2026-12-21-before-desktop.png`, `2026-12-21-after.png`,
+`2026-12-21-after-desktop.png` (`/contests/free`, 390px and 1440px).
+No horizontal overflow at 390px before or after. `npm run build` exit 0;
+all five hubs, `/tools/adobe-firefly`, `/topics/ai-animation-production`
+and `/` verified 200 live after the deploy, with no `ah-kind-glyph` left
+in the served HTML.
+
+---
+
 ## 2026-12-20 — A search placeholder a phone can finish reading
 
 **Changed** — one string in the homepage browse toolbar
