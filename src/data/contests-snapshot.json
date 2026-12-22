@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T01:35:45.208Z",
+  "generatedAt": "2026-12-22T01:40:15.908Z",
   "contests": [
     {
       "id": "wsxa-hailuo-2026",
@@ -10863,6 +10863,48 @@
       "outreach_status": null
     },
     {
+      "id": "ai-film-awards-las-vegas-2026",
+      "name": "AI Film Awards Las Vegas",
+      "organizer": "AI Film Awards",
+      "description": "The AI Film Awards franchise expands to Las Vegas — designed to elevate and celebrate cinematic work created with AI in one of the world's most iconic entertainment destinations. Submissions via FilmFreeway. Positions your AI film in a Vegas-branded awards circuit that already runs in Bali and Cannes.",
+      "deadline": "2026-12-31",
+      "submission_open": null,
+      "prize": "AI Film Awards Las Vegas laurels + recognition",
+      "prize_details": [
+        "Official AI Film Awards Las Vegas laurels",
+        "Recognition across the AI Film Awards network (also runs in Bali, Cannes)",
+        "Visibility in the global AI film community"
+      ],
+      "url": "https://filmfreeway.com/AI_Film_Awards_LasVegas",
+      "status": "open",
+      "categories": [
+        "short-film",
+        "feature-film"
+      ],
+      "ai_tools_allowed": [
+        "Any AI tool"
+      ],
+      "eligibility": "Open globally to AI-assisted films",
+      "entry_fee": "See FilmFreeway",
+      "featured": false,
+      "tags": [
+        "las-vegas",
+        "filmfreeway",
+        "usa",
+        "awards-franchise"
+      ],
+      "location": "Las Vegas, USA",
+      "event_date": null,
+      "created_at": "2026-07-21T14:31:32.411637+00:00",
+      "updated_at": "2026-11-25T02:54:16.884276+00:00",
+      "featured_until": null,
+      "featured_paid_at": null,
+      "organizer_email": "team@filmawards.ai",
+      "organizer_contact_url": "https://www.filmawards.ai",
+      "outreach_sent_at": null,
+      "outreach_status": null
+    },
+    {
       "id": "ai-film-ads-awards-india-2026",
       "name": "AI Film & Ads Awards India",
       "organizer": "KM Universe",
@@ -10901,48 +10943,6 @@
       "event_date": null,
       "created_at": "2026-07-21T14:31:32.411637+00:00",
       "updated_at": "2026-11-25T02:54:16.444129+00:00",
-      "featured_until": null,
-      "featured_paid_at": null,
-      "organizer_email": "team@filmawards.ai",
-      "organizer_contact_url": "https://www.filmawards.ai",
-      "outreach_sent_at": null,
-      "outreach_status": null
-    },
-    {
-      "id": "ai-film-awards-las-vegas-2026",
-      "name": "AI Film Awards Las Vegas",
-      "organizer": "AI Film Awards",
-      "description": "The AI Film Awards franchise expands to Las Vegas — designed to elevate and celebrate cinematic work created with AI in one of the world's most iconic entertainment destinations. Submissions via FilmFreeway. Positions your AI film in a Vegas-branded awards circuit that already runs in Bali and Cannes.",
-      "deadline": "2026-12-31",
-      "submission_open": null,
-      "prize": "AI Film Awards Las Vegas laurels + recognition",
-      "prize_details": [
-        "Official AI Film Awards Las Vegas laurels",
-        "Recognition across the AI Film Awards network (also runs in Bali, Cannes)",
-        "Visibility in the global AI film community"
-      ],
-      "url": "https://filmfreeway.com/AI_Film_Awards_LasVegas",
-      "status": "open",
-      "categories": [
-        "short-film",
-        "feature-film"
-      ],
-      "ai_tools_allowed": [
-        "Any AI tool"
-      ],
-      "eligibility": "Open globally to AI-assisted films",
-      "entry_fee": "See FilmFreeway",
-      "featured": false,
-      "tags": [
-        "las-vegas",
-        "filmfreeway",
-        "usa",
-        "awards-franchise"
-      ],
-      "location": "Las Vegas, USA",
-      "event_date": null,
-      "created_at": "2026-07-21T14:31:32.411637+00:00",
-      "updated_at": "2026-11-25T02:54:16.884276+00:00",
       "featured_until": null,
       "featured_paid_at": null,
       "organizer_email": "team@filmawards.ai",
@@ -11760,11 +11760,11 @@
       "location": "Sydney, Australia",
       "event_date": "2027-03-18",
       "created_at": "2026-05-28T08:09:06.075225+00:00",
-      "updated_at": "2026-12-21T01:23:48.660215+00:00",
+      "updated_at": "2026-12-22T01:38:21.345467+00:00",
       "featured_until": null,
       "featured_paid_at": null,
       "organizer_email": null,
-      "organizer_contact_url": "https://www.aifilmfestival.com.au/contact_us",
+      "organizer_contact_url": "https://www.lundinstudio.com/contact",
       "outreach_sent_at": null,
       "outreach_status": null
     },
@@ -12677,11 +12677,11 @@
       "location": "Tokorozawa / Saitama, Japan",
       "event_date": "2027-05-28",
       "created_at": "2026-12-18T22:12:58.836103+00:00",
-      "updated_at": "2026-12-21T01:23:47.21454+00:00",
+      "updated_at": "2026-12-22T01:38:20.822034+00:00",
       "featured_until": null,
       "featured_paid_at": null,
       "organizer_email": null,
-      "organizer_contact_url": "https://www.jciaff.net/en/contact",
+      "organizer_contact_url": "https://www.jciaff.net/en/contact/",
       "outreach_sent_at": null,
       "outreach_status": null
     },
