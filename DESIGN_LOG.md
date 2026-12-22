@@ -36,6 +36,110 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-22 — The "Just added" rail says which of its contests closes this week
+
+**Changed** — one block in the homepage's Just added rail
+(`src/app/page.tsx`). 37 lines added, 4 removed, 19 of the added lines
+comment. No new colour, face, dependency, route, breakpoint, control or
+row. The generated `src/data/contests-snapshot.json` the build rewrites
+was reverted before the commit.
+
+**Was** — every deadline on this site changes register once it is inside
+seven days. The ticker running across the top of the same page turns
+burnt orange and prints `3d  DEC 25`. A card in the grid below prints
+`3 days left` in `#C2410C` over `DEC 25, 2026`, and the browse list
+files it under a heading that is itself orange: CLOSING THIS WEEK · 1.
+The contest page leads its whole rail on the count. That is the
+Principles' rule — burnt orange `#C2410C` is reserved for a deadline
+inside seven days — kept everywhere.
+
+Everywhere but here. The Just added rail, built 2026-12-18, printed one
+line under each name:
+
+    Closes Dec 25
+
+in `#8B867C` at weight 400 — the quietest tone on the card, and the
+same one whether the contest closes in three days or in six weeks. This
+morning the rail held eight contests. The first closed in **three
+days**; the other seven close between Jan 6 and Feb 28. All eight lines
+were identical grey. The loudest thing on the urgent card was the word
+`NEW` in indigo above it, which is true of every card in the row and
+tells a reader nothing they can act on.
+
+The rail exists to send someone to a contest they have not seen yet.
+The one fact that decides whether they can still enter it was the only
+fact on the card set to be skimmed past — and on the single card where
+it mattered, the page three inches below was already shouting it.
+
+**Now** — the line keeps its shape and changes register when the clock
+does:
+
+    Closes Dec 25 · 3 days left      #C2410C, weight 600   (1–7 days)
+    Closes today                     #C2410C, weight 600   (0 days)
+    Closes Feb 28                    #8B867C, weight 400   (unchanged)
+    Deadline passed                  #8B867C, weight 400
+
+Both the date and the count, because that is how the rest of the site
+sets an urgent deadline — the ticker prints `3d  DEC 25`, the card
+prints `3 days left` over `DEC 25, 2026` — and because the date is what
+you plan around once the count has got your attention. `Closes today`
+drops the date instead of printing it twice. `Deadline passed` is the
+string the cards have used since 2026-12-11 and the state the ticker
+learned on 2026-12-16; the rail takes only open rows, but a row filed
+open whose day has gone is a thing this data does, and it should not
+say `Closes Dec 15` in December's last week.
+
+The count comes from `daysLeft()`, the page's own helper, deliberately
+the same one the ticker uses three hundred lines up rather than
+`daysUntilDeadline` from `src/lib/deadline.ts`. A contest added this
+week and closing this week appears in both, and one row carrying two
+different numbers on one screen is worse than either being off by the
+UTC-to-reader-timezone day the ticker already risks. It stays
+server-side, so nothing here can reintroduce the hydration mismatch the
+2026-12-06 backlog item fixed in the client-side cards.
+
+At 11.5px Inter the longest state, `Closes Dec 25 · 7 days left`, sets
+about 150px inside a 240px card with 14px padding — one line with room
+to spare at 360, 375 and 390px.
+
+**Where it came from** — MUBI's "New on MUBI" rail. Four tiles, each
+with a title, a director and a year in the same quiet weight, and on
+exactly one of them an orange **LEAVING IN 9 DAYS** mark. The other
+three say nothing about time at all. The row reads as one calm set with
+one exception, and the exception is the only tile you are being asked
+to do something about this week. Metrograph's Now Playing page makes
+the same point from the other direction: the credits (`DIRECTOR:
+ASGHAR FARHADI`, `2021 / 123MIN / 35MM`) are flat navy, and the only
+red on the listing is the date block and the showtime — the part that
+expires. The lesson taken is that in a rail, colour is not decoration
+and not a category code; it is how the one time-critical item is told
+apart from the rest. Adapted here by leaving seven of eight lines
+exactly as they were.
+
+**Before/after** — `reports/design/2026-12-22-before.png` and
+`2026-12-22-after.png` (390px, the rail); `2026-12-22-before-desktop.png`
+and `2026-12-22-after-desktop.png` (1440px). The no-overflow line stayed
+clean at 360, 375, 390 and 1440px.
+
+**Noted, not changed** — three things for Abhi, none of them a design
+run's to touch:
+
+1. **The creator-pack card still says "Ends November 30."** On the
+   homepage and on `/starter-pack`, now three weeks past that date, and
+   it sits two inches above the rail this run just taught to be honest
+   about dates. Flagged on 2026-12-20 as well. It is copy meaning, so
+   this robot cannot change it, but it is the oldest visible untruth on
+   the homepage.
+2. **The contest page offers a reminder it cannot send.** On
+   `santa-auditions-2026`, three days out, the rail reads "Get a
+   reminder 3 days before this deadline" directly under "3 days left".
+   The offer is a fixed string; on any contest inside three days it
+   promises an email that is already due or gone.
+3. **The verified dates are still not daily** (first noted 2026-12-20).
+   The research robot's job, not this one's.
+
+---
+
 ## 2026-12-21 — The article band's kind line drops its glyph
 
 **Changed** — one component (`src/components/ArticleLayout.tsx`), the
