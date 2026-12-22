@@ -265,6 +265,7 @@ const TOPICS = [
   'ai-film-contests-closing-over-the-holidays-2026',
   'santa-auditions-magnific-kling-2026',
   'ai-animation-film-festivals-2027',
+  'ai-music-video-contests-2027',
   'eu-china-film-festival-ai-cinema-2027',
   'hong-kong-ai-international-film-festival-2027',
   'free-ai-film-contests-2027',
