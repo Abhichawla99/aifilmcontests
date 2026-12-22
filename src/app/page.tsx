@@ -514,7 +514,35 @@ export default async function Home() {
               display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4,
               scrollbarWidth: 'thin',
             }}>
-              {justAdded.map(c => (
+              {justAdded.map(c => {
+                /* ── The rail's one time-critical fact, told apart from the rest ──
+                   Every other deadline on this site changes register once it is
+                   inside seven days: the ticker directly above turns burnt orange
+                   and prints `3d`, a card prints "3 days left" in #C2410C, the
+                   contest page's rail leads on the count. This line was the one
+                   holdout — a contest closing in three days and one closing in
+                   six weeks both printed "Closes <date>" in the same #8B867C,
+                   the quietest tone on the card, under a NEW mark in indigo that
+                   is louder than either. The rail exists to send someone to a
+                   contest they have not seen yet; the fact that decides whether
+                   they can still enter was the only one set to be skimmed past.
+
+                   `daysLeft` is the page's own helper, deliberately the same one
+                   the ticker uses a few hundred lines up — a contest added this
+                   week and closing this week shows in both, and two different
+                   counts for one row on one screen is worse than either being
+                   off. It is a server-side count in UTC, like the ticker's.
+
+                   Colour only where the clock matters, so the row still reads as
+                   one quiet set with one exception, not as eight alarms. */
+                const d      = daysLeft(c.deadline)
+                const past   = d < 0
+                const urgent = d >= 0 && d <= 7
+                const line   = past   ? 'Deadline passed'
+                             : d === 0 ? 'Closes today'
+                             : urgent ? `Closes ${fmtShort(c.deadline)} · ${d} ${d === 1 ? 'day' : 'days'} left`
+                             : `Closes ${fmtShort(c.deadline)}`
+                return (
                 <Link
                   key={c.id}
                   href={`/contests/${c.id}`}
@@ -550,11 +578,16 @@ export default async function Home() {
                   }}>
                     {c.name}
                   </span>
-                  <span style={{ fontSize: 11.5, color: '#8B867C' }}>
-                    Closes {fmtShort(c.deadline)}
+                  <span style={{
+                    fontSize: 11.5,
+                    color: urgent ? '#C2410C' : '#8B867C',
+                    fontWeight: urgent ? 600 : 400,
+                  }}>
+                    {line}
                   </span>
                 </Link>
-              ))}
+                )
+              })}
             </div>
           </section>
         )}
