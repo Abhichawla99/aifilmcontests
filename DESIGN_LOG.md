@@ -36,6 +36,88 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-23 — /location stops printing the same count five times
+
+**Changed** — the roster on `src/app/location/page.tsx`. 26 lines added,
+5 removed, 19 of the added lines comment. No new colour, face, class,
+CSS rule, dependency, route, breakpoint, control or row. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before
+the commit.
+
+**Was** — eight ruled indexes on this site carry a right-hand figure
+under a caption named once in the head: /prize, /categories, /tools,
+/vs, /creators, /topics, /guide and this one. On seven of them the
+figure varies down the list, which is the whole reason it is a column.
+/prize reads 21, 5, 41, 12 and tells you in one glance that free entry
+is the big category and $10K-plus the rare one.
+
+/location read:
+
+    USA                                                68
+    Europe                                             68
+    United Kingdom                                     68
+    Online / Remote                                    68
+    International / Global                             68
+
+under the caption OPEN NOW.
+
+Every one of those figures is true. The code says why, and has said so
+since the pages were built: there is no per-location filter behind them
+(`location/[slug]/page.tsx` serves the full open set to each, and
+`location/page.tsx` carried the comment "Each location page shows the
+same 'all open' set today"). Most AI film contests are online-first and
+take entries from anywhere, so a filmmaker in Manchester and one in
+Austin are looking at the same 68 contests. The number was not wrong.
+
+It read as wrong. Five identical figures in a column is the shape of a
+query that returned the unfiltered set — the exact thing a reader has
+been trained to distrust, and on a site whose one asset is that its
+numbers are checked daily. It was also the only number on the page a
+reader was invited to compare, set in the heaviest position in each row,
+and it answered the comparison with nothing. A column earns its track by
+varying; this one spent 84px and a caption to say the same word five
+times.
+
+**Now** — the column is gone. The figure is stated once, in the
+standfirst, where one number is a fact about the set rather than a
+failed comparison:
+
+    All 68 contests open today take entries from every one of these 5
+    regions. The pages differ in what they explain, not in what they
+    list.
+
+Live, tabular, and it says the quiet part the column was mumbling. The
+rows keep what actually distinguishes them — name, the one-line filter
+note, and the indigo arrow that arrives on hover. `.cr-row-nocount`
+already existed for precisely this shape (added for /topics on
+2026-11-10, where 28 of 77 rows cite no contest); applying it here cost
+no new class and no new rule, and the arrow stays in its own 18px track
+so the right edge still rules down the list.
+
+**Inspiration** — MUBI's awards-and-festivals roster
+(mubi.com/en/awards-and-festivals) prints no count beside Cannes,
+Venice, Sundance or Berlin at all. Each row is a mark and a name on a
+hairline-ruled tile, nothing more. MUBI holds more data about those
+festivals than almost anyone and still gives a figure only where the
+figure varies; a roster whose job is to route you somewhere does not owe
+you a number per row. Adapted, not copied: our rows keep their one-line
+note, because unlike MUBI's wordmarks "US-based and internationally
+open" is the thing telling a reader which page to open.
+
+**Also seen, not changed** — a contest with a deadline inside three days
+still offers "Get a reminder 3 days before this deadline"
+(`src/components/DeadlineReminder.tsx`), an email that can no longer
+arrive. One contest is in that state today (`santa-auditions-2026`,
+2 days left), but every contest passes through it. Left for a later run
+rather than folded into this one.
+
+**Screenshots** — before `reports/design/2026-12-23-before.png` (390px)
+and `-before-desktop.png` (1440px); after `reports/design/2026-12-23-after.png`
+and `-after-desktop.png`, both taken off the live site after deploy. No
+horizontal overflow at either width.
+
+---
+
 ## 2026-12-22 — The "Just added" rail says which of its contests closes this week
 
 **Changed** — one block in the homepage's Just added rail
