@@ -93,23 +93,44 @@ export default async function LocationIndexPage() {
             Most AI film contests are online-first and open to entrants worldwide — these pages group
             them by the region filmmakers most often search for.
           </p>
+          {/* The one figure this roster has, said once, where it is true.
+              See the comment on the roster below. */}
+          <p style={{
+            fontSize: 14, color: '#8B867C', lineHeight: 1.65, maxWidth: 680,
+            marginTop: 12, fontVariantNumeric: 'tabular-nums',
+          }}>
+            All {openCount} contests open today take entries from every one of these {rows.length} regions.
+            The pages differ in what they explain, not in what they list.
+          </p>
         </div>
 
         {/* Roster */}
         <section style={{ marginBottom: 44 }}>
+          {/* No count column. Every one of the eight ruled indexes carries a
+              right-hand figure, and on seven of them it varies down the list:
+              /prize reads 21, 5, 41, 12; /categories and /tools the same. This
+              one printed the same number five times — 68, 68, 68, 68, 68 —
+              under the caption "Open now", because there is no per-location
+              filter behind these pages (see the note in location/[slug]) and
+              every region genuinely gets the whole open programme. True, and it
+              reads as a bug: five identical figures in a column is the shape of
+              a query that failed, and it is the only number on the page a
+              reader is invited to compare. MUBI's awards-and-festivals roster
+              prints no count beside Cannes, Venice or Sundance at all — a mark
+              and a name — and gives a figure only where it varies. So the
+              figure moves to the standfirst above, where one number is a fact
+              about the set rather than a failed comparison, and the rows keep
+              name, note and arrow. .cr-row-nocount already exists for exactly
+              this (/topics, 2026-11-10); no new class, no new rule. */}
           <div className="cr-head">
             <h2 style={{ ...sectionLabel, marginBottom: 0 }}>{rows.length} Locations</h2>
-            <span className="cr-head-count">Open now</span>
           </div>
           <div className="cr-list">
             {rows.map(([slug, loc]) => (
-              <Link key={slug} href={`/location/${slug}`} className="cr-row">
+              <Link key={slug} href={`/location/${slug}`} className="cr-row cr-row-nocount">
                 <div>
                   <div className="cr-name">{loc.label}</div>
                   <p className="cr-one">{loc.filterNote}</p>
-                </div>
-                <div className="cr-count">
-                  <span className="sr-only">Open now: </span>{openCount}
                 </div>
                 <span className="cr-go" aria-hidden="true">&rarr;</span>
               </Link>
