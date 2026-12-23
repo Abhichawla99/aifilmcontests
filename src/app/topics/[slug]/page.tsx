@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { getAllContests } from '@/lib/contests-db'
 import { formatDeadline } from '@/lib/deadline'
 import InnerLayout from '@/components/InnerLayout'
-import { ArticleHeader, ArticleGrid, H2, P, FaqList, readingMinutes, splitStandfirst } from '@/components/ArticleLayout'
+import { ArticleHeader, ArticleGrid, ConvertPair, H2, P, FaqList, readingMinutes, splitStandfirst } from '@/components/ArticleLayout'
 import EmailSubscribe from '@/components/EmailSubscribe'
 import { TOPICS } from '@/lib/content/topics'
 
@@ -525,6 +525,8 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
           <span style={{ margin: '0 6px' }}>›</span>
           <span style={{ color: '#8B867C' }}>{topic.title}</span>
         </p>
+
+        <ConvertPair />
 
         {/* Header */}
         <ArticleHeader

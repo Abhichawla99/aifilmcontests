@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import React from 'react'
 import InnerLayout from '@/components/InnerLayout'
-import { ArticleHeader, ArticleGrid, H2, P, MEASURE, FaqList, readingMinutes, splitStandfirst } from '@/components/ArticleLayout'
+import { ArticleHeader, ArticleGrid, ConvertPair, H2, P, MEASURE, FaqList, readingMinutes, splitStandfirst } from '@/components/ArticleLayout'
 import EmailSubscribe from '@/components/EmailSubscribe'
 import { CRAFT_GUIDES, CRAFT_GUIDE_ORDER } from '@/data/craft-guides'
 
@@ -163,6 +163,8 @@ export function CraftGuidePage({ slug }: { slug: string }) {
           <span style={{ margin: '0 6px' }}>›</span>
           <span style={{ color: '#8B867C' }}>{g.title}</span>
         </p>
+
+        <ConvertPair />
 
         <ArticleHeader
           slug={slug}

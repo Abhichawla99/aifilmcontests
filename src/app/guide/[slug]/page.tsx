@@ -3,7 +3,7 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import { getAllContests } from '@/lib/contests-db'
 import InnerLayout from '@/components/InnerLayout'
-import { ArticleHeader, ArticleGrid, H2, P, FaqList, readingMinutes, splitStandfirst } from '@/components/ArticleLayout'
+import { ArticleHeader, ArticleGrid, ConvertPair, H2, P, FaqList, readingMinutes, splitStandfirst } from '@/components/ArticleLayout'
 import EmailSubscribe from '@/components/EmailSubscribe'
 import { formatDeadline } from '@/lib/deadline'
 import { GUIDES } from '@/lib/content/guides'
@@ -141,6 +141,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <span style={{ margin: '0 6px' }}>›</span>
           <span style={{ color: '#8B867C' }}>{guide.title}</span>
         </p>
+
+        <ConvertPair />
 
         <ArticleHeader
           slug={slug}

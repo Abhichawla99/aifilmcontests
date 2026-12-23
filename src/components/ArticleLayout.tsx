@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 import { tintForSlug } from '@/lib/theme'
 
 /* The editorial shell shared by /guide and /topics.
@@ -48,6 +49,30 @@ export function indexLead(text: string, max = 190): string {
 
 export function readingMinutes(text: string) {
   return Math.max(1, Math.round(text.split(/\s+/).length / 220))
+}
+
+/** A craft guide or topic page is where the long tail actually lands, but
+ *  the only way off it was the full directory the nav already offers. In the
+ *  30 days to 2026-12-19 the homepage, /contests/new, /starter-pack and one
+ *  guide page accounted for signups from 4 of 525 sitemap pages — the form
+ *  (EmailSubscribe) is already on every one of these templates, so the gap
+ *  is that a reader never sees the two pages that actually convert: the
+ *  shortest path to an open deadline, and the free pack. Shared by
+ *  /guide/[slug], CraftGuidePage and /topics/[slug] so it only needs writing
+ *  once. Whether it moves the needle is unmeasured — Vercel Web Analytics is
+ *  still off, so there is no page-traffic signal to check it against, only
+ *  the signup-source counts this was built from. */
+export function ConvertPair() {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 18px', marginBottom: 28 }}>
+      <Link href="/contests/closing-soon" className="btn" style={{ padding: '8px 16px', fontSize: 13 }}>
+        See what's closing soon →
+      </Link>
+      <Link href="/starter-pack" className="link-muted" style={{ fontSize: 13 }}>
+        Get the free creator pack →
+      </Link>
+    </div>
+  )
 }
 
 export function ArticleHeader({
