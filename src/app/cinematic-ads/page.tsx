@@ -84,41 +84,31 @@ export default async function CinematicAdsPage() {
 
       <div style={{ position: 'relative', zIndex: 10 }}>
 
-        {/* ── Nav ── */}
-        <header style={{
-          borderBottom: '1px solid rgba(27,25,22,0.05)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          background: 'rgba(251,250,248,0.85)',
-          position: 'sticky', top: 0, zIndex: 50,
-        }}>
-          <div className="max-w-5xl mx-auto px-5 py-4 flex items-center justify-between">
-            <Link href="/" style={{
-              display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none',
-            }}>
-              <div style={{
-                width: 28, height: 28, borderRadius: 7,
-                background: '#4F46E5',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 10, fontWeight: 800, color: '#fff',
-                boxShadow: '0 0 12px rgba(79,70,229,0.14)',
-              }}>AI</div>
-              <span style={{ fontFamily: 'Space Grotesk, sans-serif', fontWeight: 600, fontSize: 14, color: '#7A7469' }}>
-                AI Film Contests
-              </span>
+        {/* ── Nav ──
+            The site's inner-page header language (.inav-header, 2026-09-14):
+            flat paper, one #E3DED3 hairline, sticky where there is room and
+            static on a phone. This page had kept the pre-paper version — a
+            translucent ground under backdropFilter: blur(16px), a 5%-ink rule
+            and an indigo glow on the mark — all three on the never-reintroduce
+            list, and it is the only header on the site still carrying them.
+            See the .cad-head block in globals.css for the row geometry. */}
+        <header className="cad-head">
+          <div className="max-w-5xl mx-auto px-5 cad-row">
+            <Link href="/" className="cad-brand">
+              <span className="cad-mark" aria-hidden="true">AI</span>
+              <span>AI Film Contests</span>
             </Link>
-            <nav style={{ display: 'flex', alignItems: 'center', gap: 20, fontSize: 13 }}>
-              <Link href="/#contests" className="link-muted">Browse Contests</Link>
-              <a
-                href="https://www.ruminatex.com/ai-commercial-production"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn"
-                style={{ padding: '6px 14px', fontSize: 12 }}
-              >
-                Ruminate X ↗
-              </a>
+            <nav className="cad-nav">
+              <Link href="/#contests" className="cad-link">Browse Contests</Link>
             </nav>
+            <a
+              href="https://www.ruminatex.com/ai-commercial-production"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn cad-cta"
+            >
+              Ruminate X ↗
+            </a>
           </div>
         </header>
 

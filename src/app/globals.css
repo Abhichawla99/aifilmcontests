@@ -876,6 +876,68 @@ img, svg, video, canvas { max-width: 100%; }
   }
 }
 
+/* ── /cinematic-ads header ──────────────────────────────────────────────────
+   The one page on the site with its own header. It carries a control the
+   shared .inav-header does not — the Ruminate X button — so it stays its own
+   object, but it now uses the same materials: flat #FBFAF8, one #E3DED3
+   hairline, the wordmark in ink at 15px, sticky on desktop and static on a
+   phone.
+   Measured at 390px before this: the row was `flex ... justify-between` on
+   three items whose natural widths come to 375px inside a 350px track, so two
+   of them wrapped — "AI Film / Contests" in the lockup and "Browse /
+   Contests" beside it, two 2-line stacks of the same rhythm sitting next to
+   each other, which read as a four-word grid rather than a wordmark and a
+   link. The header stood 78px tall to say three things.
+   Siteinspire and MUBI's Notebook, both checked at 375px today, answer it the
+   same way: the phone header is one short row — wordmark plus one or two
+   controls — and anything else gets its own full-width row under it, never a
+   second column wrapping around the wordmark. So below 760px this becomes a
+   grid of two rows: the wordmark and the button on the first, the link on the
+   second at the full width, the same two-row shape .inav-row takes. Nothing
+   is removed at any width and no link target changes. */
+.cad-head { position: sticky; top: 0; z-index: 50; background: #FBFAF8; border-bottom: 1px solid #E3DED3; }
+.cad-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'brand nav cta';
+  align-items: center;
+  gap: 22px;
+  min-height: 60px;
+}
+.cad-brand {
+  grid-area: brand;
+  display: flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px;
+  letter-spacing: -0.01em; color: #1B1916;
+}
+/* Flat indigo, no glow — the same tile the contest pages use. */
+.cad-mark {
+  width: 28px; height: 28px; border-radius: 7px; background: #4F46E5;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.cad-nav { grid-area: nav; justify-self: end; display: flex; align-items: center; }
+.cad-link {
+  display: flex; align-items: center; white-space: nowrap; text-decoration: none;
+  font-size: 13px; color: #7A7469; transition: color 0.15s;
+}
+.cad-link:hover { color: #1B1916; }
+.cad-link:focus-visible { outline-offset: -2px; }
+.cad-cta { grid-area: cta; padding: 6px 14px; font-size: 12px; }
+@media (max-width: 760px) {
+  .cad-head { position: static; }
+  .cad-row {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: 'brand cta' 'nav nav';
+    gap: 0 16px;
+    min-height: 0;
+  }
+  .cad-brand { padding: 14px 0 10px; }
+  .cad-cta { align-self: center; justify-self: end; }
+  .cad-nav { justify-self: start; }
+  .cad-link { min-height: 40px; }
+}
+
 /* ── Browse toolbar ─────────────────────────────────────────────────────────
    The control bar above the contest grid. Every row is a named dimension:
    a small-caps label on the left, its controls on the right. All three
