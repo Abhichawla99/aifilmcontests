@@ -36,6 +36,103 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-24 — /cinematic-ads keeps its header to one row on a phone
+
+**Changed** — the header on `src/app/cinematic-ads/page.tsx` and a new
+`.cad-*` block in `globals.css`. 85 lines added, 33 removed, 29 of the
+added lines comment. No new colour, face, dependency, route, link, label
+or control, and nothing on any other page. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before
+the commit.
+
+**Was** — this is the only page on the site with a header of its own.
+Every other page — the guides, topics, creators, locations, prizes,
+versus pages, the three contest listings, the 404 — renders
+`InnerLayout`, and on 2026-09-14 that header was rebuilt: flat paper, one
+`#E3DED3` hairline, the wordmark in ink, sticky on desktop and static on
+a phone where the links take a second row. /cinematic-ads was never part
+of that sweep, so it kept the version from before the site went to paper:
+a translucent `rgba(251,250,248,0.85)` ground under
+`backdropFilter: blur(16px)`, a `rgba(27,25,22,0.05)` rule you cannot
+see, an `0 0 12px rgba(79,70,229,0.14)` glow on the mark, and the
+wordmark at 14px in `#7A7469` — the palest ink on the site, on the one
+word that says whose site you are on. Blur, glow and the dark-ground
+translucency are all three on this log's never-reintroduce list.
+
+The geometry was worse than the finish. The row was a
+`flex ... justify-between` over three items. Measured at 390px: the
+lockup wants about 152px (28px mark, 10px gap, "AI Film Contests" at
+14px), the link about 99px, the button about 104px — 375px of content in
+a 350px track. So two of the three wrapped, and they wrapped into the
+same shape: "AI Film / Contests" in the lockup and "Browse / Contests"
+immediately beside it, two two-line stacks on the same rhythm, 150px
+apart. At a glance the header read as a four-word grid, not as a
+wordmark and a link. It stood 78px tall to say three things, and it was
+`position: sticky` with no breakpoint, so a phone kept that 78px for the
+whole read.
+
+This is also the page a brand or an agency lands on. It is the one page
+on the site whose job is to be taken seriously by someone spending
+money, and it was the one page whose header looked broken.
+
+**Now** — the same materials as `.inav-header`: flat `#FBFAF8`, one
+`#E3DED3` hairline, the wordmark at 15px in `#1B1916` ink, the mark flat
+indigo with no glow, sticky on desktop and static below 760px.
+
+The row is a grid rather than a flex, so the phone can re-lay it instead
+of wrapping inside it. Desktop is unchanged in arrangement —
+`auto 1fr auto`, wordmark left, link and button right. Below 760px it
+becomes two rows: `'brand cta'` then `'nav nav'` — the wordmark and the
+Ruminate X button on the first row, Browse Contests at the full width on
+the second, with the 40px minimum touch height the nav links already
+carry elsewhere. That is the same two-row shape `.inav-row` takes at the
+same breakpoint, so the two headers now behave alike even though they
+hold different controls.
+
+Nothing is removed at any width. Every link keeps its target and its
+label. The header is 90px tall at 390px instead of 78px — 12px more, and
+the site's own inner header is 92px — but it is no longer sticky there,
+so it costs the reader those 90px once instead of 78px forever.
+
+One small accessibility gain came free: the "AI" tile used to be a plain
+`<div>` inside the link, so the link announced itself as "AI AI Film
+Contests". It is `aria-hidden` now and reads "AI Film Contests".
+
+**Inspiration** — Siteinspire and MUBI's Notebook, both opened at 375px
+today. Siteinspire's phone header is one short row — wordmark left, two
+round icon buttons right — and "Explore Websites" and the category
+filters each get their own full-width row under it. MUBI's Notebook is
+the same: menu, search, wordmark, LOG IN on one row, then the "Notebook"
+masthead and the search field as separate full-width rows. Neither lets
+a second column wrap around the wordmark; when something does not fit
+beside the lockup, it is given a row of its own. That is the rule this
+header was breaking, and the two-row phone layout is that rule applied
+to our two controls. Nothing was copied — their headers hold a menu and
+a search we do not have, and ours keeps both its controls visible.
+
+**Noted, not done today**
+- The homepage header is still its own component with the blurred
+  background, and the 2026-09-14 entry flagged it then. It is a bigger
+  job than this one because the homepage header carries the full nav.
+- `/tools/[slug]` and `/categories/[slug]` still have the "AI" text tile
+  and a `max-w-4xl` container that does not line up with their content —
+  flagged on 2026-09-14, still open.
+- The eyebrow on this page is still a rounded tinted capsule with a
+  sparkles icon, the shape ruled out for article kind-lines on 2026-11-09
+  and 2026-12-21. It belongs to the hero, not the header, so it was left
+  for its own run.
+
+**Verified** — `npm run build` exits 0. Checked on `next start` at
+1440px, 390px and 375px, then live at the same three widths after the
+deploy. `✓ no horizontal overflow` at every width, before and after.
+
+**Before / after** — `reports/design/2026-12-24-before.png`,
+`reports/design/2026-12-24-before-390.png`,
+`reports/design/2026-12-24-before-375.png`,
+`reports/design/2026-12-24-after.png`,
+`reports/design/2026-12-24-after-390.png`,
+`reports/design/2026-12-24-after-375.png`.
+
 ## 2026-12-23 — /location stops printing the same count five times
 
 **Changed** — the roster on `src/app/location/page.tsx`. 26 lines added,
