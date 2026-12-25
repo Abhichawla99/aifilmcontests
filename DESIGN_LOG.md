@@ -36,6 +36,107 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-25 — /cinematic-ads' hero kind line, as type instead of a capsule
+
+**Changed** — one block in `src/app/cinematic-ads/page.tsx`. 32 lines
+added, 12 removed, 26 of the added lines comment. No new colour, face,
+dependency, route, breakpoint, link, label or control, no CSS file
+touched, and nothing on any other page. The words are unchanged. The
+generated `src/data/contests-snapshot.json` the build rewrites was
+reverted before the commit.
+
+**Was** — this page sets five labels. Four of them — Why it matters,
+The stack, Compete, and the one over the Ruminate X block — are the
+same declaration repeated: 11px Space Grotesk, weight 700, 0.1em,
+uppercase, flat indigo, and nothing around them. The fifth is the hero's,
+the first line a visitor reads, and it was the one set differently: the
+same words inside a 100px-radius capsule with a
+`rgba(99,102,241,0.2)` hairline, a `rgba(99,102,241,0.06)` fill, and
+an 8px heroicons "sparkles" glyph in front of them, at weight 600 and
+0.07em so even the type did not match the four below it.
+
+Three runs had already settled this shape. 2026-10-27 took the capsule
+off the featured-contest label; 2026-11-09 took it off the article
+band's kind line; 2026-12-21 took the glyph off that line too, on the
+rule that an emoji or icon standing for a page type is a UI icon, and a
+label earns its place by being read rather than by being pointed at.
+The 2026-12-24 run named this one and left it for its own day, because
+it belongs to the hero and not to the header that run was fixing. This
+is that day, and it was the last capsule-and-glyph label on the site.
+
+The glyph was the smaller half of it. At 8px square a 2.5-weight line
+drawing is not a picture of anything — at 390px it reads as a speck of
+indigo lint, and it was the generic sparkle that stands for "AI did
+this", on the one page whose job is to be taken seriously by someone
+spending money.
+
+The geometry is the part a visitor sees without knowing why. Measured
+at 1440px: the h1, the standfirst, the CTA pair and all four section
+labels start at the container's own left edge. The capsule's *border*
+started there, but 1px of border and 14px of padding put its text 15px
+further in — so the page's first line was the one line not on the
+page's left edge, and the eyebrow hung off the headline instead of
+sitting over it.
+
+It also read as a control. The only other enclosed shapes in that hero
+are the two things you can press.
+
+**Now** — the label stands on its own, in the same declaration the four
+below it already use:
+
+    CINEMATIC AI · BRAND FILMMAKING
+    AI is rewriting how brands
+    tell cinematic stories.
+
+Flush with the headline, the standfirst, the button and WHY IT MATTERS
+— one left edge down the whole page now. 22px below it is `.ah-kind`'s
+own margin, the kind-line-to-headline gap the band uses on roughly 190
+pages, rather than the 12px the section labels use, because this
+headline runs to 64px where theirs run to 38px.
+
+At 375px the line sets in 255px of a 335px measure, so it holds one
+line with room over; it was never at risk of wrapping, and it does not.
+
+**Inspiration** — MUBI's Notebook and Criterion's Current, both opened
+today. Notebook's bylines are "Notebook · 24 DEC 2026", small bold type
+straight on the page with nothing around it; the one place it does draw
+a capsule is "Column" and "Audio" sitting *on* a photograph, where a
+label needs a ground of its own to stay legible. Criterion sets its
+kind line the same way — "ON FILM / FEATURES — NOV 18, 2026", small
+caps, letterspaced, on the page's own paper — and the whole Current
+footer is thirty more of them, ESSAYS, INTERVIEWS, VISUAL ANALYSIS, not
+one of them enclosed. The only drawn box on that page is VIEW ALL, the
+one thing you press. Between them the rule is the same and we were
+breaking it: the enclosed shape is for a label fighting a photograph,
+or for a control. A label on your own paper is type. Nothing copied;
+neither site shares a layout, a face or a word with ours.
+
+**Noted, not done today**
+- The h1 carries a hard `<br />` after "brands". At 390px the first
+  clause already wraps on its own, so the break lands a two-word orphan
+  line ("brands") between two full ones. It is one character to delete
+  but it changes the desktop line break too, so it wants its own run
+  and its own look at three widths.
+- The homepage header is still its own component with the blurred
+  background, flagged 2026-09-14 and again 2026-12-24.
+- `/tools/[slug]` and `/categories/[slug]` still have the "AI" text tile
+  and a `max-w-4xl` container that does not line up with their content,
+  flagged 2026-09-14.
+
+**Verified** — `npm run build` exits 0. Checked on `next start` at
+1440px, 390px and 375px, then live at the same three widths after the
+deploy. `✓ no horizontal overflow` at every width, before and after.
+The served HTML carries no `border-radius:100px` and no sparkles path;
+the label ships with its `letter-spacing:0.1em` and `margin-bottom:22px`.
+`/cinematic-ads` 200 live.
+
+**Before / after** — `reports/design/2026-12-25-before.png`,
+`reports/design/2026-12-25-before-390.png`,
+`reports/design/2026-12-25-before-375.png`,
+`reports/design/2026-12-25-after.png`,
+`reports/design/2026-12-25-after-390.png`,
+`reports/design/2026-12-25-after-375.png`.
+
 ## 2026-12-24 — /cinematic-ads keeps its header to one row on a phone
 
 **Changed** — the header on `src/app/cinematic-ads/page.tsx` and a new
