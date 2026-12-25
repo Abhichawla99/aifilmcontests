@@ -44,7 +44,7 @@ const sectionLabel: React.CSSProperties = {
 }
 
 function fmt(d: string) {
-  return new Date(d).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  return new Date(d).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 }
 
 export default async function CreatorProfile({ params }: { params: Promise<{ slug: string }> }) {
