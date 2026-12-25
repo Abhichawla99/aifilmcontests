@@ -268,6 +268,7 @@ const TOPICS = [
   'ai-music-video-contests-2027',
   'alibaba-cloud-ai-action-film-competition-2027',
   'eu-china-film-festival-ai-cinema-2027',
+  'ai-film-festivals-in-spain-2027',
   'hong-kong-ai-international-film-festival-2027',
   'free-ai-film-contests-2027',
   'ai-film-festivals-in-europe-2027',
