@@ -116,20 +116,40 @@ export default async function CinematicAdsPage() {
         <section style={{ padding: 'clamp(64px, 9vw, 110px) 0 clamp(48px, 6vw, 72px)' }}>
           <div className="max-w-5xl mx-auto px-5">
 
-            {/* Category tag */}
+            {/* The hero's kind line. Set exactly like the four section labels
+                further down this same page -- Why it matters, The stack,
+                Compete, and the Ruminate X block -- which are all 11px Space
+                Grotesk 700 at 0.1em in flat indigo, as type and nothing else.
+                This one was the odd one out: the same words in a 100px-radius
+                capsule with an indigo hairline, a 6% indigo fill and an 8px
+                heroicons "sparkles" glyph. Three separate runs had already
+                ruled that shape out for a label -- 2026-10-27 took the capsule
+                off the featured-contest label, 2026-11-09 took it off the
+                article band's kind line, and 2026-12-21 took the glyph off
+                that line too, on the rule that an emoji or icon standing for a
+                page type is a UI icon and the label should be read, not
+                pointed at. The 2026-12-24 run flagged this one and left it for
+                its own day; this is that day.
+
+                The capsule also broke the page's left margin, which is the
+                part a visitor sees without knowing why. Measured at 1440px:
+                the h1, the standfirst, the CTA and all four section labels
+                start at the container's own edge; the capsule's border starts
+                there but its text starts 15px further in, so the first line of
+                the page was the one line not on the page's left edge.
+
+                22px below it is `.ah-kind`'s own margin -- the kind-line-to-
+                headline gap the band already uses on roughly 190 pages --
+                rather than the 12px the section labels use, because this
+                headline runs to 64px where theirs run to 38px. The words are
+                unchanged. */}
             <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: 7,
-              border: '1px solid rgba(99,102,241,0.2)',
-              borderRadius: 100, padding: '5px 14px',
-              background: 'rgba(99,102,241,0.06)',
-              marginBottom: 30,
+              fontSize: 11, color: '#4F46E5',
+              fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700,
+              letterSpacing: '0.1em', textTransform: 'uppercase',
+              lineHeight: 1.2, marginBottom: 22,
             }}>
-              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" strokeWidth="2.5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.82m5.84-2.56a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.82m2.56-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
-              </svg>
-              <span style={{ fontSize: 11, color: '#4F46E5', fontFamily: 'Space Grotesk, sans-serif', fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
-                Cinematic AI · Brand Filmmaking
-              </span>
+              Cinematic AI · Brand Filmmaking
             </div>
 
             <h1 style={{
