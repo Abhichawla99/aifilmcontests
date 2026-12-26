@@ -560,15 +560,32 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
         </div>
       ) : render(shown)}
 
-      {/* ── Show more: the user decides how much page they get ── */}
+      {/* ── Show more: the user decides how much page they get ──
+         On .bb-archive's tracks — see "Show N more takes the same row" in
+         globals.css. The two controls that give you more of this list are
+         the same object now: name left, position in the right-hand column,
+         mark in the 18px track, the whole width the target. The count was a
+         centred caption under a centred indigo .btn, and on first load it
+         read "Show 12 more" over "12 of 83", the page size and the first
+         page both being 12. */}
       {filtered.length > shown.length && (
-        <div style={{ marginTop: 26, textAlign: 'center' }}>
-          <button onClick={() => setLimit(l => l + PAGE)} className="btn" style={{ padding: '11px 24px' }}>
-            Show {Math.min(PAGE, filtered.length - shown.length)} more
+        <div style={{ marginTop: 30 }}>
+          <button
+            type="button"
+            onClick={() => setLimit(l => l + PAGE)}
+            className="bb-more"
+          >
+            <span className="bb-more-name">
+              Show {Math.min(PAGE, filtered.length - shown.length)} more
+            </span>
+            <span className="bb-more-count" aria-hidden="true">
+              {shown.length} of {filtered.length}
+            </span>
+            <span className="sr-only">
+              , showing {shown.length} of {filtered.length} contests
+            </span>
+            <span aria-hidden className="bb-more-mark">&darr;</span>
           </button>
-          <p style={{ fontSize: 12, color: '#8B867C', marginTop: 9, fontVariantNumeric: 'tabular-nums' }}>
-            {shown.length} of {filtered.length}
-          </p>
         </div>
       )}
 

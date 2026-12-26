@@ -2802,7 +2802,30 @@ img, svg, video, canvas { max-width: 100%; }
    rather than 172px of it. The mark is "↓", the same glyph the no-results row
    already uses to point at this shelf, and it is the only thing that moves:
    rotating to point up when the shelf is open. No new colour, no new face. */
-.bb-archive {
+/* ── "Show N more" takes the same row ───────────────────────────────────────
+   2026-12-26. The two controls that give you more of this list sat 44px
+   apart in two unrelated shapes. The archive below is the row described
+   above. The one above it — the control that loads the next twelve *open*
+   contests, the one nearly every visitor reaches first — was a 150px
+   centred .btn: the site's primary indigo fill, the same object as
+   "Get the pack" and a contest page's "Apply on official site", so the
+   loudest button in the directory was its pagination. Underneath it the
+   position was printed again as a detached 12px caption, and because the
+   page size and the first page are both 12, a reader's first sight of it
+   was "Show 12 more" over "12 of 83" — one number doing two jobs a line
+   apart.
+
+   It is the archive's row now, so the pair reads as a pair: the action
+   named on the left, the position in the right-hand column where every
+   other count on this page already sits, and the mark alone in the 18px
+   track. The two twelves are no longer stacked, which is what tells them
+   apart; after one press they diverge anyway (24 of 83). The whole width
+   is the target instead of 150px of it. Nothing is renamed, nothing is
+   dropped, and the only change to .bb-archive is its name in a selector
+   list. .bb-more carries a rule above it as well, because the archive's
+   top rule is drawn by the wrapper it sits in and this row has none. */
+.bb-archive,
+.bb-more {
   display: grid;
   grid-template-columns: 1fr auto 18px;
   align-items: baseline;
@@ -2816,9 +2839,13 @@ img, svg, video, canvas { max-width: 100%; }
   cursor: pointer;
   transition: background 0.14s ease;
 }
-.bb-archive:hover { background: rgba(27, 25, 22, 0.035); }
-.bb-archive:focus-visible { outline: 2px solid #4F46E5; outline-offset: -2px; }
-.bb-archive-name {
+.bb-more { border-top: 1px solid #ECE9E2; }
+.bb-archive:hover,
+.bb-more:hover { background: rgba(27, 25, 22, 0.035); }
+.bb-archive:focus-visible,
+.bb-more:focus-visible { outline: 2px solid #4F46E5; outline-offset: -2px; }
+.bb-archive-name,
+.bb-more-name {
   font-family: 'Space Grotesk', sans-serif;
   font-size: 17px;
   font-weight: 600;
@@ -2826,7 +2853,8 @@ img, svg, video, canvas { max-width: 100%; }
   letter-spacing: -0.01em;
   color: #1B1916;
 }
-.bb-archive-count {
+.bb-archive-count,
+.bb-more-count {
   min-width: 84px;
   text-align: right;
   white-space: nowrap;
@@ -2838,7 +2866,8 @@ img, svg, video, canvas { max-width: 100%; }
   font-variant-numeric: tabular-nums;
   color: #3E3A33;
 }
-.bb-archive-mark {
+.bb-archive-mark,
+.bb-more-mark {
   justify-self: end;
   font-size: 13px;
   line-height: 1.25;
@@ -2849,9 +2878,12 @@ img, svg, video, canvas { max-width: 100%; }
 /* On a phone the 84px count track is most of the row, so it gives its minimum
    back and the mark's track narrows with the gap, the way .cr-row's does. */
 @media (max-width: 620px) {
-  .bb-archive { grid-template-columns: 1fr auto 14px; gap: 12px; padding-right: 2px; }
-  .bb-archive-name { font-size: 16px; }
-  .bb-archive-count { min-width: 0; }
+  .bb-archive,
+  .bb-more { grid-template-columns: 1fr auto 14px; gap: 12px; padding-right: 2px; }
+  .bb-archive-name,
+  .bb-more-name { font-size: 16px; }
+  .bb-archive-count,
+  .bb-more-count { min-width: 0; }
 }
 
 /* ── Text controls, on a phone ──────────────────────────────────────────────
