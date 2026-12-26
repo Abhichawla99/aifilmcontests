@@ -221,6 +221,24 @@ export const creators: Creator[] = [
     contests: ['austin-ai-film-festival-2026'],
     featuredSince: '2026-12-19',
   },
+  {
+    slug: 'leo-cannone',
+    name: 'Léo Cannone',
+    type: 'filmmaker',
+    location: 'Paris and Marseille, France',
+    website: 'https://www.leocannone.com',
+    oneLiner: 'Paris/Marseille director and photographer whose short Costa Verde was named an Honoree at the Runway AI Film Festival.',
+    bio:
+      'Léo Cannone is a French director and photographer based in Paris and Marseille. ' +
+      'His short film Costa Verde, credited with New Forest Film, follows a boy whose first camera captures a summer with his grandparents in Corsica; the Runway AI Film Festival\u2019s own results page named it an Honoree in the festival\u2019s 2026 edition. ' +
+      'His other film work, shown on his own site alongside Costa Verde, includes Fragment of a Summer Morning, The Hidden Tremor, Longride, Ocean View and Women Above.',
+    tags: ['ai-film', 'filmmaker', 'paris', 'marseille', 'photography'],
+    workLinks: [
+      { title: 'Costa Verde // English', url: 'https://www.leocannone.com/portfolio/costa-verde-english' },
+    ],
+    contests: ['runway-aif-2026'],
+    featuredSince: '2026-12-26',
+  },
 ]
 
 export function getCreator(slug: string): Creator | undefined {
