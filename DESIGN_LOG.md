@@ -36,6 +36,77 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-26 — The browse list's "Show N more", on the archive row's tracks
+
+**Changed** — the show-more block in `src/components/ContestBrowser.tsx`
+and one declaration in `src/app/globals.css`. 65 lines added, 16
+removed, 32 of the added lines comment. No new colour, face, dependency,
+route, breakpoint, link or control, no word of copy altered, nothing
+removed, and nothing on any other page: `ContestBrowser` is used only by
+`src/app/page.tsx`. The generated `src/data/contests-snapshot.json` the
+build rewrites was reverted before the commit.
+
+**Was** — the homepage directory has two controls that give you more of
+itself, 44px apart. The lower one, "Past contests", has been a
+full-width ruled row since 2026-12-06: name left at 17px/600, count
+right in an 84px tabular track, the mark alone in an 18px track, the
+whole width clickable. The upper one — the control that loads the next
+twelve *open* contests, the one nearly every visitor reaches first — was
+a 150px centred `.btn`. That is the site's primary fill: flat indigo
+`#4F46E5`, 8px radius, white Space Grotesk. It is the same object as
+"Get the pack" eight hundred pixels below it in the subscribe band, and
+as a contest page's "Apply on official site". So the loudest button in
+the directory, in a frame that also holds the page's actual conversion
+CTA, was its pagination. The 2026-12-06 entry had already noticed the
+pair from the other side, calling the archive "a smaller control than
+the indigo button that opens the next twelve *active* ones, directly
+above it"; it fixed the archive and left the button.
+
+Under the button the position was printed a second time, as a 12px
+`#8B867C` caption in its own centred `<p>`. `PAGE` is 12 and `limit`
+opens at `PAGE`, so a reader's first sight of the control is
+`Show 12 more` with `12 of 83` on the line beneath it — the same two
+digits a line apart, one meaning the size of the next batch and the
+other meaning how much of the list is already on screen. Stacked and
+centred, they read as one statement that does not parse.
+
+**Now** — the same row. `Show 12 more` in the name column, `12 of 83` in
+the count column where every other figure on this page already sits
+(the group headings' `.cbg-count`, the archive's `246`, the index
+rows' counts), the `↓` alone in the 18px track, the full width the
+target instead of 150px of it. Putting the two numbers in two columns
+with two jobs is what tells them apart; after one press they diverge on
+their own (`24 of 83`). `.bb-more` is added to `.bb-archive`'s selector
+list rather than copied, so the two rows cannot drift, and the only
+change to `.bb-archive` is its name appearing beside `.bb-more`. It
+carries a rule above it as well, because the archive's top rule is drawn
+by the wrapper it sits in and this row has none. The count is
+`aria-hidden` with an `.sr-only` span carrying it into the accessible
+name, exactly as the group headings do it, so the button announces
+"Show 12 more, showing 12 of 83 contests" instead of reading its own
+layout aloud.
+
+**Inspiration** — Metrograph sets a film's showtimes as a row of small
+date cells rather than a sentence, and the nearest one is filled while
+the rest are outlined: one shape, repeated, with weight saying which
+matters. The idea adapted here is the repetition, not the cells. Two
+controls that do the same kind of work should be the same object, and
+the difference between them should be carried by what they say, not by
+one of them borrowing the page's loudest fill. Mubi does the same thing
+on its film database: the filter row, the sort control and the tab strip
+are all plain type on one hairline, and nothing in the listing is filled.
+
+**Verified** — `npm run build` exit 0. Both widths through
+`tools/shot.mjs`, `✓ no horizontal overflow` at 1440px and at 390px.
+Live at https://aifilmcontests.com (200) within 95s of the push.
+
+**Screens** — before `reports/design/2026-12-26-before.png` (1440) and
+`reports/design/2026-12-26-before-390.png`; after
+`reports/design/2026-12-26-after.png` and
+`reports/design/2026-12-26-after-390.png`.
+
+---
+
 ## 2026-12-25 — /cinematic-ads' hero kind line, as type instead of a capsule
 
 **Changed** — one block in `src/app/cinematic-ads/page.tsx`. 32 lines
