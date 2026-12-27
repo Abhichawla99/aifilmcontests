@@ -239,6 +239,24 @@ export const creators: Creator[] = [
     contests: ['runway-aif-2026'],
     featuredSince: '2026-12-26',
   },
+  {
+    slug: 'yuqing-liu',
+    name: 'Yuqing Liu',
+    type: 'filmmaker',
+    location: 'Hong Kong',
+    website: 'https://liuyuqing19990831.github.io',
+    oneLiner: 'Hong Kong PhD candidate whose AI short "The Tale of the Peony" won Best Visual at Global AI Film Hack @ MIT.',
+    bio:
+      'Yuqing Liu is a PhD candidate in Film and Media Studies at the University of Hong Kong and a researcher in its Arts Technology Lab, working between academic film studies and AI-generated filmmaking. ' +
+      'Her AI-generated short The Tale of the Peony (牡丹记), co-directed with Jintao Sun, won the Best Visual award at Global AI Film Hack @ MIT 2026, and Best Film and Best Art Design at the 16th Beijing International Film Festival\u2019s AIGC Film Shorts section \u2014 both confirmed independently by HKU\u2019s own Faculty of Arts announcement. ' +
+      'She has also presented AI filmmaking work at SIGGRAPH Asia, Hiroshima Animation Season and the Venice Production Bridge.',
+    tags: ['ai-film', 'experimental', 'hong-kong', 'academic', 'animation'],
+    workLinks: [
+      { title: 'The Tale of the Peony (牡丹记)', url: 'https://liuyuqing19990831.github.io/works.html' },
+    ],
+    contests: ['mit-ai-film-hack-2026'],
+    featuredSince: '2026-12-27',
+  },
 ]
 
 export function getCreator(slug: string): Creator | undefined {
