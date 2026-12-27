@@ -2426,13 +2426,36 @@ img, svg, video, canvas { max-width: 100%; }
 
 .pack-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
 .pack-item { background: #FFFFFF; border: 1px solid #E3DED3; border-radius: 16px; padding: 24px 24px 22px; min-width: 0; }
-.pack-item-lead { border-color: #C7D2FE; box-shadow: inset 0 3px 0 #4F46E5; }
 /* The pack's cards wear the site's pastels (theme.ts), each with Abhi's ink
    drawing in a white frame, the way the homepage's three drawings sit. The
    pack email uses the same cards. */
 .pack-tint-purple { background: #F3F0F9; border-color: #E1DAF0; --pack-line: #E1DAF0; }
 .pack-tint-yellow { background: #FBF4DE; border-color: #F0E3BC; --pack-line: #F0E3BC; }
 .pack-tint-pink   { background: #FDEEEC; border-color: #F5D9D5; --pack-line: #F5D9D5; }
+
+/* ── The lead card's frame, continuous (2026-12-27) ────────────────────────
+   The first of the three pack cards — Overs Pro, the one the page leads on —
+   was marked with `box-shadow: inset 0 3px 0 #4F46E5`. An inset shadow is
+   clipped to the border-box, so on a 16px radius the bar follows the curve
+   round both top corners and then stops dead partway down, leaving a blunt
+   indigo stub on each side. A stroke that runs out mid-corner reads as
+   unfinished, and it is the dashboard-kit "highlighted tier" idiom the paper
+   theme dropped everywhere else.
+   It was also, on two of the three places .pack-item-lead is used, the only
+   signal there was: the rule asked for `border-color: #C7D2FE`, but
+   .pack-tint-purple sets border-color three lines later at equal specificity,
+   so /starter-pack and the homepage's pack section have been painting the
+   lavender tint border and throwing the indigo one away. Only /confirm, which
+   carries no tint class, ever showed the frame the rule intended.
+   So the bar goes and the frame comes back, after the tints and with the
+   element's own class doubled so it cannot be overridden again, at #A5B4FC:
+   one step firmer than #C7D2FE, which disappears against the lavender fill it
+   sits on. One hairline all the way round, the same object as every other
+   card on the site, just in the accent's family. The inner art frame keeps
+   --pack-line from the tint, so the drawing is still framed in its own colour
+   and the two rules do not compete. */
+.pack-item.pack-item-lead { border-color: #A5B4FC; box-shadow: none; }
+
 .pack-art {
   background: #FFFFFF; border: 1px solid var(--pack-line, #E3DED3); border-radius: 10px;
   height: 168px; padding: 10px; margin-bottom: 18px;
