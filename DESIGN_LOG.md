@@ -36,6 +36,78 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-27 — The free pack's lead card, framed all the way round
+
+**Changed** — one declaration in `src/app/globals.css`, with 21 lines of
+comment above it. 24 lines added, 1 removed. No new colour outside the
+accent's own family, no new face, dependency, route, breakpoint, link or
+control, no word of copy altered, nothing removed, no markup touched.
+`.pack-item-lead` is used in three places — `/starter-pack`, the
+homepage's pack section (`CreatorPackSection`) and `/confirm`'s success
+state — and all three change together, which is the point. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before
+the commit.
+
+**Was** — the first of the three pack cards, Overs Pro, is the one every
+"Free Pack" link in the nav and every sticky banner on the site is
+pointing at. It was marked as the lead with
+`box-shadow: inset 0 3px 0 #4F46E5`. An inset shadow is clipped to the
+border-box, so on the card's 16px radius the bar ran across the top,
+followed the curve round both corners, and then stopped dead partway
+down each side — two blunt indigo stubs hanging off a card that is
+otherwise a flat pastel panel with a 1px hairline. Zoomed to 2x it reads
+as a stroke someone started and did not finish. It is also the
+dashboard-kit "highlighted tier" idiom, which the paper theme dropped
+everywhere else in favour of type and hairlines (2026-10-27, 2026-11-13,
+2026-11-24).
+
+Worse, on two of those three pages it was the *only* mark the card had.
+The rule asked for `border-color: #C7D2FE` as well, but
+`.pack-tint-purple` sets `border-color` three lines later at equal
+specificity, so source order won and `/starter-pack` and the homepage
+have been painting the lavender tint border and throwing the indigo one
+away since the tints were added. Only `/confirm`, which carries no tint
+class, has ever shown the frame the rule intended — so the same "lead
+card" has looked like two different objects on two pages for months.
+
+**Now** — the bar is gone and the frame is back: `#A5B4FC`, one step
+firmer than the `#C7D2FE` it asked for, because the softer one vanishes
+against the `#F3F0F9` fill it sits on. The rule moves below the tints and
+doubles the element's own class (`.pack-item.pack-item-lead`) so it
+cannot be overridden by source order again. One continuous hairline all
+the way round, the same object as every other card on the site, in the
+accent's family rather than the page's greys — which is enough to say
+"this one first" standing beside a yellow card and a pink one, and says
+it the same way on all three pages. The inner art frame keeps
+`--pack-line` from the tint, so the drawing is still framed in its own
+colour and the two rules do not compete.
+
+**Inspiration** — Metrograph sets a film's credit line as
+`Hayao Miyazaki / 1988 / 86min / DCP`: four facts, no labels, nothing
+decorated, the reader told which is which by shape alone. Mubi's Cast &
+Crew index does the same thing structurally — a portrait, a name, a
+role, and the one thing that is constant across the whole list hoisted
+into the filter above it rather than restated on each row. Neither site
+has a single applied highlight anywhere in a listing. The idea adapted
+here is not their layout but their restraint about marks: if a card has
+to be told apart, tell it apart with the hairline it already owns, not
+with a second stroke laid over the first.
+
+**Verified** — `npm run build` exit 0. Both widths through
+`tools/shot.mjs`, `✓ no horizontal overflow` at 1440px and at 390px, on
+`/starter-pack` and on the homepage. Live CSS confirmed after the push:
+`pack-item.pack-item-lead{border-color:#a5b4fc;box-shadow:none}` in
+`/_next/static/css/d1fb5e1d4cd2ef6f.css`.
+https://aifilmcontests.com/starter-pack 200 within 95s of the push,
+homepage 200.
+
+**Screens** — before `reports/design/2026-12-27-before.png` (1440) and
+`reports/design/2026-12-27-before-390.png`; after
+`reports/design/2026-12-27-after.png` and
+`reports/design/2026-12-27-after-390.png`.
+
+---
+
 ## 2026-12-26 — The browse list's "Show N more", on the archive row's tracks
 
 **Changed** — the show-more block in `src/components/ContestBrowser.tsx`
