@@ -36,6 +36,132 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-28 — /creators heads its Featured date column once
+
+**Changed** — the roster head and the date column on
+`src/app/creators/page.tsx`, and one new block in `globals.css` beside
+the `.cr-since` rules it belongs with. Two files, 53 lines added and 5
+removed, 30 of the additions comment. No new colour, face, dependency,
+route, breakpoint, control, row or word of copy — the caption that was
+printed twelve times is the caption that now prints once. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before
+the commit. `src/data/creators.ts`, which the optimizer robot has
+touched on each of the last three days, is untouched.
+
+**Was** — of the eight indexes built on `.cr-list`, `/creators` was the
+last still printing a constant caption on every row: `FEATURED` above
+`Sep 8, 2026`, then `FEATURED` above `Sep 11, 2026`, twelve times down
+the page. The word never varies, because every row on a page headed
+"Featured AI filmmakers & studios" is featured. After the first reading
+it carried nothing and cost two things, which are the same two things
+2026-11-03 measured on the other five: a 9.5px line of height in every
+row, and second position inside its own column for the date — set at
+12px under a label while `.cr-name` beside it runs at 17px. The date is
+the one fact about a profile that appears nowhere else on the row; the
+`.cr-since` comment has said so since the roster was written.
+
+The page was also the only one of the eight with no `.cr-head` at all.
+Its "12 Creators" sat as a bare `<h2>` with nothing over the right-hand
+column, so the column had a caption on all twelve rows and none at its
+head — the exact inverse of `/tools`, `/categories`, `/prize`,
+`/location` and `/vs`.
+
+**This reverses a decision, and here is why.** 2026-11-03 headed those
+five and deliberately left three alone, `/creators` among them, on the
+grounds that it "prints a date, which without its label could be any
+date on the page." That is true of a bare value in an unnamed column —
+and naming the column at its head is the answer to it, which is the
+whole argument that entry makes for the other five. The test it sets is
+"a column head only works when every row below it answers the same
+question", and twelve rows of one unvarying word is that test passing,
+not failing. The two indexes that stay captioned per row still earn it
+on that test and are untouched: `/guide`'s label varies between `Closed`
+and `Updated` and is the point of the row (2026-12-15), and `/topics`'
+value is a phrase carrying its own unit (`6 contests`) on a list where
+28 of 77 rows have nothing to count.
+
+**Looked at** — Metrograph's calendar and MUBI's Now Showing, both at
+desktop width. **The observation is MUBI's, and it is about weight
+rather than repetition**: its hero credit block sets three lines —
+`A MUBI RELEASE`, `DIRECTED BY KARIM AÏNOUZ`, `ITALY 2026` — at one
+small size, in one colour, with bold on the director's name alone. The
+field names are not shrunk, greyed or dropped; they are simply not
+competing, because one word in the block is heavier than the rest.
+Metrograph does the blunter version on its listings, `Jean Cocteau /
+1960 / 80min / 4K DCP`, four facts on one line with no labels at all,
+and the showtime below in the one accent colour. Both are saying that a
+listing earns its legibility by deciding which thing on the row is the
+value, not by labelling every cell. Ours was labelling the cell and
+shrinking the value to make room for the label. (Metrograph's discipline
+was already borrowed on 2026-11-03 and 2026-12-19; today's borrowing is
+MUBI's, and it is adapted, not copied — we keep the field name, we just
+stop setting it twelve times.)
+
+**Now** — `Featured` sits once in a `.cr-head` above the list,
+right-aligned over the column it names, exactly as `Open now` does on
+the five hubs. `.cr-head-since` exists rather than reusing
+`.cr-head-count` only so this column can keep `.cr-since`'s 72px on a
+phone while the count column keeps its 60px; at desktop width both are
+84px and would have lined up either way. Measured in the page, not
+estimated: head and column both 84px wide and both ending at x=892 at
+1440px.
+
+The date is alone on the row now and stays on `.cr-name`'s baseline
+rather than rising to sit beside the `STUDIO` / `FILMMAKER` caption —
+the 2026-11-03 rule that the value sits level with the name, neither
+promoted to display size nor demoted under a label. `.cr-since-headed`
+gives back exactly the line the caption occupied: 9.5px of caption at
+the body's 1.7 line-height is 16.14px, its own margin is 4px, and
+`.cr-since-date`'s 3px `margin-top` covers the rest. Measured across the
+first three rows, the two baselines land within 0.03px. Each row keeps
+`<span className="sr-only">Featured: </span>`, so a screen reader still
+hears the field name twelve times; only the eye stops re-reading it.
+
+Five profiles now fit in the height that held four.
+
+**Verified** — `npm run build` exit 0. `tools/shot.mjs` at 1440px, 390px
+and 375px, `✓ no horizontal overflow` at all three, before and after.
+Baselines and column edges read out of the live DOM rather than guessed.
+Regression-checked that `.cr-since-label` still renders 39 times on
+`/guide` and 0 times on `/creators`, and that `/tools` still serves
+`.cr-head-count`; `/`, `/creators`, `/guide`, `/topics`, `/tools`,
+`/categories`, `/prize`, `/location`, `/vs`, `/submit`, `/feature` and a
+contest page all 200 locally. Live after the push (b9d1862):
+https://aifilmcontests.com/creators 200 within 95s, serving
+`cr-head-since` and no `cr-since-label`.
+
+**Noted for a later run, not done today — and one correction.** The
+2026-12-22 and 2026-12-23 entries both flagged that a contest inside
+three days still offers "Get a reminder 3 days before this deadline",
+and 12-23 called it "an email that can no longer arrive". That
+overstates it. Reading `src/app/api/cron/notify/route.ts`: the bundle a
+new subscriber receives is built from `open.filter(c => c.deadline <=
+in3 ...)` with no per-contest history, so someone who signs up on a
+three-days-out contest page does still get emailed about that contest on
+the next run — just not three days ahead. What is wrong is the number in
+the label, not the existence of the email, and the same wrong number is
+in the page's own subscribe band ("We'll email you three days before X
+closes"). That makes it a copy fix in two places, which this robot is
+not allowed to make, rather than the conditional-render fix 12-23
+implied. Five open contests are in that state today (everything closing
+Dec 31). It wants Abhi, not a design run.
+
+Also seen, not changed: `/tools`' fourteen rows each carry a blurb that
+restates the row's own title inside boilerplate — "Film contests that
+use or require Runway ML", "…or require Luma AI", "…or require Pika".
+Its sibling `/categories` carries real ones. Writing fourteen better
+taglines is copy, so it is not this robot's to do, but the page is the
+weakest of the eight indexes until someone does.
+
+**Before / after** — `reports/design/2026-12-28-before.png` (1440) and
+`reports/design/2026-12-28-before-390.png`;
+`reports/design/2026-12-28-after.png`,
+`reports/design/2026-12-28-after-390.png` and
+`reports/design/2026-12-28-after-375.png`, all three taken off the live
+site after the deploy.
+
+---
+
 ## 2026-12-27 — The free pack's lead card, framed all the way round
 
 **Changed** — one declaration in `src/app/globals.css`, with 21 lines of
