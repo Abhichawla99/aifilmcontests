@@ -270,6 +270,7 @@ const TOPICS = [
   'eu-china-film-festival-ai-cinema-2027',
   'ai-film-festivals-in-spain-2027',
   'ai-film-festivals-in-italy-2027',
+  'higgsfield-contests-2027',
   'chroma-awards-season-2-final-deadline-2027',
   'hong-kong-ai-international-film-festival-2027',
   'free-ai-film-contests-2027',
