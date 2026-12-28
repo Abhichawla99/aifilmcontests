@@ -124,9 +124,20 @@ export default async function CreatorsPage() {
 
         {/* Roster */}
         <section style={{ marginBottom: 44 }}>
-          <h2 style={sectionLabel}>
-            {creators.length === 1 ? '1 Creator' : `${creators.length} Creators`}
-          </h2>
+          {/* The date column is headed once, the way /tools, /categories,
+              /prize, /location and /vs head theirs (2026-11-03). That run
+              left this page out on the grounds that "a date, without its
+              label, could be any date on the page" — but naming a column at
+              its head is the answer to exactly that, and it is the only thing
+              the other five do differently. Every row here answers the same
+              question, so the caption belongs above the column, not twelve
+              times inside it. */}
+          <div className="cr-head">
+            <h2 style={{ ...sectionLabel, marginBottom: 0 }}>
+              {creators.length === 1 ? '1 Creator' : `${creators.length} Creators`}
+            </h2>
+            <span className="cr-head-since">Featured</span>
+          </div>
           <div className="cr-list">
             {creators.map(c => {
               const shown = c.workLinks.slice(0, 3)
@@ -146,8 +157,8 @@ export default async function CreatorsPage() {
                       </div>
                     )}
                   </div>
-                  <div className="cr-since">
-                    <span className="cr-since-label">Featured</span>
+                  <div className="cr-since cr-since-headed">
+                    <span className="sr-only">Featured: </span>
                     <span className="cr-since-date">{since(c.featuredSince)}</span>
                   </div>
                   <span className="cr-go" aria-hidden="true">&rarr;</span>

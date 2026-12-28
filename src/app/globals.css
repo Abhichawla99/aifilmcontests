@@ -1996,6 +1996,40 @@ img, svg, video, canvas { max-width: 100%; }
   font-variant-numeric: tabular-nums;
   color: #3E3A33;
 }
+/* ── 2026-12-28 — /creators' date column, headed once ───────────────────────
+   /creators is the last of the eight ruled indexes still printing a constant
+   caption on every row: "FEATURED" twelve times, once per profile, over the
+   one fact about a profile that is nowhere else on the row. 2026-11-03 headed
+   the other five (.cr-head / .cr-head-count) and left this page out because
+   "a date, without its label, could be any date on the page" — which is the
+   problem a column head solves, and the reason the other five got one. The
+   two that stay captioned per row still earn it: /guide's label varies
+   (Closed or Updated) and /topics' value is a phrase carrying its own unit.
+
+   .cr-head-count is 84px, the same as .cr-since, so the existing head track
+   would already line up; it is a separate class only so this column can keep
+   .cr-since's 72px on a phone while the count column keeps its 60px.
+
+   .cr-since-headed gives back exactly the line the caption used to occupy, so
+   the date stays on .cr-name's baseline instead of rising to sit beside
+   .cr-kind — the 2026-11-03 rule, that the value sits level with the name
+   rather than demoted under a label. 9.5px of caption at the body's 1.7
+   line-height is 16.14px and its margin is 4px; .cr-since-date's own 3px
+   margin-top covers the rest. Measured in the page at 1440px, not estimated:
+   the two baselines land within 0.03px. /guide and /topics are untouched —
+   .cr-since and .cr-since-label keep every value they had. */
+.cr-head-since {
+  min-width: 84px;
+  text-align: right;
+  white-space: nowrap;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #A39D91;
+}
+.cr-since-headed { padding-top: 20px; }
 /* ── A date column that holds two different facts (2026-12-15) ──────────────
    /guide's right-hand column prints one of two dates: "Updated <when the
    piece was last written>" on a round-up still citing a contest someone can
@@ -2107,6 +2141,9 @@ img, svg, video, canvas { max-width: 100%; }
   .cr-row-nocount { grid-template-columns: 1fr; }
   .cr-go { display: none; }
   .cr-since { min-width: 72px; }
+  /* /creators' head caption rides its own column's phone width, not the count
+     column's 60px, so the two edges still meet at the right margin. */
+  .cr-head-since { min-width: 72px; font-size: 10px; }
   /* ── An index's meta column, off the column and onto the row ───────────────
      /topics (2026-11-10), /guide (2026-11-14)
      Two of the eight ruled indexes carry a right-hand meta column whose value
