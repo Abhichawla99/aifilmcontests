@@ -36,6 +36,92 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-29 — The browse list gives a contest its name on a phone
+
+**Changed** — the list view's row title in `src/components/ContestBrowser.tsx`
+(one `className`, three lines of comment) and one new block in `globals.css`
+inside the `@media (max-width: 560px)` rule that already governs this row.
+Two files, 29 lines added and 1 removed, 24 of the additions comment. No new
+colour, face, size, dependency, route, breakpoint, control, row or word of
+copy. The generated `src/data/contests-snapshot.json` the build rewrites was
+reverted before the commit. `src/data/creators.ts` and `/creators`, which the
+optimizer and the 2026-12-28 design run touched, are untouched.
+
+**Was** — the row set the contest's name on a single `white-space: nowrap`
+line at every width. At 1440px that is right: the name track measures 524px
+and, checked against all 92 active rows, nothing truncated at all. The phone
+is a different row. Below 560px the prize cell is dropped (the 2026-10 rule
+above this one), which leaves emoji | name | day count — and the name track
+measures **195px at 390px, 180px at 375px**. About 24 characters of 14px Space
+Grotesk.
+
+Measured on the production build, all 92 rows with the list expanded:
+**71 of 92 were cut**, three in four. What a filmmaker scanning the list read:
+
+    MetaMorph x TapNow — Winter Activ…            282px into 195px
+    Reel Sessions: The Black AI Film Fes…         266
+    CSFCCA International AI Film Festival…        282
+    Busan International Short Film Festiv…        378
+    NeoCinema AI Film Festival — The Stat…        418
+    AIU Kuwait International Film Festiva…        426
+
+The row carries four things: an emoji, a name, an organizer, a day count.
+Three of them were printing whole and the name was not. "Winter Activ…" does
+not say what the thing is, and on a festival listing that is the entire
+question the row exists to answer — the same argument 2026-12-18 made about
+the Just added rail, which had the identical fault at an identical 240px.
+Nothing was bought with the space: the day-count column is a fixed 76px that
+holds "2d left" with room to spare, and the row's own height was the one line
+the title was being squeezed into.
+
+**Now** — two lines instead of one at ≤560px: `white-space: normal`,
+`display: -webkit-box`, `-webkit-line-clamp: 2`. 195px of name becomes 390px.
+**57 of those 71 now print whole**; the remaining 14 — the ones past about 60
+characters — show roughly 50 characters and an ellipsis instead of 24, so
+"NeoCinema AI Film Fes…" is now "NeoCinema AI Film Festival — The Statuette
+for…". At 375px, 22 still clamp rather than 14, and none overflows.
+
+Two deliberate restraints. Rows keep their **natural height** (61–62px for a
+one-line name, 79–80px for two) rather than a two-line minimum: 2026-12-18
+pinned the rail's cards to `minHeight` because eight dates sat side by side
+and needed one baseline, but these stack vertically down a ruled list where
+only the right-hand column has to hold an x, and a minimum would hand dead
+space to the 21 rows that do not need it. And the **organizer line below keeps
+its single clamped line** — if something in the row has to be cut, it should
+be the line naming who runs it, not the line naming what it is.
+
+**Not changed** — anything above 560px. At 768px the prize track is back and
+the name has 311px, where 25 rows still truncate; what the name should be
+given once it is sharing the row with a prize is a different question from
+what to do when it is alone with a day count, and guessing at it today would
+have been two changes in one. Named here for a later run. Desktop was verified
+untouched, not assumed: the 1440px list is pixel-identical before and after
+except the 12×12px live status dot that animates.
+
+**Looked at** — Are.na's Explore grid and It's Nice That's Nice Feed rail,
+both opened today. Are.na's grid truncates exactly one string on the page: the
+machine filename under an image block,
+`387589463_712662187385554_8999170287930…`. Every channel name a person chose
+— "home", "READ", "Reference Shelf", "Illustrations" — is set at full size and
+printed whole, and the two facts under it ("510 blocks", "less than a minute
+ago") are each short enough to need no cut. It's Nice That spends its
+truncation the same way round: a headline gets three lines before it ellipses,
+while the source and the age beneath it stay one line each. Both sites cut
+strings nobody chose and never the names people did. Ours was cutting three
+names in four and nothing else.
+
+**Checked** — `npm run build` exit 0. The live list at 390px after deploy, and
+the production build at 375, 390, 560, 768 and 1440 before and after. No
+horizontal overflow at any of the five (390px in 390px, 375 in 375). Cards
+view, the search box, the sort select, the Show and Category filters and the
+"Show N more" control all unaffected.
+
+**Before/after** — `reports/design/2026-12-29-before-390.png` and
+`2026-12-29-after-390.png`, `2026-12-29-before-desktop.png` and
+`2026-12-29-after-desktop.png`.
+
+---
+
 ## 2026-12-28 — /creators heads its Featured date column once
 
 **Changed** — the roster head and the date column on
