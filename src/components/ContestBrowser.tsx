@@ -200,7 +200,10 @@ function Row({ c, mounted }: { c: Contest; mounted: boolean }) {
     >
       <span aria-hidden style={{ fontSize: 17, lineHeight: 1 }}>{tint.emoji}</span>
       <span style={{ minWidth: 0 }}>
-        <span style={{
+        {/* One line here, two on a phone — see .browse-row-name in globals.css
+            for the measurement. The class carries only that override; the
+            setting below is still where the row's name is specified. */}
+        <span className="browse-row-name" style={{
           display: 'block', fontFamily: 'Space Grotesk, sans-serif', fontWeight: 600,
           fontSize: 14, color: '#1B1916', lineHeight: 1.3,
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
