@@ -321,6 +321,9 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
   }, [contests, q, status, freeOnly, category, sort])
 
   const shown = filtered.slice(0, limit)
+  /* Whether the "Show N more" row is on the page. The archive row below reads
+     it to decide whether it opens the stack or joins one already open. */
+  const hasMore = filtered.length > shown.length
   const groups = useMemo(() => {
     if (sort !== 'deadline' || !mounted) return null
     const map = new Map<string, Contest[]>()
@@ -571,7 +574,7 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
          centred caption under a centred indigo .btn, and on first load it
          read "Show 12 more" over "12 of 83", the page size and the first
          page both being 12. */}
-      {filtered.length > shown.length && (
+      {hasMore && (
         <div style={{ marginTop: 30 }}>
           <button
             type="button"
@@ -599,9 +602,21 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
          above it. It is a row now: name, count and mark on .cr-row's tracks,
          the full width clickable, and the count level with the name instead of
          in brackets at the end of a sentence. The figure still follows the
-         search box (see `closed` above), so it stays the number you get. */}
+         search box (see `closed` above), so it stays the number you get.
+
+         The 44px gap and the rule that opens it are for the case where this
+         row stands alone. When "Show N more" is on the page the two rows are
+         one stack — same tracks, same height — and .bb-more's bottom rule is
+         already the seam between them, so a second rule 44px below it ruled
+         off 44px of nothing: an empty band three-quarters the height of a
+         real row, directly under the control that promises twelve more. */}
       {closed.length > 0 && (
-        <div id="past-contests" style={{ marginTop: 44, borderTop: '1px solid #ECE9E2', scrollMarginTop: 24 }}>
+        <div
+          id="past-contests"
+          style={hasMore
+            ? { scrollMarginTop: 24 }
+            : { marginTop: 44, borderTop: '1px solid #ECE9E2', scrollMarginTop: 24 }}
+        >
           <button
             type="button"
             onClick={() => setShowClosed(v => !v)}
