@@ -36,6 +36,79 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-30 — The browse list's two archive rows stop ruling off an empty band
+
+**Changed** — one file, `src/components/ContestBrowser.tsx`: one derived
+boolean, the existing condition rewritten to use it, and the Past-contests
+wrapper's inline style made conditional. 18 lines added and 3 removed, 11 of
+the additions comment. No new colour, face, size, dependency, route,
+breakpoint, control, row or word of copy. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit. `src/data/creators.ts` and `/creators`, which the optimizer ticked on
+12-26 and 12-27 and the 12-28 design run touched, are untouched; so is the
+list-view row title the 12-29 run changed.
+
+**Was** — at the foot of the browse grid the page draws two rows that the
+12-26 entry deliberately made the same object: `Show 12 more` and
+`Past contests`, both on `.bb-archive`'s tracks — name left, count in the
+right-hand column, the indigo ↓ in the 18px track, the whole width the
+target. Measured on the production build at 1440px they are **58px and 57px
+tall**: the same row, twice.
+
+They were not drawn as a pair. `.bb-more` carries both a `border-top` and a
+`border-bottom`; the Past-contests wrapper then opened with a `border-top` of
+its own, 44px below it. So the page put down **four hairlines** —
+4525 / 4584 / 4628 / 4686 — and the band between the second and the third was
+**44px of ruled nothing**, three-quarters the height of a real row, sitting
+directly under the control that promises twelve more contests. Identical at
+390px: two 57px rows with a 45px empty band between them, where the band is a
+larger share of the screen and harder to read as spacing.
+
+A hairline on this site means a row starts or ends here — that is the whole
+argument of 10-19, 10-23, 10-27, 11-24 and 11-30, boxes retired in favour of
+rules. Two rules with nothing between them is the page claiming a row it did
+not fill. On a listing whose next rule down opens a real row with a real
+count in it, a reader's first reading of that band is a row that failed to
+load, not air.
+
+**Now** — when `Show N more` is on the page the two rows are adjacent and
+share one hairline: three rules, two rows, 0px between them, the stack the
+12-26 entry described. When it is not on the page — the list exhausted by
+clicking through, or a search narrowed it below one page, both checked —
+`Past contests` keeps its own 44px gap and its own top rule exactly as
+before, because then it is standing alone and the gap is what separates it
+from the grid. Verified in all three states against the production build, and
+on the live page after deploy: gap 0, rows 58px and 57px, no horizontal
+overflow at 1440px or 390px, `aria-expanded` and the 248-row archive list
+still opening correctly underneath.
+
+**Looked at** — It's Nice That's "Nice Feed" rail heads its own freshness
+once, at the top ("Refreshed 12d ago"), and then each item carries its source
+and its age as one unlabelled line at the two ends of its own column; nothing
+inside the rail repeats the frame. Are.na's channel block is four lines —
+title, `by <person>`, `139 blocks`, `about 1 month ago` — with no label word
+anywhere: the shape of each value says what it is. Both earn their structure
+from repetition, not from drawing a container around each item. Adapted here
+as the smaller version of the same idea: two rows that are the same object
+should be drawn as one stack, and the frame between them should be the one
+line they share, not a line each. (Criterion and Letterboxd both answered
+with a Cloudflare challenge and were not read.)
+
+**Before/after** — `reports/design/2026-12-30-before.png` and
+`-before-390.png`, `-after.png` and `-after-390.png`.
+
+**Not changed, for Abhi** — the homepage pack card and two lines on
+`/starter-pack` print "Ends November 30" / "The $3 price ends November 30"
+unconditionally. `OFFER_ENDS` in `src/lib/creator-pack.ts` is
+`2026-12-01T07:59:59Z`, so `offerOpen()` has been false for 30 days —
+`/starter-pack`'s own deadline banner is correctly hidden, while three
+sentences on the same two pages still advertise the date. Whether the Stripe
+FOUNDING promo was extended or the price has retired is a commercial fact
+this robot cannot verify and must not invent, so nothing was touched. It
+needs either a new `OFFER_ENDS` or the pricing retired.
+
+---
+
 ## 2026-12-29 — The browse list gives a contest its name on a phone
 
 **Changed** — the list view's row title in `src/components/ContestBrowser.tsx`
