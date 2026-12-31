@@ -36,6 +36,88 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2026-12-31 — The three-day reminder, only where three days are left
+
+**Changed** — two files, no new colour, face, size, dependency, route,
+breakpoint, control, row or rule. `src/components/DeadlineReminder.tsx`: one
+new prop, one derived boolean, the two hard-coded strings made conditional,
+and a `REMINDER_LEAD_DAYS` constant so the number in the copy and the number
+in the condition cannot drift apart. `src/app/contests/[id]/page.tsx`: one
+derived boolean beside the existing `isUrgent`, the prop passed at the call
+site, and the subscribe band's heading and line made conditional on it. 52
+lines added, 6 removed, 32 of the additions comment. The generated
+`src/data/contests-snapshot.json` the build rewrites was reverted before the
+commit. `src/components/ContestBrowser.tsx`, which the last three browse-list
+runs touched (12-26, 12-29, 12-30), is untouched, and so is
+`src/data/creators.ts`, the optimizer's most recent ticked item (12-27).
+
+**Was** — the contest rail's second control wrote the number 3 into both of
+its states: `Get a reminder 3 days before this deadline` collapsed, and
+`We'll email you 3 days before <name> closes.` once opened. A screen below
+it the subscribe band said the same thing again in prose — *Don't miss this
+deadline* / *We'll email you three days before <name> closes, and when
+contests like it open.* Both ran on `isOpen` alone, so both ran on every open
+contest whatever its deadline.
+
+Measured against the live table this morning: of **89 open contests, 10 close
+today and 2 more close inside three days** — 12 pages, 13% of the open
+directory, on which the promised email would have had to go out before the
+reader ever arrived. On `runway-hundred-fund` the production build at 390px
+printed **Closes today** at 26px in the burnt orange reserved for exactly
+this, and then 90px underneath it offered to write three days ahead of that
+same moment. The two lines sat inside one bordered card and contradicted each
+other. And these are not quiet pages: a reader is on them *because* the
+deadline is urgent, arriving from Closing Soon, from the ticker, from the
+rail of what closes this week.
+
+The site has been pulling this thread all month — 12-11 (a card whose
+deadline has gone says so), 12-16 (the ticker stops calling a gone deadline
+"today"), 12-19 (a closed contest's fee stops printing in the affirmative
+green). Each time the fix was the same: a line that states a fact about a
+deadline has to be read off that deadline. This control stated a *span* and
+never read it off anything.
+
+**Wandered** — Are.na's homepage opens "For the last **15 years and 144
+days**, Are.na has been a place for students, designers, academics…". That
+144 is computed at read time, not written down. The specificity is what makes
+it credible, and it is safe to be that specific *because* the page derives
+it: the sentence cannot go stale. (Letterboxd and It's Nice That also looked
+at; Letterboxd now returns a Cloudflare interstitial to the shot tool, as
+Mubi and Metrograph already did.) Adapted, not copied: the idea is not a day
+counter, it is that a number inside a promise has to come from the data the
+promise is about.
+
+**Now** — the three-day wording is spoken only where three days exist
+(`daysLeft > 3`). Outside the window — 77 of today's 89 open contests — every
+string is byte-identical to before, verified on `chroma-awards-season-2-2026`
+at 7 days. Inside it the rail control keeps its row, its rule, its full width
+and its 12.5px indigo: `Get alerts before the next deadlines close`, 41
+characters against the old line's 41, still one line at 390px. Opened, it
+says `We'll email you when new contests open, and before their deadlines
+close.` — which is what the notify cron's bundle actually contains (new
+contests, closing-soon, closing-this-week), not a fourth claim. The band
+below heads itself *Don't miss the next one* and says `This one closes today
+— too soon for a three-day reminder. We'll email you when contests like it
+open, and before their deadlines close.`, with the first clause derived:
+`closes in 1 day` on `omni-tokyo-2027`, singular correct, checked rather than
+assumed.
+
+Nothing is lost by it. The subscribe form is still reached from both states
+of the control and still sits in the band; a reader who signs up on a
+closing-today page is still in the same list, still gets the same bundle. The
+only thing removed is the sentence that could not come true.
+
+Checked in all five states against the production build and then live:
+closes-today, 1 day, 7 days, upcoming (band keeps the original line — an
+expected deadline is still ahead of the lead time; no rail control, since it
+runs on `isOpen`), and closed (neither, as before). `npm run build` exit 0;
+`✓ no horizontal overflow` at 1440px and at 390px on every shot.
+
+**Before/after** — `reports/design/2026-12-31-before.png`,
+`2026-12-31-before-390.png`, `2026-12-31-after.png`, `2026-12-31-after-390.png`.
+
+---
+
 ## 2026-12-30 — The browse list's two archive rows stop ruling off an empty band
 
 **Changed** — one file, `src/components/ContestBrowser.tsx`: one derived
