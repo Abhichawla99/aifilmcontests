@@ -201,6 +201,9 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
   const isUpcoming = contest.status === 'upcoming'
   const dl         = daysLeft(contest.deadline)
   const isUrgent   = isOpen && dl <= 7
+  /* Open, and the deadline is already inside the three-day reminder lead
+     time -- so no email promising to arrive three days ahead of it can. */
+  const tooLateToRemind = isOpen && dl <= 3
   const isFeatured = !!contest.featuredUntil && new Date(contest.featuredUntil).getTime() > Date.now()
 
   // The notes that sit after the status in the header band. Same two
@@ -539,7 +542,7 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
                       Apply on official site →
                     </a>
                   )}
-                  {isOpen && <DeadlineReminder contestName={contest.name} />}
+                  {isOpen && <DeadlineReminder contestName={contest.name} daysLeft={dl} />}
                   {isOpen && (
                     <p className="rail-pack">
                       Making your entry? <Link href={PACK_PATH}>Get the free creator pack</Link>: Overs at {OVERS_OFF_PERCENT}% off,
@@ -620,10 +623,20 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
                   fontFamily: 'Space Grotesk, sans-serif', fontSize: 18, fontWeight: 700,
                   color: '#1B1916', letterSpacing: '-0.02em', marginBottom: 6,
                 }}>
-                  Don&apos;t miss this deadline
+                  {/* Same argument as DeadlineReminder's, in the band that
+                      repeats its promise a screen further down: "three days
+                      before <name> closes" is a span this page cannot still
+                      offer once the deadline is inside it. Within the window
+                      the band names what it is actually for -- the contests
+                      after this one -- and says, in the deadline's own words,
+                      why. Upcoming contests keep the original line: their
+                      expected deadline is still ahead of the lead time. */}
+                  {tooLateToRemind ? 'Don\u2019t miss the next one' : 'Don\u2019t miss this deadline'}
                 </h2>
                 <p style={{ fontSize: 14, color: '#3E3A33', lineHeight: 1.6, margin: 0 }}>
-                  We&apos;ll email you three days before {contest.name} closes, and when contests like it open.
+                  {tooLateToRemind
+                    ? `This one ${dl > 0 ? `closes in ${dl} day${dl !== 1 ? 's' : ''}` : 'closes today'} \u2014 too soon for a three-day reminder. We'll email you when contests like it open, and before their deadlines close.`
+                    : <>We&apos;ll email you three days before {contest.name} closes, and when contests like it open.</>}
                 </p>
               </div>
               <EmailSubscribe compact />
