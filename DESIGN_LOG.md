@@ -36,6 +36,112 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2027-01-01 — The organizer credit, only where it credits somebody
+
+**Changed** — five files, no new colour, face, size, dependency, route,
+breakpoint, control, row or rule. New `src/lib/organizer.ts`: one exported
+`organizerCredit(name, organizer)` and one private `identity()` normaliser,
+54 of its 73 lines comment. Four call sites wrap the line they already had in
+the test — `src/components/ContestCard.tsx`, `src/components/ContestBrowser.tsx`
+(the list row), `src/components/FeaturedSpotlight.tsx`, and the masthead in
+`src/app/contests/[id]/page.tsx`, whose closed-contest meta description drops
+its `by <organizer>` clause on the same test. 54 lines added, 26 removed across
+the four; the helper is new. The generated `src/data/contests-snapshot.json`
+the build rewrites was reverted before the commit. `ContestBrowser.tsx` was
+last touched on 12-30 and the contest page on 12-31, which is closer than this
+log usually likes — but the fix is one sentence of logic and it is only true if
+every surface that prints the pair applies it, so leaving two of them repeating
+would have been the worse outcome. `src/data/creators.ts` and the topic content
+files, the optimizer's two most recent ticked tracks (12-27 and 01-01), are
+untouched.
+
+**Was** — every surface that names a contest names its organizer directly
+underneath: the card, the browse row, the homepage spotlight, the contest
+page's own masthead. On most rows that second line is the one thing the title
+does not carry — *Runway Gen:48 — 48-Hour AI Film Challenge* over *Runway*,
+*AI CINEMA — Festival of AI Filmmaking, Montréal 2027* over *AI Cinema
+Festival*. But the organizer column is filled from whatever the official page
+calls itself, and a festival run by nobody but itself writes its own name
+there.
+
+Measured against the live table this morning: **17 of 344 rows print their own
+title twice, 5 of them among the 80 open.** Six match character for character
+(*Montreal AI Indie Festival* / *Montreal AI Indie Festival*, *AI Toronto Film
+Awards*, *Golden State AI Film Festival*); the other eleven differ only by a
+year or an edition number the title already states (*NYC Indie Cinema and AI
+2027* credited to *NYC Indie Cinema and AI*, *Berlin AI Film Festival (2nd
+Edition)* credited to *Berlin AI Film Festival*). On `montreal-ai-indie-festival-2027`
+the production build at 390px set the name at 26px inside the tinted masthead
+and then set it again 10px below at 15px — the two largest pieces of type on
+the page saying one thing twice. The same pair went out in the meta
+description for every closed one of them: *AI Toronto Film Awards by AI
+Toronto Film Awards.* in the search result.
+
+This is the thread the site has been pulling since 12-09 (the hubs head their
+grid with the order, not the count again), 12-22, 12-23 (/location stops
+printing the same count five times), 12-28 (/creators heads its Featured date
+column once). Same fault each time: a slot that was designed to carry a second
+fact kept running when there was no second fact, and printed the first one
+over again. A directory whose entire claim is that an agent reads each
+official page cannot afford to look like it is padding a layout.
+
+**Wandered** — Siteinspire sets each entry in its grid as the site's name and
+age on one line, with the studio that made it in grey underneath: *DDD Hotel*
+/ *Garden Eight*, *Snelling Studio* / *1/1 Studio*. That second line is there
+because it names someone else — the site runs a whole Profiles index off the
+fact that a studio is not the site it built, and the credit is a link out of
+one into the other. (It's Nice That's Nice Feed also looked at; Criterion now
+returns a Cloudflare interstitial to the shot tool, as Mubi, Metrograph and
+Letterboxd already did.) Adapted, not copied: the idea is not a two-line
+listing, it is that a credit earns its line by naming a second party. Where
+the organizer *is* the contest there is no second party, and what looked like
+a credit was just the title in a smaller size.
+
+**Now** — the credit is read off the title before it is printed. Where the two
+name the same body the line does not run at all, and the masthead, the card,
+the row, the spotlight and the meta description each close on the name. Where
+the organizer names anyone else — a studio, a sponsor, a person, a partner
+list — it prints exactly as the organizer writes it, untouched; the
+normalising exists to compare the two names, never to rewrite one of them.
+
+The comparison ignores only what a title and an organizer can legitimately
+disagree about while still being the same body: case, punctuation, spacing, a
+four-digit year, and a parenthesised *Nth Edition*. Everything else counts as
+a difference, deliberately, because a false match deletes a real credit and
+that is the worse failure of the two — a row that repeats itself is untidy, a
+row missing its organizer is wrong. That conservatism leaves two near-misses
+standing today and they are staying: *OMNI International AI Film Festival —
+Tokyo 2027 (First Edition)* keeps its *OMNI International AI Film Festival*
+(the edition is spelled in words, not digits) and *Hollywood AI Short Film
+Awards (HASFA) 2027* keeps its *Hollywood AI Short Film Awards* (the title
+carries a parenthesised acronym the organizer does not). Stripping either
+pattern would start matching organizers that are genuinely other bodies —
+*AIU Kuwait International Film Festival (AIUKIFF) 2027* is run by *American
+International University (AIUKIFF)*, which is not the festival.
+
+Verified against all 344 live rows, not a sample: the 17 that drop are each
+the contest's own name back again, and the other 327 keep their credit
+unchanged. Checked on the rendered page rather than in the data — the
+production build's homepage markup shows the Montreal card with no second
+line and the eleven cards around it with theirs, the list view at `?view=list`
+shows the same, the live `/contests/montreal-ai-indie-festival-2027` masthead
+closes on the h1, and `/contests/runway-gen48-2026` still reads *by Runway* in
+its meta description while `/contests/ai-toronto-film-awards-2026` no longer
+reads *by AI Toronto Film Awards*. `npm run build` exit 0; no horizontal
+overflow at 390px or 1440px; live page 200.
+
+One branch is defensive and did not fire today: in the browse row the credit
+and the free-entry flag share a line, so that line is now assembled from
+whichever of the two has something to say, and a free contest named after
+itself would print *Free entry* alone rather than lead with a stray `·`. None
+of today's 17 is free, so nothing exercises it yet.
+
+**Before/after** — `reports/design/2027-01-01-before.png`,
+`reports/design/2027-01-01-after.png` (both `/contests/montreal-ai-indie-festival-2027`
+at 390px; before is the local production build, after is live).
+
+---
+
 ## 2026-12-31 — The three-day reminder, only where three days are left
 
 **Changed** — two files, no new colour, face, size, dependency, route,
