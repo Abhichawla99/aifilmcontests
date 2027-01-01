@@ -6,6 +6,7 @@ import { Contest } from '@/data/contests'
 import { categoryStyle, closedStyle, normalizeCategory } from '@/lib/theme'
 import { daysUntilDeadline, formatDeadline, timeLeftPhrase } from '@/lib/deadline'
 import { isFree } from '@/lib/contest-filters'
+import { organizerCredit } from '@/lib/organizer'
 import { CardPrize } from '@/components/PrizeValue'
 
 /* The deadline is a calendar day, not an instant — see src/lib/deadline.ts for
@@ -242,14 +243,18 @@ export default function ContestCard({ contest }: { contest: Contest }) {
           }}>
             {contest.name}
           </h3>
-          <p style={{
-            fontSize: 11, color: '#7A7469',
-            fontFamily: 'Space Grotesk, sans-serif',
-            fontWeight: 500, letterSpacing: '0.05em',
-            textTransform: 'uppercase',
-          }}>
-            {contest.organizer}
-          </p>
+          {/* The credit runs only where it credits somebody other than the
+               title above it — see src/lib/organizer.ts. */}
+          {organizerCredit(contest.name, contest.organizer) && (
+            <p style={{
+              fontSize: 11, color: '#7A7469',
+              fontFamily: 'Space Grotesk, sans-serif',
+              fontWeight: 500, letterSpacing: '0.05em',
+              textTransform: 'uppercase',
+            }}>
+              {organizerCredit(contest.name, contest.organizer)}
+            </p>
+          )}
         </div>
 
         {/* Row 3: description. The wrapper exists because flex:1 on the clamped

@@ -5,6 +5,7 @@ import { getContestById, getAllContests } from '@/lib/contests-db'
 import { normalizeCategory, closedStyle } from '@/lib/theme'
 import { isFree, duplicateKeeperId } from '@/lib/contest-filters'
 import { formatDeadline } from '@/lib/deadline'
+import { organizerCredit } from '@/lib/organizer'
 import ContestCard from '@/components/ContestCard'
 import EmailSubscribe from '@/components/EmailSubscribe'
 import DeadlineReminder from '@/components/DeadlineReminder'
@@ -103,7 +104,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const deadlineStr = formatDeadline(contest.deadline)
   const desc = contest.status === 'open'
     ? `${contest.name} — Deadline ${deadlineStr}${dl > 0 ? ` (${dl} days left)` : ' (today)'}. Prize: ${contest.prize}. ${contest.description.slice(0, 120)}`
-    : `${contest.name} by ${contest.organizer}. ${contest.description.slice(0, 140)}`
+    // "X by X" is not a credit — see src/lib/organizer.ts. Where the organizer
+    // is the contest, the sentence drops the clause instead of repeating itself.
+    : `${contest.name}${organizerCredit(contest.name, contest.organizer) ? ` by ${contest.organizer}` : ''}. ${contest.description.slice(0, 140)}`
 
   return {
     title: `${contest.name} | AI Film Contests`,
@@ -392,14 +395,20 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
                     casing of their own ("I'Mpossible", "AI FILM JAPAN inc.")
                     that uppercasing flattens. Sentence case at 15px, weight
                     500, keeps it quieter than the h1 above it while making it
-                    readable at the length it actually arrives in. */}
-                <p style={{
-                  fontFamily: 'Space Grotesk, sans-serif',
-                  fontSize: 15, color: tint.text, fontWeight: 500,
-                  lineHeight: 1.45, letterSpacing: '-0.005em',
-                }}>
-                  {contest.organizer}
-                </p>
+                    readable at the length it actually arrives in.
+                    It runs only where it credits somebody other than the h1
+                    above it: 17 of 344 organizers are the contest's own name
+                    back again, and those printed the title twice, 10px apart,
+                    at 40px and 15px. See src/lib/organizer.ts. */}
+                {organizerCredit(contest.name, contest.organizer) && (
+                  <p style={{
+                    fontFamily: 'Space Grotesk, sans-serif',
+                    fontSize: 15, color: tint.text, fontWeight: 500,
+                    lineHeight: 1.45, letterSpacing: '-0.005em',
+                  }}>
+                    {organizerCredit(contest.name, contest.organizer)}
+                  </p>
+                )}
               </div>
             </div>
           </div>

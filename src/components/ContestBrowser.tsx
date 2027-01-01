@@ -7,6 +7,7 @@ import ContestCard from './ContestCard'
 import { normalizeCategory, categoryStyles } from '@/lib/theme'
 import { daysUntilDeadline, formatDeadlineShort } from '@/lib/deadline'
 import { isFree } from '@/lib/contest-filters'
+import { organizerCredit } from '@/lib/organizer'
 import { MONEY, PRIZE_IS_A_FIGURE, PrizeFigures } from '@/components/PrizeValue'
 
 type StatusFilter = 'all' | 'open' | 'upcoming'
@@ -208,12 +209,21 @@ function Row({ c, mounted }: { c: Contest; mounted: boolean }) {
           fontSize: 14, color: '#1B1916', lineHeight: 1.3,
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>{c.name}</span>
-        <span style={{
-          display: 'block', fontSize: 11.5, color: '#8B867C', marginTop: 1,
-          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-        }}>
-          {c.organizer}{isFree(c.entryFee) ? ' · Free entry' : ''}
-        </span>
+        {/* The organizer and the free-entry flag share one line, so the line is
+             built from whichever of them has something to say. The credit drops
+             out where it only repeats the name above it (src/lib/organizer.ts),
+             and on a free contest with no credit left the row keeps "Free
+             entry" on its own rather than leading with a stray separator. */}
+        {[organizerCredit(c.name, c.organizer), isFree(c.entryFee) ? 'Free entry' : null]
+          .filter(Boolean).join(' · ') && (
+          <span style={{
+            display: 'block', fontSize: 11.5, color: '#8B867C', marginTop: 1,
+            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+          }}>
+            {[organizerCredit(c.name, c.organizer), isFree(c.entryFee) ? 'Free entry' : null]
+              .filter(Boolean).join(' · ')}
+          </span>
+        )}
       </span>
       <RowPrize text={c.prize} color={tint.text} />
       <span style={{

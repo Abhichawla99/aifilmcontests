@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Contest } from '@/data/contests'
 import { daysUntilDeadline, formatDeadline, timeLeftPhrase } from '@/lib/deadline'
+import { organizerCredit } from '@/lib/organizer'
 
 /* Same words, and now the same arithmetic, as ContestCard — so the featured
    contest and the grid under it agree. See src/lib/deadline.ts.
@@ -73,9 +74,12 @@ export default function FeaturedSpotlight({ contest }: { contest: Contest }) {
         }}>
           {contest.name}
         </h3>
-        <p style={{ fontSize: 12, color: '#8B867C', fontFamily: 'Space Grotesk, sans-serif', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-          {contest.organizer}
-        </p>
+        {/* Only where it names somebody the title does not — see src/lib/organizer.ts. */}
+        {organizerCredit(contest.name, contest.organizer) && (
+          <p style={{ fontSize: 12, color: '#8B867C', fontFamily: 'Space Grotesk, sans-serif', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            {organizerCredit(contest.name, contest.organizer)}
+          </p>
+        )}
       </div>
 
       {/* The two facts you decide with, set as ruled rows before the prose, the way a
