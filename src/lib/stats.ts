@@ -103,16 +103,18 @@ function pickVisitors(own: Visits | null, dash: Dashboard | null): Visitors | nu
 }
 
 export type Fig = { fig: string; cap: string }
+export type Quarter = { visitors: Fig | null; pageViews: Fig | null; google: Fig | null }
 
-/** The three-month figures from the dashboards, in the order the page prints them. Empty once the reading is stale. */
-function quarterFigures(dash: Dashboard | null): Fig[] {
-  if (!dash || (Date.now() - new Date(`${dash.asOf}T00:00:00Z`).getTime()) / 86_400_000 > 45) return []
+/** The three-month figures from the dashboards. All null once the reading is stale. */
+function quarterFigures(dash: Dashboard | null): Quarter {
+  if (!dash || (Date.now() - new Date(`${dash.asOf}T00:00:00Z`).getTime()) / 86_400_000 > 45) return { visitors: null, pageViews: null, google: null }
   const n = (v: number) => v.toLocaleString('en-US')
-  const out: Fig[] = []
-  if (dash.visitors90) out.push({ fig: n(dash.visitors90), cap: `visitors in the 3 months to ${monthDay(dash.asOf)}` })
-  if (dash.pageViews90) out.push({ fig: n(dash.pageViews90), cap: 'pages viewed in those 3 months' })
-  if (dash.googleShown90) out.push({ fig: dash.googleShown90, cap: `times shown in Google search in those 3 months${dash.googleClicks90 ? `, with ${dash.googleClicks90} clicks` : ''}` })
-  return out
+  const to = `the 3 months to ${monthDay(dash.asOf)}`
+  return {
+    visitors: dash.visitors90 ? { fig: n(dash.visitors90), cap: `visitors in ${to}` } : null,
+    pageViews: dash.pageViews90 ? { fig: n(dash.pageViews90), cap: `pages viewed in ${to}` } : null,
+    google: dash.googleShown90 ? { fig: dash.googleShown90, cap: `times shown in Google search in ${to}` } : null,
+  }
 }
 
 type Traffic = { views: number; clicks: number; since: string }
@@ -142,7 +144,7 @@ export type ReachStats = {
   /** Visits to the whole site: ours once it has 30 days, the Vercel dashboard's figure until then. */
   visitors: Visitors | null
   /** Three-month visitors, page views and Google search appearances, read off the dashboards by hand. */
-  quarter: Fig[]
+  quarter: Quarter
   contestsTracked: number | null
   openNow: number | null
   /** Contest-page views and clicks to organizers' own pages, last 30 days or since counting began. */
@@ -163,7 +165,7 @@ export const getReachStats = unstable_cache(
       windowDays: WINDOW_DAYS,
     }
   },
-  ['reach-stats', 'v3'],
+  ['reach-stats', 'v4'],
   { revalidate: 900 },
 )
 

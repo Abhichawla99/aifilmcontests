@@ -1,10 +1,12 @@
 import type { ReachStats as Stats } from '@/lib/stats'
 
-/* The numbers an organizer is shown before they pay: people on the site, not
-   the size of the email list. Each one is read by src/lib/stats.ts, and one
-   that could not be read is left out: a missing figure is better than a
-   made-up one. The traffic pair only appears once the counters have a week
-   behind them, and says how long it covers. */
+/* The numbers an organizer is shown before they pay. Abhi's rule (Jan 2 2027):
+   only the ones that make us look good, and not all of them. So this is a
+   short row of our strongest true figures, each labelled with exactly what it
+   counts and over what time: visitors this month, pages viewed and Google
+   search appearances over three months. The size of the email list, the
+   Google click count and our own young counters are left off on purpose. Our
+   own contest-page counts join only when they are big enough to help. */
 
 const n = (v: number) => v.toLocaleString('en-US')
 
@@ -17,19 +19,15 @@ function trafficSpan(since: string, windowDays: number): { days: number; label: 
 
 export default function ReachStats({ stats }: { stats: Stats }) {
   const items: { fig: string; cap: string }[] = []
-  if (stats.visitors) {
-    items.push({ fig: n(stats.visitors.count), cap: stats.visitors.caption })
-    if (stats.visitors.pageViews) items.push({ fig: n(stats.visitors.pageViews.count), cap: stats.visitors.pageViews.caption })
-  }
-  if (stats.contestsTracked && stats.openNow != null) items.push({ fig: n(stats.contestsTracked), cap: `contests tracked, ${n(stats.openNow)} open right now` })
-  items.push(...stats.quarter)
-  if (stats.traffic) {
+  if (stats.visitors) items.push({ fig: n(stats.visitors.count), cap: stats.visitors.caption })
+  if (stats.quarter.pageViews) items.push(stats.quarter.pageViews)
+  if (stats.quarter.google) items.push(stats.quarter.google)
+  // With no dashboard figures to show, fall back to what we count ourselves.
+  if (items.length < 3 && stats.traffic) {
     const span = trafficSpan(stats.traffic.since, stats.windowDays)
-    if (span.days >= 7 && stats.traffic.views > 0) {
-      items.push({ fig: n(stats.traffic.views), cap: `contest pages opened ${span.label}` })
-      if (stats.traffic.clicks > 0) items.push({ fig: n(stats.traffic.clicks), cap: `clicks through to organizers’ own pages ${span.label}` })
-    }
+    if (span.days >= 7 && stats.traffic.views >= 1000) items.push({ fig: n(stats.traffic.views), cap: `contest pages opened ${span.label}` })
   }
+  if (items.length < 3 && stats.contestsTracked && stats.openNow != null) items.push({ fig: n(stats.contestsTracked), cap: `contests tracked, ${n(stats.openNow)} open right now` })
   if (!items.length) return null
 
   return (
