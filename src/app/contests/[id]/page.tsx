@@ -5,6 +5,7 @@ import { getContestById, getAllContests } from '@/lib/contests-db'
 import { normalizeCategory, closedStyle } from '@/lib/theme'
 import { isFree, duplicateKeeperId } from '@/lib/contest-filters'
 import { formatDeadline } from '@/lib/deadline'
+import { verifiedLabel, verifiedDateTime } from '@/lib/verified'
 import { organizerCredit } from '@/lib/organizer'
 import ContestCard from '@/components/ContestCard'
 import EmailSubscribe from '@/components/EmailSubscribe'
@@ -532,13 +533,22 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
                   {contest.updatedAt && (
                     /* Tabular, like the two lines above it. This is the third
                        date in a stack of three and was the only one whose
-                       figures did not column with the rest. */
-                    <div style={{
-                      fontSize: 11, color: '#A8A296', marginTop: 6,
-                      fontVariantNumeric: 'tabular-nums',
-                    }}>
-                      Verified {fmt(contest.updatedAt)}
-                    </div>
+                       figures did not column with the rest.
+                       It now gives its age rather than its date, the same way
+                       the line above gives "2 days left" rather than Jan 4 —
+                       see src/lib/verified.ts. The date stays on the element
+                       for a machine reading the page and on hover. */
+                    <time
+                      dateTime={verifiedDateTime(contest.updatedAt)}
+                      title={`Last read ${fmt(contest.updatedAt)}`}
+                      style={{
+                        display: 'block',
+                        fontSize: 11, color: '#A8A296', marginTop: 6,
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {verifiedLabel(contest.updatedAt, fmt(contest.updatedAt))}
+                    </time>
                   )}
                   {!isClosed && (
                     <a

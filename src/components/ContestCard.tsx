@@ -7,6 +7,7 @@ import { categoryStyle, closedStyle, normalizeCategory } from '@/lib/theme'
 import { daysUntilDeadline, formatDeadline, timeLeftPhrase } from '@/lib/deadline'
 import { isFree } from '@/lib/contest-filters'
 import { organizerCredit } from '@/lib/organizer'
+import { verifiedAgeInDays, verifiedPhrase, verifiedDateTime } from '@/lib/verified'
 import { CardPrize } from '@/components/PrizeValue'
 
 /* The deadline is a calendar day, not an instant — see src/lib/deadline.ts for
@@ -34,6 +35,24 @@ function useDaysLeft(deadline: string, status: string) {
 
 function fmt(d: string) {
   return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+/* How old the robot's last read of this contest's page is — see
+   src/lib/verified.ts for why the line says that instead of a date.
+   Null first, then filled in by the effect, for the same reason useDaysLeft
+   above does it: the server and the reader's browser must paint the same
+   first frame, and the fallback they agree on is the plain date the line
+   printed before. Re-read hourly, which is as fine as a figure in days gets. */
+function useVerifiedAge(updatedAt?: string) {
+  const [d, setD] = useState<number | null>(null)
+  useEffect(() => {
+    if (!updatedAt) return
+    const calc = () => setD(verifiedAgeInDays(updatedAt))
+    calc()
+    const id = setInterval(calc, 3_600_000)
+    return () => clearInterval(id)
+  }, [updatedAt])
+  return d
 }
 
 /* ── The blurb, cut on a whole word ──────────────────────────────────────────
@@ -126,6 +145,7 @@ export default function ContestCard({ contest }: { contest: Contest }) {
   const daysLeft = useDaysLeft(contest.deadline, contest.status)
   const left     = daysLeft === null ? null : timeLeftPhrase(daysLeft)
   const blurb    = useBlurb(contest.description)
+  const verified = useVerifiedAge(contest.updatedAt)
   const isOpen   = contest.status === 'open'
   const isClosed = contest.status === 'closed'
   const isUrgent = isOpen && daysLeft !== null && daysLeft >= 0 && daysLeft <= 7
@@ -320,15 +340,23 @@ export default function ContestCard({ contest }: { contest: Contest }) {
               fontFamily: 'Space Grotesk, sans-serif', fontWeight: 600,
             }}>Prize</span>
             {contest.updatedAt && (
-              <span style={{
-                fontSize: 10, color: '#8B867C',
-                fontFamily: 'Space Grotesk, sans-serif', fontWeight: 500,
-                fontVariantNumeric: 'tabular-nums',
-                letterSpacing: '0.01em',
-                flexShrink: 0,
-              }}>
-                Verified {fmt(contest.updatedAt)}
-              </span>
+              /* The age of the check, not its date — src/lib/verified.ts. The
+                 exact date stays on the element, for a machine reading the
+                 page and for a pointer resting on it. */
+              <time
+                dateTime={verifiedDateTime(contest.updatedAt)}
+                title={`Last read ${fmt(contest.updatedAt)}`}
+                style={{
+                  fontSize: 10, color: '#8B867C',
+                  fontFamily: 'Space Grotesk, sans-serif', fontWeight: 500,
+                  fontVariantNumeric: 'tabular-nums',
+                  letterSpacing: '0.01em',
+                  flexShrink: 0,
+                }}
+                suppressHydrationWarning
+              >
+                {verified === null ? `Verified ${fmt(contest.updatedAt)}` : verifiedPhrase(verified)}
+              </time>
             )}
           </div>
           {/* The value, set as what it actually is — see CardPrize. A figure
