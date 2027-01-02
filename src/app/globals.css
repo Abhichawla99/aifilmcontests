@@ -3094,3 +3094,26 @@ img, svg, video, canvas { max-width: 100%; }
   .plan { padding-bottom: 6px; }
   .reach { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ── /preferences: a subscriber's email settings ───────────────────────────── */
+.prf { max-width: 640px; }
+.prf-set { border: 0; padding: 0; margin: 0 0 28px; min-width: 0; }
+.prf-cap {
+  display: block; padding: 0; margin: 0 0 10px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; color: #8B867C;
+}
+.prf-help { margin: 0 0 12px; font-size: 14.5px; line-height: 1.6; color: #57524A; }
+.prf-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.prf-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; }
+.prf-check { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 15.5px; color: #1B1916; cursor: pointer; }
+.prf-check input { width: 18px; height: 18px; accent-color: #4F46E5; flex: none; }
+.prf-free { margin-top: 12px; padding-top: 14px; border-top: 1px solid #E7E5DF; }
+.prf-save { margin-top: 4px; }
+.prf-error { margin: 0 0 12px; font-size: 14.5px; color: #B42318; }
+.prf-saved { margin: 0 0 12px; font-size: 14.5px; color: #1F6F43; }
+.prf-out { margin: 22px 0 0; font-size: 14px; color: #7A7469; }
+.prf-out a { color: #57524A; }
+@media (max-width: 560px) {
+  .prf-plans, .prf-checks { grid-template-columns: 1fr; }
+}

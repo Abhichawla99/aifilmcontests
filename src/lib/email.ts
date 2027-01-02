@@ -1,6 +1,6 @@
 import { Resend } from 'resend'
 import { supabaseAdmin } from './supabase'
-import { isMissingRelation, withDbRetry, type DbRetryOptions } from './db-health'
+import { getSetting, isMissingRelation, withDbRetry, type DbRetryOptions } from './db-health'
 import { COMMUNITY, GUIDE, OFFER_ENDS_LABEL, OVERS, OVERS_COSTS, OVERS_MODELS, OVERS_OFF_PERCENT, OVERS_REPLACES, offerDaysLeft, offerOpen } from './creator-pack'
 import { CLIENT_GUIDES, DIALSHEET, DIALSHEET_PERK, dialsheetEmailHref } from './dialsheet'
 import { siteUrl } from './site-url'
@@ -92,6 +92,28 @@ function listUnsubscribeHeaders(unsubUrl: string) {
   }
 }
 
+// Every subscriber email offers "Email settings" beside Unsubscribe: the same
+// token opens /preferences, where they choose how often and which contests.
+// Only once that page can save (the 2027-01-02 prefs migration), so nobody is
+// sent to a form that cannot keep their answer. Checked at most every five
+// minutes, at the start of a send.
+let settingsLinkOn = false
+let settingsLinkCheckedAt = 0
+async function refreshSettingsLink() {
+  if (Date.now() - settingsLinkCheckedAt < 300_000) return
+  settingsLinkCheckedAt = Date.now()
+  settingsLinkOn = (await getSetting('migration_2027_01_02_prefs')) === 'applied'
+}
+function settingsUrl(unsubscribeLink: string): string | null {
+  const m = unsubscribeLink.match(/[?&]token=([^&]+)/)
+  return settingsLinkOn && m ? `${SITE_URL}/preferences?t=${m[1]}` : null
+}
+/** The plain-text footer line, or nothing. */
+const settingsLine = (unsubscribeLink: string) => {
+  const url = settingsUrl(unsubscribeLink)
+  return url ? `Choose what we send you: ${url}\n` : ''
+}
+
 function unsubscribeUrl(token?: string | null) {
   return token
     ? `${SITE_URL}/api/unsubscribe?token=${encodeURIComponent(token)}`
@@ -180,7 +202,7 @@ function footer(unsubscribeLink: string) {
       </div>
       <div style="color:${T.faint};font-size:12px;line-height:1.7;margin-top:14px;">
         You're getting this because you signed up at aifilmcontests.com.
-        <a href="${unsubscribeLink}" style="color:${T.faint};text-decoration:underline;">Unsubscribe</a>
+        ${settingsUrl(unsubscribeLink) ? `<a href="${settingsUrl(unsubscribeLink)}" style="color:${T.faint};text-decoration:underline;">Choose what we send you</a> &nbsp;·&nbsp; ` : ''}<a href="${unsubscribeLink}" style="color:${T.faint};text-decoration:underline;">Unsubscribe</a>
       </div>
     </div>
   `
@@ -523,6 +545,7 @@ export async function sendToRecipients(opts: {
     return { success: true, sent: recipients.length, failed: 0, dropped }
   }
 
+  await refreshSettingsLink()
   const resend = getResend()
   let sent = 0
   let failed = 0
@@ -712,7 +735,7 @@ export function buildConfirmEmail(name: string | null | undefined, token: string
   </div>`, unsub, reminder ? 'Reminder' : 'Confirm', open ? `One click. ${deadline}` : 'One click and your creator pack is on its way.', now, POSTERS.confirm),
     text: unsub =>
       `${first ? `Hey ${first},` : 'Hey,'}\n\n${lead}\n\nConfirm and send my pack: ${url}\n\n` +
-      (deadline ? `${deadline}\n\n` : '') + `${after}\n\nAbhi\n\nUnsubscribe: ${unsub}`,
+      (deadline ? `${deadline}\n\n` : '') + `${after}\n\nAbhi\n\n${settingsLine(unsub)}Unsubscribe: ${unsub}`,
   }
 }
 
@@ -819,7 +842,7 @@ export function buildPackEmail(
       (featured ? `THIS WEEK'S CONTEST\n${featured.name}\n${featuredLine}\n${featured.url}\n\n` : '') +
       `ALSO YOURS\n${GUIDE.title}: ${SITE_URL}${GUIDE.path}\n${COMMUNITY.name}, my free community: ${COMMUNITY.url}\n\n` +
       `TURN THE FILM INTO CLIENT WORK\n${dialsheetCopy}\n${perkCopy ? `${perkCopy}\n` : ''}The client guide: ${clientGuideUrl}\n${DIALSHEET.name}: ${dialsheetEmailHref('pack')}\n\n` +
-      `${note}\n\nAbhi\n\nUnsubscribe: ${unsub}`,
+      `${note}\n\nAbhi\n\n${settingsLine(unsub)}Unsubscribe: ${unsub}`,
   }
 }
 
@@ -909,7 +932,7 @@ export async function sendDailyPulse(
       (news.length ? `NEW TODAY\n\n${textList(news)}\n\n` : '') +
       (soon.length ? `CLOSING IN 3 DAYS\n\n${textList(soon)}\n\n` : '') +
       oversText('pulse') +
-      `All open contests: ${SITE_URL}\nUnsubscribe: ${unsub}`,
+      `All open contests: ${SITE_URL}\n${settingsLine(unsub)}Unsubscribe: ${unsub}`,
   })
 }
 
@@ -972,7 +995,7 @@ export function buildBundleEmail(b: Bundle): {
       (soon.length ? `CLOSING IN 3 DAYS\n\n${textList(soon)}\n\n` : '') +
       (week.length ? `CLOSING THIS WEEK\n\n${textList(week)}\n\n` : '') +
       oversText('new_contest') +
-      `All open contests: ${SITE_URL}\nUnsubscribe: ${unsub}`,
+      `All open contests: ${SITE_URL}\n${settingsLine(unsub)}Unsubscribe: ${unsub}`,
     contestIds: [
       ...news.map(c => `new:${c.id}`),
       ...soon.map(c => `soon:${c.id}`),
@@ -1020,7 +1043,7 @@ export async function sendWeeklyDigest(
       (fresh.length ? `NEW THIS WEEK\n\n${textList(fresh)}\n\n` : '') +
       (rest.length ? `ALSO OPEN\n\n${textList(rest)}\n\n` : '') +
       oversText('weekly_digest') +
-      `All open contests: ${SITE_URL}\nUnsubscribe: ${unsub}`,
+      `All open contests: ${SITE_URL}\n${settingsLine(unsub)}Unsubscribe: ${unsub}`,
   })
 }
 
@@ -1094,7 +1117,7 @@ export function buildSpotlightEmail(c: SpotlightContest, opts: { paid?: boolean 
       `\nRead the rules and enter: ${c.url}\n\n` +
       oversFeatureText('custom', 'Make your entry for $3 a month') +
       (opts.paid ? `${PAID_NOTE}\n\n` : '') +
-      `More open contests: ${SITE_URL}\nUnsubscribe: ${unsub}`,
+      `More open contests: ${SITE_URL}\n${settingsLine(unsub)}Unsubscribe: ${unsub}`,
     contestIds: c.id ? [`new:${c.id}`] : [],
   }
 }
@@ -1127,7 +1150,7 @@ export async function sendDeadlineReminders(subscribers: Array<string | Recipien
     recipients: subscribers,
     contestIds: sorted.map(c => c.id).filter((x): x is string => !!x),
     html: (_r, unsub) => shell(body, unsub, 'Final week'),
-    text: (_r, unsub) => `CLOSING THIS WEEK\n\n${textList(sorted)}\n\nAll deadlines: ${SITE_URL}\nUnsubscribe: ${unsub}`,
+    text: (_r, unsub) => `CLOSING THIS WEEK\n\n${textList(sorted)}\n\nAll deadlines: ${SITE_URL}\n${settingsLine(unsub)}Unsubscribe: ${unsub}`,
   })
 }
 

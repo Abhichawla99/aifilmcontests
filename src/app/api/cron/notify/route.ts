@@ -4,6 +4,8 @@ import { buildBundleEmail, buildSpotlightEmail, recordSends, sendConfirmReminder
 import { activatePaidListings, spotlightDue } from '@/lib/orders'
 import { markReminded, pendingForReminder } from '@/lib/subscribers'
 import { isMissingRelation, logAgentRun, withDbRetry } from '@/lib/db-health'
+import { readPrefs, wantsContest, wantsEverything } from '@/lib/prefs'
+import { defaultCadence } from '@/lib/prefs-db'
 
 // Vercel Cron — the ONLY thing that emails subscribers. Runs once a day.
 //
@@ -19,7 +21,8 @@ import { isMissingRelation, logAgentRun, withDbRetry } from '@/lib/db-health'
 //     and the moment Resend refuses a batch. Whoever didn't get it today is
 //     first in line tomorrow, with anything new folded in. Nobody gets a
 //     duplicate: every send is logged per person in email_sends.
-//   ?dry=1 shows the plan without sending.
+//   ?dry=1 shows the plan without sending. ?dry=1&cadence=weekly shows it as if
+//   everyone who hasn't chosen were on one email a week.
 //
 // Paid listings (src/lib/orders.ts) ride on the same run:
 //   • A contest the research robot listed from a paid submission has its plan
@@ -29,17 +32,29 @@ import { isMissingRelation, logAgentRun, withDbRetry } from '@/lib/db-health'
 //     pick up again tomorrow, so nobody gets two emails in one day.
 //   • Standard and Featured lead their section of the bundle and are named in
 //     its subject. A free-lane listing (plan = 'free') is never emailed.
+//
+// Each person's choices (/preferences, src/lib/prefs.ts) decide their email:
+//   • cadence weekly: one email a week, with new contests and everything that
+//     closes in the next 7 days. cadence often: the rules above.
+//   • kinds and freeOnly: contests they didn't ask for are left out, and if
+//     nothing is left there is no email.
+//   • Someone who never chose gets EMAIL_DEFAULT_CADENCE (often, unless set to
+//     weekly in Vercel) and every contest.
+//   • A paid listing was sold as going to every subscriber, so a Standard or
+//     Featured contest is not filtered out of anyone's email.
 
 export const maxDuration = 300
 
 const DAILY_BUDGET = Math.max(0, Number(process.env.EMAIL_DAILY_BUDGET ?? 0))
 const MIN_GAP_HOURS = Math.max(0, Number(process.env.EMAIL_MIN_GAP_HOURS ?? 40))
+/** A weekly person is due again after six and a half days, so they keep the same weekday whatever minute the cron runs. */
+const WEEKLY_GAP_HOURS = 156
 const NEW_WINDOW_DAYS = 10
 const BATCH = DAILY_BUDGET > 0 ? 20 : 100
 
-const SELECT = 'id,name,organizer,prize,deadline,url,description,created_at'
-type Row = { id: string; name: string; organizer: string; prize: string; deadline: string; url: string; description: string; created_at: string | null; plan?: string | null; plan_live_at?: string | null }
-type SubRow = { email: string; name: string | null; unsubscribe_token: string | null; created_at: string }
+const SELECT = 'id,name,organizer,prize,deadline,url,description,created_at,categories,entry_fee'
+type Row = { id: string; name: string; organizer: string; prize: string; deadline: string; url: string; description: string; created_at: string | null; categories?: string[] | null; entry_fee?: string | null; plan?: string | null; plan_live_at?: string | null }
+type SubRow = { email: string; name: string | null; unsubscribe_token: string | null; created_at: string; prefs?: unknown }
 type SendRow = { recipient: string; sent_at: string; contest_ids: string[] | null; email_type: string }
 
 const ymd = (d: Date) => d.toISOString().slice(0, 10)
@@ -83,8 +98,12 @@ export async function GET(request: NextRequest) {
   // `plan` arrives with the 2027-01-02 migration. Until then every contest is emailed as before.
   const openContests = (cols: string) =>
     withDbRetry(s => supabaseAdmin.from('contests').select(cols).eq('status', 'open').gte('deadline', today).order('deadline').abortSignal(s), read)
+  // `prefs` arrives with the 2027-01-02 prefs migration. Until then everyone gets the default.
+  const confirmedSubs = (cols: string) =>
+    withDbRetry(s => supabaseAdmin.from('subscribers').select(cols).eq('confirmed', true).abortSignal(s), read)
+  const SUB_COLS = 'email,name,unsubscribe_token,created_at'
   const [subsRes, openRes, sendsRes] = await Promise.all([
-    withDbRetry(s => supabaseAdmin.from('subscribers').select('email,name,unsubscribe_token,created_at').eq('confirmed', true).abortSignal(s), read),
+    confirmedSubs(`${SUB_COLS},prefs`).then(r => (r.error && isMissingRelation(r.error) ? confirmedSubs(SUB_COLS) : r)),
     openContests(`${SELECT},plan,plan_live_at`).then(r => (r.error && isMissingRelation(r.error) ? openContests(SELECT) : r)),
     withDbRetry(s => supabaseAdmin.from('email_sends').select('recipient,sent_at,contest_ids,email_type')
       .gte('sent_at', addDays(now, -45).toISOString()).order('sent_at', { ascending: false }).limit(20000).abortSignal(s), read),
@@ -103,7 +122,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ ok: false, error: why }, { status: 500 })
   }
 
-  const subs = (subsRes.data ?? []) as SubRow[]
+  const subs = (subsRes.data ?? []) as unknown as SubRow[]
   // A free-lane listing is on the site but not in anyone's inbox: that is the plan.
   const open = ((openRes.data ?? []) as unknown as Row[]).filter(c => c.plan !== 'free')
   if (!subs.length) {
@@ -180,21 +199,38 @@ export async function GET(request: NextRequest) {
   type Plan = { sub: SubRow; waitingSince: Date; bundle: ReturnType<typeof buildBundleEmail>; counts: [number, number, number] }
   const plans: Plan[] = []
   let waitingOnGap = 0
+  // ?dry=1&cadence=weekly previews the switch to one email a week without changing anything.
+  const fallbackCadence = dry && request.nextUrl.searchParams.get('cadence') === 'weekly' ? 'weekly' as const : defaultCadence()
+  const tally = { chose: 0, weekly: 0, narrowed: 0, nothingMatched: 0 }
   for (const sub of subs) {
     const h = history.get(sub.email) ?? { lastAt: null, told: new Set<string>() }
-    if (h.lastAt && now.getTime() - h.lastAt.getTime() < MIN_GAP_HOURS * 3_600_000) { waitingOnGap++; continue }
+    const prefs = readPrefs(sub.prefs, fallbackCadence)
+    const oncePerWeek = prefs.cadence === 'weekly'
+    if (sub.prefs) tally.chose++
+    if (oncePerWeek) tally.weekly++
+    if (!wantsEverything(prefs)) tally.narrowed++
+    const gapHours = oncePerWeek ? Math.max(WEEKLY_GAP_HOURS, MIN_GAP_HOURS) : MIN_GAP_HOURS
+    if (h.lastAt && now.getTime() - h.lastAt.getTime() < gapHours * 3_600_000) { waitingOnGap++; continue }
     const joined = new Date(sub.created_at)
     const since = h.lastAt ?? (joined > newWindowStart ? joined : newWindowStart)
 
-    const fresh = open.filter(c => {
+    // Only what they asked for. A paid listing goes to everyone, as it was sold.
+    const mine = wantsEverything(prefs) ? open : open.filter(c => c.plan === 'standard' || c.plan === 'featured' || wantsContest(prefs, c))
+    const fresh = mine.filter(c => {
       const at = newAt(c)
       return !!at && new Date(at) >= since && new Date(at) >= newWindowStart && !h.told.has(`new:${c.id}`)
     })
-    const soon = open.filter(c => c.deadline <= in3 && !h.told.has(`soon:${c.id}`))
-    const weekly = (isMonday || !h.lastAt || now.getTime() - h.lastAt.getTime() > 6 * 86_400_000)
-      ? open.filter(c => c.deadline > in3 && c.deadline <= in7 && !h.told.has(`week:${c.id}`) && !h.told.has(`soon:${c.id}`))
+    // Once a week, the last call has to cover the whole week ahead.
+    const soon = oncePerWeek
+      ? mine.filter(c => c.deadline <= in7 && !h.told.has(`soon:${c.id}`) && !h.told.has(`week:${c.id}`))
+      : mine.filter(c => c.deadline <= in3 && !h.told.has(`soon:${c.id}`))
+    const weekly = !oncePerWeek && (isMonday || !h.lastAt || now.getTime() - h.lastAt.getTime() > 6 * 86_400_000)
+      ? mine.filter(c => c.deadline > in3 && c.deadline <= in7 && !h.told.has(`week:${c.id}`) && !h.told.has(`soon:${c.id}`))
       : []
-    if (!fresh.length && !soon.length && !weekly.length) continue
+    if (!fresh.length && !soon.length && !weekly.length) {
+      if (mine.length < open.length) tally.nothingMatched++
+      continue
+    }
 
     const bundle = buildBundleEmail({
       newContests: fresh.map(toItem),
@@ -214,6 +250,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       ok: true, dry: true, confirmRemindersDue: pendingConfirm.length, subscribers: subs.length, pending: plans.length, sendingToday: toSend.length, waitingForBudget: waiting,
       waitingOnGap, dailyBudget: DAILY_BUDGET, sentTodayAlready: sentToday, batchSize: BATCH,
+      preferences: { defaultCadence: fallbackCadence, ...tally },
       sample: toSend.slice(0, 3).map(p => ({ email: p.sub.email.replace(/^(.).*(@.*)$/, '$1***$2'), subject: p.bundle.subject, new: p.counts[0], closingSoon: p.counts[1], closingThisWeek: p.counts[2] })),
     })
   }
