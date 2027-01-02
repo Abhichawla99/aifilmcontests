@@ -49,7 +49,8 @@ async function stripe(path: string, body?: URLSearchParams): Promise<Record<stri
   const json = (await res.json().catch(() => null)) as Record<string, unknown> | null
   if (!res.ok || !json) {
     const msg = (json?.error as { message?: string } | undefined)?.message
-    throw new Error(msg ?? `Stripe answered ${res.status}`)
+    // The status rides along so a caller can tell a refused request (400) from a bad key.
+    throw Object.assign(new Error(msg ?? `Stripe answered ${res.status}`), { stripeStatus: res.status })
   }
   return json
 }
@@ -93,7 +94,21 @@ export async function createCheckout(req: CheckoutRequest): Promise<{ id: string
     p.set('metadata[contest_id]', req.contestId)
     p.set('cancel_url', `${origin}/feature?contest=${encodeURIComponent(req.contestId)}`)
   }
-  const s = await stripe('checkout/sessions', p)
+  // The Stripe account sells other products too, so left alone the checkout
+  // page and the card statement carry the account's name, not ours. These two
+  // put our name on both. A suffix this short is never refused; Stripe trims it
+  // to fit. They are cosmetic, so if Stripe refuses the request with them on,
+  // open the checkout without them rather than lose the sale.
+  const named = new URLSearchParams(p)
+  named.set('branding_settings[display_name]', 'AI Film Contests')
+  named.set('payment_intent_data[statement_descriptor_suffix]', 'AIFILMCONTESTS')
+  let s: Record<string, unknown>
+  try {
+    s = await stripe('checkout/sessions', named)
+  } catch (e) {
+    if ((e as { stripeStatus?: number }).stripeStatus !== 400) throw e
+    s = await stripe('checkout/sessions', p)
+  }
   if (typeof s.url !== 'string' || typeof s.id !== 'string') throw new Error('Stripe returned no checkout URL')
   return { id: s.id, url: s.url }
 }

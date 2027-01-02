@@ -46,7 +46,9 @@ const dollars = (cents: number) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0
 /** Pins a listed contest for `days` from now, or from the end of a run it already has. */
 async function featureContest(contestId: string, days: number, extra: Record<string, unknown> = {}) {
   const now = new Date()
-  const { data: existing } = await supabaseAdmin.from('contests').select('name,url,featured_until').eq('id', contestId).maybeSingle()
+  const { data: existing, error: readError } = await supabaseAdmin.from('contests').select('name,url,featured_until').eq('id', contestId).maybeSingle()
+  // No such contest: nothing to pin, so write nothing.
+  if (!existing && !readError) return { name: contestId, url: undefined as string | undefined, found: false, until: now.toISOString(), error: null }
   const base = existing?.featured_until && new Date(existing.featured_until as string) > now ? new Date(existing.featured_until as string) : now
   const until = new Date(base.getTime() + days * 86_400_000).toISOString()
   const core = { featured: true, featured_until: until, featured_paid_at: now.toISOString() }
@@ -139,10 +141,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: true, contestId: sum.contestId, featuredUntil: r.until })
   }
 
-  // ── The old Payment Link: the contest id rides in client_reference_id ──────
+  // ── The old Payment Link, or a payment that isn't ours ─────────────────────
+  // The old link sends the contest id as client_reference_id. Stripe delivers
+  // every checkout on the account to this URL, so when the account also sells
+  // something else, those payments arrive here too. A checkout with no plan
+  // metadata and no contest we know is one of those: acknowledge it, record
+  // nothing, keep the payer out of our logs. Only a Payment Link sale that we
+  // can't place is worth a warning.
   const meta = (s.metadata ?? {}) as Record<string, string>
   const contestId = (s.client_reference_id as string) || meta.contest_id || null
+  const viaLink = !!s.payment_link
   if (!contestId) {
+    if (!viaLink) return NextResponse.json({ received: true, ignored: 'not a contest payment' })
     await logAgentRun('sale', 'failed', `Payment received (${paidLabel}) but no contest id attached. Payer: ${payer ?? 'unknown'}`, { session: s.id })
     return NextResponse.json({ received: true, warning: 'no contest id' })
   }
@@ -150,6 +160,10 @@ export async function POST(request: NextRequest) {
   if (r.error) {
     await logAgentRun('sale', 'failed', `Paid ${paidLabel} for ${r.name} but could not mark featured: ${r.error.message}`, { contestId, payer })
     return NextResponse.json({ received: true, error: r.error.message }, { status: 500 })
+  }
+  if (!r.found) {
+    if (viaLink) await logAgentRun('sale', 'failed', `Payment received (${paidLabel}) for a contest id we don't have (${contestId}). Payer: ${payer ?? 'unknown'}`, { session: s.id, contestId })
+    return NextResponse.json({ received: true, ignored: 'not a contest payment' })
   }
   await logAgentRun('sale', 'ok', `💰 Featured listing sold: ${r.name} — ${paidLabel} from ${payer ?? 'unknown'} (featured until ${r.until.slice(0, 10)})`, { contestId, payer, amount, currency, until: r.until })
   return NextResponse.json({ received: true, contestId, featuredUntil: r.until })
