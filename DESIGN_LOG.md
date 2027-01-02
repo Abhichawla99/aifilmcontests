@@ -36,6 +36,81 @@ describe the old dark theme; the reasoning still applies, the colours do not.)*
 
 ---
 
+## 2027-01-02 — The "Verified" line gives its age, not its date
+
+**Changed** — three files, no new colour, face, size, dependency, route,
+breakpoint, control, row or rule. New `src/lib/verified.ts`: three exported
+functions (`verifiedAgeInDays`, `verifiedPhrase`, `verifiedLabel`) plus
+`verifiedDateTime`, 30 of its 66 lines comment. Two call sites, the only two
+on the site that print the line — the prize caption in
+`src/components/ContestCard.tsx` and the third line of the deadline stack in
+`src/app/contests/[id]/page.tsx`. Each `<span>`/`<div>` becomes a `<time>`
+carrying the exact timestamp as `dateTime` and "Last read <date>" as its
+`title`. 46 lines changed in the card, 24 on the contest page; the helper is
+new. The generated `src/data/contests-snapshot.json` the build rewrites was
+reverted before the commit. Both files were last touched on 01-01 — closer
+than this log likes — but the edit is one expression at each site and the
+figure only becomes readable if both surfaces speak the same unit, so
+changing one and not the other would have been the worse outcome.
+`src/data/creators.ts` and the topic content files, the optimizer's two most
+recent ticked tracks, are untouched.
+
+**Was** — every surface that names a contest also prints the morning the
+research robot last read its official page, and printed it as a bare calendar
+date: *Verified Nov 3, 2026*. On a card that line sits in the same 10px grey
+at the same weight on every row, and on the contest page it is the third date
+in a stack whose first line is *2 days left*. So the one figure on the row the
+reader had to work out for themselves was the one the homepage's whole promise
+rests on — *Deadline-verified daily by an agent that actually reads each page*.
+
+Measured against the live table this morning, across the **81 open rows: 28
+were read inside the last week, 21 inside the month, 23 inside three months —
+and 9 are older than three months.** The oldest is
+`expo-ai-film-festival-dubai-2027` at **223 days**, last read on 24 May 2026,
+and its page was printing *Verified May 24, 2026* four lines under *19 days
+left* with nothing to mark the difference. Two cards sitting next to each
+other on the homepage grid read *Verified Dec 31, 2026* and *Verified Nov 3,
+2026* — one two days old, one two months — in identical type.
+
+**Now** — the line says its age, in the unit the rest of the row already
+speaks: *Verified today*, *Verified yesterday*, *Verified 22 days ago* to 29
+days, then months (*Verified 7 months ago*), capped at 11 so the last month of
+a year does not round up to a phrase nobody says, then *Verified over 1 year
+ago*. Nothing is lost: the exact date is on the `<time>` element's `dateTime`,
+which is what a machine reading the page gets, and on its `title` for a
+pointer resting on it. A missing or unparseable timestamp falls back to the
+bare date the line printed before.
+
+The card's age is filled in by an effect and is null on first paint, for the
+same reason `useDaysLeft` in that file already does it: the server and the
+reader's browser must agree on the first frame, and the fallback they agree on
+is the date. (The elapsed span itself is timezone-independent, unlike
+`deadline`, which is a calendar day — the note is in `verified.ts`.) The
+contest page computes it on the server, as it already does for its day count,
+under the route's existing 300-second revalidate.
+
+**Inspired by** — Are.na's homepage opens with *"For the last 15 years and 146
+days, Are.na has been a place for…"* and every timestamp inside the product
+shot beneath it is relative: *about 2 years ago*, *3 days ago*, never a date.
+It's Nice That's Nice Feed does the same at two scales at once — the rail is
+headed *Refreshed 15d ago* and each row in it carries *15d* on the right of
+its source line, so you read the freshness of the whole rail and of one item
+in the same unit and never convert. Both say the same thing: a listing's
+freshness is an age, and making the reader subtract two dates to find it is
+making them do the page's job. Letterboxd was the third stop and refused the
+capture (Cloudflare).
+
+**Before/after** — `reports/design/2027-01-02-before.png` and
+`2027-01-02-after.png` (the contest page at 390px, *Verified Nov 3, 2026* →
+*Verified 2 months ago*); `2027-01-02-before-grid.png` and
+`2027-01-02-after-grid.png` (the homepage grid at 390px, three dates becoming
+*yesterday* / *22 days ago* / *2 months ago*). `npm run build` exit 0; the
+no-overflow line clean at 390px and 1440px on the homepage, the contest page
+and `/contests/closing-soon`; the desktop three-up grid checked for the
+longer string and nothing wraps.
+
+---
+
 ## 2027-01-01 — The organizer credit, only where it credits somebody
 
 **Changed** — five files, no new colour, face, size, dependency, route,
