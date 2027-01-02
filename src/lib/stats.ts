@@ -44,23 +44,41 @@ async function ownVisits(): Promise<Visits | null> {
 }
 
 /**
- * The 30-day Visitors and Page Views figures from the Vercel Analytics
- * dashboard, typed into the settings table by hand (site_visitors_30d,
- * site_pageviews_30d, site_visitors_asof). They carry the page until our own
- * counter has a full window behind it.
+ * Figures read off the Vercel Analytics and Google Search Console dashboards
+ * and typed into the settings table by hand, with the day they were read
+ * (site_visitors_asof). Nothing on the site can read either dashboard, so a
+ * person has to refresh them; after 45 days they are too old to print and the
+ * page drops them.
+ *   site_visitors_30d, site_pageviews_30d     Vercel, last 30 days
+ *   site_visitors_90d, site_pageviews_90d     Vercel, last 3 months
+ *   google_impressions_90d, google_clicks_90d Search Console, last 3 months,
+ *                                             as the dashboard rounds them ("158K")
  */
-async function dashboardVisitors(): Promise<{ count: number; pageViews: number | null; asOf: string } | null> {
+type Dashboard = {
+  asOf: string; count: number; pageViews: number | null
+  visitors90: number | null; pageViews90: number | null; googleShown90: string | null; googleClicks90: string | null
+}
+const DASH_KEYS = ['site_visitors_30d', 'site_pageviews_30d', 'site_visitors_asof', 'site_visitors_90d', 'site_pageviews_90d', 'google_impressions_90d', 'google_clicks_90d']
+
+async function dashboardVisitors(): Promise<Dashboard | null> {
   const r = rest()
   if (!r) return null
   try {
-    const res = await fetch(`${r.url}/rest/v1/settings?key=in.(site_visitors_30d,site_pageviews_30d,site_visitors_asof)&select=key,value`, { headers: r.headers, signal: AbortSignal.timeout(5_000) })
+    const res = await fetch(`${r.url}/rest/v1/settings?key=in.(${DASH_KEYS.join(',')})&select=key,value`, { headers: r.headers, signal: AbortSignal.timeout(5_000) })
     if (!res.ok) return null
     const rows = (await res.json()) as Array<{ key: string; value: string }>
-    const count = Number(String(rows.find(x => x.key === 'site_visitors_30d')?.value ?? '').replace(/[^0-9]/g, ''))
-    const asOf = String(rows.find(x => x.key === 'site_visitors_asof')?.value ?? '').slice(0, 10)
+    const raw = (k: string) => String(rows.find(x => x.key === k)?.value ?? '').trim()
+    const num = (k: string) => Number(raw(k).replace(/[^0-9]/g, '')) || null
+    // A rounded dashboard figure is printed as it was read: "158K", "3.9K".
+    const rounded = (k: string) => (/^[0-9][0-9.,]*[KkMm]?$/.test(raw(k)) ? raw(k).toUpperCase() : null)
+    const count = num('site_visitors_30d')
+    const asOf = raw('site_visitors_asof').slice(0, 10)
     if (!count || !/^\d{4}-\d{2}-\d{2}$/.test(asOf)) return null
-    const pageViews = Number(String(rows.find(x => x.key === 'site_pageviews_30d')?.value ?? '').replace(/[^0-9]/g, '')) || null
-    return { count, pageViews, asOf }
+    return {
+      asOf, count, pageViews: num('site_pageviews_30d'),
+      visitors90: num('site_visitors_90d'), pageViews90: num('site_pageviews_90d'),
+      googleShown90: rounded('google_impressions_90d'), googleClicks90: rounded('google_clicks_90d'),
+    }
   } catch {
     return null
   }
@@ -71,7 +89,7 @@ export type Visitors = { count: number; caption: string; pageViews?: { count: nu
 const monthDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })
 
 /** Which visitor figure the page shows, and the words that say exactly what it counts. */
-function pickVisitors(own: Visits | null, dash: { count: number; pageViews: number | null; asOf: string } | null): Visitors | null {
+function pickVisitors(own: Visits | null, dash: Dashboard | null): Visitors | null {
   if (own && own.days >= WINDOW_DAYS) return { count: own.count, caption: `visits to the site in the last ${WINDOW_DAYS} days` }
   const dashAge = dash ? (Date.now() - new Date(`${dash.asOf}T00:00:00Z`).getTime()) / 86_400_000 : Infinity
   if (dash && dashAge <= 45) {
@@ -82,6 +100,19 @@ function pickVisitors(own: Visits | null, dash: { count: number; pageViews: numb
   }
   if (own && own.days >= 7) return { count: own.count, caption: `visits to the site in the last ${own.days} days` }
   return null
+}
+
+export type Fig = { fig: string; cap: string }
+
+/** The three-month figures from the dashboards, in the order the page prints them. Empty once the reading is stale. */
+function quarterFigures(dash: Dashboard | null): Fig[] {
+  if (!dash || (Date.now() - new Date(`${dash.asOf}T00:00:00Z`).getTime()) / 86_400_000 > 45) return []
+  const n = (v: number) => v.toLocaleString('en-US')
+  const out: Fig[] = []
+  if (dash.visitors90) out.push({ fig: n(dash.visitors90), cap: `visitors in the 3 months to ${monthDay(dash.asOf)}` })
+  if (dash.pageViews90) out.push({ fig: n(dash.pageViews90), cap: 'pages viewed in those 3 months' })
+  if (dash.googleShown90) out.push({ fig: dash.googleShown90, cap: `times shown in Google search in those 3 months${dash.googleClicks90 ? `, with ${dash.googleClicks90} clicks` : ''}` })
+  return out
 }
 
 type Traffic = { views: number; clicks: number; since: string }
@@ -110,6 +141,8 @@ async function siteTraffic(visits: Visits | null): Promise<Traffic | null> {
 export type ReachStats = {
   /** Visits to the whole site: ours once it has 30 days, the Vercel dashboard's figure until then. */
   visitors: Visitors | null
+  /** Three-month visitors, page views and Google search appearances, read off the dashboards by hand. */
+  quarter: Fig[]
   contestsTracked: number | null
   openNow: number | null
   /** Contest-page views and clicks to organizers' own pages, last 30 days or since counting began. */
@@ -123,13 +156,14 @@ export const getReachStats = unstable_cache(
     const traffic = await siteTraffic(visits)
     return {
       visitors: pickVisitors(visits, dash),
+      quarter: quarterFigures(dash),
       traffic,
       contestsTracked: contests?.length ?? null,
       openNow: contests ? contests.filter(c => c.status === 'open').length : null,
       windowDays: WINDOW_DAYS,
     }
   },
-  ['reach-stats', 'v2'],
+  ['reach-stats', 'v3'],
   { revalidate: 900 },
 )
 

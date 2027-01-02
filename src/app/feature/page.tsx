@@ -125,7 +125,7 @@ export default async function FeaturePage({ searchParams }: { searchParams: Prom
           Get more entries for {picked ? picked.name : 'your AI film contest'}.
         </h1>
         <p className="ftp-standfirst">
-          {reach.visitors ? `The site had ${reach.visitors.count.toLocaleString('en-US')} ${reach.visitors.caption.replace(/^(visits|visitors) to the site /, '$1 ')}. ` : ''}
+          {reach.visitors ? `The site had ${reach.visitors.count.toLocaleString('en-US')} ${reach.visitors.caption.replace(/^(visits|visitors) to the site /, '$1 ')}${reach.quarter[0] ? `, and ${reach.quarter[0].fig} ${reach.quarter[0].cap.replace(/ to .*$/, '')}` : ''}. ` : ''}
           AI filmmakers come here to find contests to enter, and featuring puts yours where they look first.
         </p>
 

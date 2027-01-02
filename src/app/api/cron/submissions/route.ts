@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { checkPage, offerToExistingSubmitters, runSubmissionCheck } from '@/lib/submissions'
+import { getReachStats } from '@/lib/stats'
 
 // Vercel Cron, twice a day (see vercel.json). Goes through the contests visitors
 // submitted on /submit: lists the paid ones, lists the free ones once they are
@@ -32,7 +33,9 @@ export async function GET(request: NextRequest) {
 
   if (q.get('offer') === '1') {
     const confirm = q.get('confirm')
+    const reach = await getReachStats().catch(() => null)
     const report = await offerToExistingSubmitters({
+      visitors: reach?.visitors ? `${reach.visitors.count.toLocaleString('en-US')} ${reach.visitors.caption.replace(/^(visits|visitors) to the site /, '$1 ')}` : null,
       send: q.get('send') === '1',
       confirm: confirm === null ? undefined : Number(confirm),
     })

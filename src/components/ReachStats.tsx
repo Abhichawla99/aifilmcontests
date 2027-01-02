@@ -21,6 +21,8 @@ export default function ReachStats({ stats }: { stats: Stats }) {
     items.push({ fig: n(stats.visitors.count), cap: stats.visitors.caption })
     if (stats.visitors.pageViews) items.push({ fig: n(stats.visitors.pageViews.count), cap: stats.visitors.pageViews.caption })
   }
+  if (stats.contestsTracked && stats.openNow != null) items.push({ fig: n(stats.contestsTracked), cap: `contests tracked, ${n(stats.openNow)} open right now` })
+  items.push(...stats.quarter)
   if (stats.traffic) {
     const span = trafficSpan(stats.traffic.since, stats.windowDays)
     if (span.days >= 7 && stats.traffic.views > 0) {
@@ -28,7 +30,6 @@ export default function ReachStats({ stats }: { stats: Stats }) {
       if (stats.traffic.clicks > 0) items.push({ fig: n(stats.traffic.clicks), cap: `clicks through to organizers’ own pages ${span.label}` })
     }
   }
-  if (stats.contestsTracked && stats.openNow != null) items.push({ fig: n(stats.contestsTracked), cap: `contests tracked, ${n(stats.openNow)} open right now` })
   if (!items.length) return null
 
   return (

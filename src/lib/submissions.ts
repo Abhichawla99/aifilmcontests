@@ -298,14 +298,14 @@ export function buildLiveNotice(o: { contestId: string; name: string; deadline: 
 }
 
 /** To an organizer who submitted before the plans existed and whose contest is still taking entries. */
-export function buildFeaturedOffer(o: { contestId: string; name: string; deadline: string; daysLeft: number }) {
+export function buildFeaturedOffer(o: { contestId: string; name: string; deadline: string; daysLeft: number; /** "20,389 visitors in the 30 days to January 2", when we have a figure. */ visitors?: string | null }) {
   const pinned = o.daysLeft >= FEATURED_DAYS ? `for ${FEATURED_DAYS} days` : `until it closes`
   return {
     subject: `A new option for ${o.name} on AI Film Contests`,
     text: [
       `Hi,`, ``,
       `You submitted ${o.name} to AI Film Contests and it's listed. Entries close ${dateLabel(o.deadline)}.`, ``,
-      `We've added a paid option for organizers who want more entries before the deadline. Featured is $${PLAN_PRICE_USD.featured}, one payment. Every subscriber to our alerts gets one email about your contest alone. The listing is also pinned at the top of the directory ${pinned}, and it leads the last-call email ${LAST_CALL_DAYS} days before you close.`, ``,
+      `${o.visitors ? `The site had ${o.visitors}. ` : ''}We've added a paid option for organizers who want more ${o.visitors ? 'of them to see their contest' : 'entries'} before the deadline. Featured is $${PLAN_PRICE_USD.featured}, one payment. Your listing is pinned at the top of the directory ${pinned}, every subscriber to our alerts gets one email about your contest alone, and it leads the last-call email ${LAST_CALL_DAYS} days before you close.`, ``,
       `The details and the checkout are here: ${SITE_URL}/feature?contest=${encodeURIComponent(o.contestId)}`, ``,
       `Your free listing stays as it is either way. If anything on it is wrong, reply and I'll fix it the same day.`, ``,
       SIGN_OFF,
@@ -574,7 +574,7 @@ export type OfferReport = { ok: boolean; sentMode: boolean; recipients: OfferRec
  * is set, and a send must repeat the number of recipients the dry run showed,
  * so a list that changed in between is never mailed unseen.
  */
-export async function offerToExistingSubmitters(opts: { send?: boolean; confirm?: number; now?: Date }): Promise<OfferReport> {
+export async function offerToExistingSubmitters(opts: { send?: boolean; confirm?: number; visitors?: string | null; now?: Date }): Promise<OfferReport> {
   const now = opts.now ?? new Date()
   const today = ymd(now)
   const rep: OfferReport = { ok: true, sentMode: !!opts.send, recipients: [], skipped: [], sent: [], errors: [] }
@@ -610,7 +610,7 @@ export async function offerToExistingSubmitters(opts: { send?: boolean; confirm?
     if (d.role !== 'organizer' && !fromItsDomain) { rep.skipped.push(`${label}: submitted as "${d.role || 'not stated'}", not the organizer`); continue }
 
     const prev = byContest[c.id]
-    const mail = buildFeaturedOffer({ contestId: c.id, name: c.name, deadline: c.deadline!, daysLeft })
+    const mail = buildFeaturedOffer({ contestId: c.id, name: c.name, deadline: c.deadline!, daysLeft, visitors: opts.visitors })
     // Several submissions for one contest: one email, to whoever wrote last.
     byContest[c.id] = {
       contestId: c.id, name: c.name, to: d.email, deadline: c.deadline!.slice(0, 10), daysLeft, matchedBy: found.how,
