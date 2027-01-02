@@ -1,9 +1,10 @@
 import type { ReachStats as Stats } from '@/lib/stats'
 
-/* The numbers an organizer is shown before they pay. Each one is read from our
-   own tables by src/lib/stats.ts, and one that could not be read is left out:
-   a missing figure is better than a made-up one. The traffic pair only appears
-   once the counters have a week behind them, and says how long it covers. */
+/* The numbers an organizer is shown before they pay: people on the site, not
+   the size of the email list. Each one is read by src/lib/stats.ts, and one
+   that could not be read is left out: a missing figure is better than a
+   made-up one. The traffic pair only appears once the counters have a week
+   behind them, and says how long it covers. */
 
 const n = (v: number) => v.toLocaleString('en-US')
 
@@ -16,8 +17,10 @@ function trafficSpan(since: string, windowDays: number): { days: number; label: 
 
 export default function ReachStats({ stats }: { stats: Stats }) {
   const items: { fig: string; cap: string }[] = []
-  if (stats.subscribers) items.push({ fig: n(stats.subscribers), cap: 'AI filmmakers on the alert list, each confirmed by email' })
-  if (stats.emails30) items.push({ fig: n(stats.emails30), cap: `contest alerts emailed to them in the last ${stats.windowDays} days` })
+  if (stats.visitors) {
+    items.push({ fig: n(stats.visitors.count), cap: stats.visitors.caption })
+    if (stats.visitors.pageViews) items.push({ fig: n(stats.visitors.pageViews.count), cap: stats.visitors.pageViews.caption })
+  }
   if (stats.traffic) {
     const span = trafficSpan(stats.traffic.since, stats.windowDays)
     if (span.days >= 7 && stats.traffic.views > 0) {

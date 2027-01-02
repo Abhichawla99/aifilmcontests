@@ -1145,7 +1145,7 @@ Quick heads-up: ${c.name} is now listed on aifilmcontests.com, the directory AI 
 
 Your listing: ${listingUrl}
 
-We verify deadlines daily and email ${ctx.subscriberCount} AI filmmakers when contests open and before they close (yours is due ${fmtDate(c.deadline)}). That's free and already done.
+We verify deadlines daily and email our subscribers when contests open and before they close (yours is due ${fmtDate(c.deadline)}). That's free and already done.
 
 If you'd like more entries, you can feature the contest for ${ctx.priceLabel}: pinned at the top of the site, a "Featured" badge, and ${ctx.dedicatedEmail ? 'a dedicated email about it to every subscriber' : 'a dedicated slot in the next subscriber email'}.
 ${featureUrl}

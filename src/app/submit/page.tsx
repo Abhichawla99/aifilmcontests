@@ -3,7 +3,7 @@ import Link from 'next/link'
 import InnerLayout from '@/components/InnerLayout'
 import ReachStats from '@/components/ReachStats'
 import { paymentsEnabled } from '@/lib/orders'
-import { PLAN_PRICE_USD, roundedDown } from '@/lib/plans'
+import { PLAN_PRICE_USD } from '@/lib/plans'
 import { getReachStats } from '@/lib/stats'
 import SubmitForm from './SubmitForm'
 
@@ -32,7 +32,6 @@ export default async function SubmitPage() {
   if (!paymentsEnabled()) return <FreeSubmitPage />
 
   const stats = await getReachStats()
-  const subscribers = stats.subscribers ? roundedDown(stats.subscribers) : null
 
   return (
     <InnerLayout>
@@ -41,11 +40,11 @@ export default async function SubmitPage() {
         <h1 className="sbp-title">List your AI film contest.</h1>
         <p className="sbp-body">
           Give us the official page. We check the contest against it and list it. On a paid plan it is live within 24 hours
-          and goes to {subscribers ? `the ${subscribers} AI filmmakers` : 'every AI filmmaker'} on our alert list.
+          and goes out in our alert emails.
         </p>
 
         <ReachStats stats={stats} />
-        <SubmitForm paid subscribers={subscribers} />
+        <SubmitForm paid />
 
         <aside className="sbp-aside">
           <div className="sbp-aside-block">

@@ -90,7 +90,7 @@ const PLAN_CARDS: { id: Plan; price: string; unit: string; lines: string[] }[] =
 const payLink = (order: string, plan: Plan) => `/api/checkout?order=${encodeURIComponent(order)}&plan=${plan}`
 
 /** `paid` is true once Stripe is connected. Until then this is the free form it always was. */
-export default function SubmitForm({ paid = false, subscribers = null }: { paid?: boolean; subscribers?: string | null }) {
+export default function SubmitForm({ paid = false }: { paid?: boolean }) {
   const [f, setF] = useState({ name: '', url: '', organizer: '', deadline: '', prize: '', fee: '', email: '', role: 'organizer', notes: '', website: '' })
   const [plan, setPlan] = useState<Plan>(paid ? 'standard' : 'free')
   const [planPicked, setPlanPicked] = useState(false)
@@ -185,7 +185,7 @@ export default function SubmitForm({ paid = false, subscribers = null }: { paid?
         </div>
         {orderId && !paymentFailed && (
           <p className="sbok-more">
-            Want it live within 24 hours and in {subscribers ? `${subscribers} inboxes` : 'every subscriber’s inbox'}? Move this submission to{' '}
+            Want it live within 24 hours and in our alert emails? Move this submission to{' '}
             <a href={payLink(orderId, 'standard')} data-track="submit_upgrade_standard">Standard (${PLAN_PRICE_USD.standard})</a> or{' '}
             <a href={payLink(orderId, 'featured')} data-track="submit_upgrade_featured">Featured (${PLAN_PRICE_USD.featured})</a>.
           </p>

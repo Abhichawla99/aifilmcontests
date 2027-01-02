@@ -26,8 +26,26 @@ function countClickThrough(id: string) {
   }).catch(() => {})
 }
 
+/** One visit per browser per day, for the site's own visitor count. Private windows that refuse storage are not counted. */
+function countVisit() {
+  try {
+    const today = new Date().toISOString().slice(0, 10)
+    if (window.localStorage.getItem('aifc_visit') === today) return
+    window.localStorage.setItem('aifc_visit', today)
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'visit' }),
+      keepalive: true,
+    }).catch(() => {})
+  } catch {
+    // counting must never break a page
+  }
+}
+
 export default function ClickTracker() {
   useEffect(() => {
+    countVisit()
     const onClick = (e: MouseEvent) => {
       try {
         const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null

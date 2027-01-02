@@ -5,7 +5,7 @@ import { getContestsByStatus } from '@/lib/contests-db'
 import { daysUntilDeadline, formatDeadline, timeLeftPhrase } from '@/lib/deadline'
 import InnerLayout from '@/components/InnerLayout'
 import { paymentsEnabled } from '@/lib/orders'
-import { FEATURED_DAYS, LAST_CALL_DAYS, PLAN_PRICE_USD, roundedDown } from '@/lib/plans'
+import { FEATURED_DAYS, LAST_CALL_DAYS, PLAN_PRICE_USD } from '@/lib/plans'
 import { getContestTraffic, getReachStats } from '@/lib/stats'
 
 // Rendered per request because it reads searchParams (?contest=); no
@@ -86,20 +86,18 @@ export default async function FeaturePage({ searchParams }: { searchParams: Prom
   // src/lib/stats.ts), so this page costs the database nothing between
   // refreshes. A number that could not be read is left out of the copy.
   const [reach, traffic] = await Promise.all([getReachStats(), picked ? getContestTraffic(picked.id) : null])
-  const roundedSubs = reach.subscribers ? roundedDown(reach.subscribers) : null
-  const emails30 = reach.emails30 ? roundedDown(reach.emails30) : null
 
   const includes: React.ReactNode[] = NEW_PRICING
     ? [
         <>Pinned at the top of the directory for {FEATURED_DAYS} days</>,
         <>A <strong style={{ color: '#4338CA' }}>Featured</strong> badge on your listing and in search</>,
-        <>One email about your contest alone, to {roundedSubs ? `all ${roundedSubs} subscribers` : 'every subscriber'}</>,
+        <>One email about your contest alone, to every subscriber</>,
         <>First place in the last-call email, {LAST_CALL_DAYS} days before your deadline</>,
       ]
     : [
         <>Pinned in the homepage spotlight for 30 days</>,
         <>A <strong style={{ color: '#4338CA' }}>Featured</strong> badge on your listing and in search</>,
-        <>A dedicated slot in the next email to {roundedSubs ? `all ${roundedSubs} subscribers` : 'every subscriber'}</>,
+        <>A dedicated slot in the next email to every subscriber</>,
         <>Deadline verified daily and a last-call reminder sent 3 days before close</>,
       ]
   const steps: [string, string][] = NEW_PRICING
@@ -126,8 +124,8 @@ export default async function FeaturePage({ searchParams }: { searchParams: Prom
           Get more entries for {picked ? picked.name : 'your AI film contest'}.
         </h1>
         <p className="ftp-standfirst">
-          {roundedSubs ?? 'Hundreds of'} AI filmmakers get our alerts{emails30 ? `, and we sent them ${emails30} contest emails in the last ${reach.windowDays} days` : ''}.
-          Featuring puts your contest where they all look first.
+          {reach.visitors ? `The site had ${reach.visitors.count.toLocaleString('en-US')} ${reach.visitors.caption.replace(/^(visits|visitors) to the site /, '$1 ')}. ` : ''}
+          AI filmmakers come here to find contests to enter, and featuring puts yours where they look first.
         </p>
 
         {picked && traffic && traffic.views > 0 && (

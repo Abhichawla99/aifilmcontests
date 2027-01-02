@@ -220,6 +220,7 @@ export default async function Home() {
                   <a
                     key={`${c.id}-${i}`}
                     href={c.url}
+                    data-contest={c.id}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`tick-item${urgent ? ' tick-urgent' : ''}${past ? ' tick-past' : ''}${dup ? ' tick-dup' : ''}`}

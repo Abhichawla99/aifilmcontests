@@ -4,7 +4,7 @@ import { sendPlainEmail, type SendResult } from './email'
 import { activatePaidListings, ownerEmail, patchSubmission, type Submission, type SubmissionDetails } from './orders'
 import { callOpenRouter, fetchPageText, sanitize } from './research'
 import { SUBMISSION_PLATFORM_DOMAINS, domainOf, duplicateSignal, isResolvedDuplicate, normalizeName, significantTokens } from './duplicate-signal.mjs'
-import { FEATURED_DAYS, FREE_LISTING_DAYS, LAST_CALL_DAYS, PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, roundedDown, type PaidPlan } from './plans'
+import { FEATURED_DAYS, FREE_LISTING_DAYS, LAST_CALL_DAYS, PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, type PaidPlan } from './plans'
 
 // The daily look at every contest a visitor submitted on /submit.
 //
@@ -297,15 +297,14 @@ export function buildLiveNotice(o: { contestId: string; name: string; deadline: 
 }
 
 /** To an organizer who submitted before the plans existed and whose contest is still taking entries. */
-export function buildFeaturedOffer(o: { contestId: string; name: string; deadline: string; daysLeft: number; subscribers: number | null }) {
-  const readers = o.subscribers ? `Our alerts go to ${roundedDown(o.subscribers)} AI filmmakers, and each of them gets` : `Every subscriber to our alerts gets`
+export function buildFeaturedOffer(o: { contestId: string; name: string; deadline: string; daysLeft: number }) {
   const pinned = o.daysLeft >= FEATURED_DAYS ? `for ${FEATURED_DAYS} days` : `until it closes`
   return {
     subject: `A new option for ${o.name} on AI Film Contests`,
     text: [
       `Hi,`, ``,
       `You submitted ${o.name} to AI Film Contests and it's listed. Entries close ${dateLabel(o.deadline)}.`, ``,
-      `We've added a paid option for organizers who want more entries before the deadline. Featured is $${PLAN_PRICE_USD.featured}, one payment. ${readers} one email about your contest alone. The listing is also pinned at the top of the directory ${pinned}, and it leads the last-call email ${LAST_CALL_DAYS} days before you close.`, ``,
+      `We've added a paid option for organizers who want more entries before the deadline. Featured is $${PLAN_PRICE_USD.featured}, one payment. Every subscriber to our alerts gets one email about your contest alone. The listing is also pinned at the top of the directory ${pinned}, and it leads the last-call email ${LAST_CALL_DAYS} days before you close.`, ``,
       `The details and the checkout are here: ${SITE_URL}/feature?contest=${encodeURIComponent(o.contestId)}`, ``,
       `Your free listing stays as it is either way. If anything on it is wrong, reply and I'll fix it the same day.`, ``,
       SIGN_OFF,
@@ -574,7 +573,7 @@ export type OfferReport = { ok: boolean; sentMode: boolean; recipients: OfferRec
  * is set, and a send must repeat the number of recipients the dry run showed,
  * so a list that changed in between is never mailed unseen.
  */
-export async function offerToExistingSubmitters(opts: { send?: boolean; confirm?: number; subscribers: number | null; now?: Date }): Promise<OfferReport> {
+export async function offerToExistingSubmitters(opts: { send?: boolean; confirm?: number; now?: Date }): Promise<OfferReport> {
   const now = opts.now ?? new Date()
   const today = ymd(now)
   const rep: OfferReport = { ok: true, sentMode: !!opts.send, recipients: [], skipped: [], sent: [], errors: [] }
@@ -610,7 +609,7 @@ export async function offerToExistingSubmitters(opts: { send?: boolean; confirm?
     if (d.role !== 'organizer' && !fromItsDomain) { rep.skipped.push(`${label}: submitted as "${d.role || 'not stated'}", not the organizer`); continue }
 
     const prev = byContest[c.id]
-    const mail = buildFeaturedOffer({ contestId: c.id, name: c.name, deadline: c.deadline!, daysLeft, subscribers: opts.subscribers })
+    const mail = buildFeaturedOffer({ contestId: c.id, name: c.name, deadline: c.deadline!, daysLeft })
     // Several submissions for one contest: one email, to whoever wrote last.
     byContest[c.id] = {
       contestId: c.id, name: c.name, to: d.email, deadline: c.deadline!.slice(0, 10), daysLeft, matchedBy: found.how,
