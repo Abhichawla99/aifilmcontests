@@ -2,11 +2,12 @@ import { supabaseAdmin } from './supabase'
 import { getSetting, isMissingRelation, migrationApplied } from './db-health'
 import { paymentsEnabled } from './orders'
 import { PLAN_PRICE_USD } from './plans'
+import { siteUrl } from './site-url'
 
 // Builds the daily plain-English report. Everything is best-effort: if a table
 // or column doesn't exist yet, that section says so instead of crashing.
 
-const SITE_URL     = process.env.NEXT_PUBLIC_SITE_URL || 'https://aifilmcontests.com'
+const SITE_URL     = siteUrl()
 const PRICE_CENTS  = Number(process.env.FEATURED_PRICE_CENTS || 4900)
 const PRICE_LABEL  = process.env.FEATURED_PRICE_LABEL || '$49 for 30 days'
 

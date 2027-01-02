@@ -3,6 +3,7 @@ import { getSetting, isMissingRelation, logAgentRun, withDbRetry } from './db-he
 import { sendPlainEmail } from './email'
 import { setPinnedContest } from './pack'
 import { FEATURED_DAYS, LAST_CALL_DAYS, PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, type PaidPlan, type Plan } from './plans'
+import { siteUrl } from './site-url'
 
 // Paid listings, end to end. Server-only.
 //
@@ -21,7 +22,7 @@ import { FEATURED_DAYS, LAST_CALL_DAYS, PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, t
 //
 // No Stripe SDK: two form-encoded calls to the REST API are all this needs.
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://aifilmcontests.com'
+const SITE_URL = siteUrl()
 const CONTACT_EMAIL = 'abhixchawla@gmail.com'
 
 /** Both keys or nothing: a payment with no webhook behind it would never be recorded. */

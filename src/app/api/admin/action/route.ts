@@ -4,6 +4,7 @@ import { sendWeeklyDigest, sendDeadlineReminders, buildSpotlightEmail, sendToRec
 import { runResearch } from '@/lib/research'
 import { deliverPack, setPinnedContest } from '@/lib/pack'
 import { Resend } from 'resend'
+import { siteUrl } from '@/lib/site-url'
 
 export const maxDuration = 300 // allow research to take up to 5 min
 
@@ -223,7 +224,7 @@ export async function POST(request: NextRequest) {
     if (!subs?.length) return NextResponse.json({ error: 'No confirmed subscribers' }, { status: 400 })
 
     const FROM_EMAIL = process.env.FROM_EMAIL || 'contests@updates.aifilmcontests.com'
-    const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://aifilmcontests.com'
+    const SITE_URL = siteUrl()
     const resend = new Resend(process.env.RESEND_API_KEY)
 
     const htmlBody = body

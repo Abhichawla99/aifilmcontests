@@ -3,10 +3,11 @@ import { supabaseAdmin } from './supabase'
 import { isMissingRelation, withDbRetry, type DbRetryOptions } from './db-health'
 import { COMMUNITY, GUIDE, OFFER_ENDS_LABEL, OVERS, OVERS_COSTS, OVERS_MODELS, OVERS_OFF_PERCENT, OVERS_REPLACES, offerDaysLeft, offerOpen } from './creator-pack'
 import { CLIENT_GUIDES, DIALSHEET, DIALSHEET_PERK, dialsheetEmailHref } from './dialsheet'
+import { siteUrl } from './site-url'
 
 const FROM_EMAIL = process.env.FROM_EMAIL || 'contests@updates.aifilmcontests.com'
 const REPLY_TO   = process.env.REPLY_TO_EMAIL || 'hello@aifilmcontests.com'
-const SITE_URL   = process.env.NEXT_PUBLIC_SITE_URL || 'https://aifilmcontests.com'
+const SITE_URL   = siteUrl()
 
 function getResend() {
   return new Resend(process.env.RESEND_API_KEY || 'placeholder')

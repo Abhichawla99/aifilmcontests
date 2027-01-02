@@ -7,6 +7,7 @@ import InnerLayout from '@/components/InnerLayout'
 import { paymentsEnabled } from '@/lib/orders'
 import { FEATURED_DAYS, LAST_CALL_DAYS, PLAN_PRICE_USD } from '@/lib/plans'
 import { getContestTraffic, getReachStats } from '@/lib/stats'
+import { siteUrl } from '@/lib/site-url'
 
 // Rendered per request because it reads searchParams (?contest=); no
 // `force-dynamic` needed for that. Its contests and subscriber count come
@@ -19,7 +20,7 @@ import { getContestTraffic, getReachStats } from '@/lib/stats'
 const NEW_PRICING = paymentsEnabled()
 const PRICE_LABEL = NEW_PRICING ? `$${PLAN_PRICE_USD.featured} for ${FEATURED_DAYS} days` : process.env.FEATURED_PRICE_LABEL || '$49 for 30 days'
 const PAY_LINK = process.env.STRIPE_PAYMENT_LINK || ''
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://aifilmcontests.com'
+const SITE_URL = siteUrl()
 
 export const metadata: Metadata = {
   title: 'Feature your AI film contest — AI Film Contests',

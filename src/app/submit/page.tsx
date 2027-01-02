@@ -6,8 +6,9 @@ import { paymentsEnabled } from '@/lib/orders'
 import { PLAN_PRICE_USD } from '@/lib/plans'
 import { getReachStats } from '@/lib/stats'
 import SubmitForm from './SubmitForm'
+import { siteUrl } from '@/lib/site-url'
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://aifilmcontests.com'
+const SITE_URL = siteUrl()
 
 // Static, refreshed every fifteen minutes: the numbers come from shared caches
 // (src/lib/stats.ts), and the form reads ?plan= and ?canceled= in the browser.

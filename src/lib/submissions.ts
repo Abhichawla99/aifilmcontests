@@ -5,6 +5,7 @@ import { activatePaidListings, ownerEmail, patchSubmission, type Submission, typ
 import { callOpenRouter, fetchPageText, sanitize } from './research'
 import { SUBMISSION_PLATFORM_DOMAINS, domainOf, duplicateSignal, isResolvedDuplicate, normalizeName, significantTokens } from './duplicate-signal.mjs'
 import { FEATURED_DAYS, FREE_LISTING_DAYS, LAST_CALL_DAYS, PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, type PaidPlan } from './plans'
+import { siteUrl } from './site-url'
 
 // The daily look at every contest a visitor submitted on /submit.
 //
@@ -34,7 +35,7 @@ import { FEATURED_DAYS, FREE_LISTING_DAYS, LAST_CALL_DAYS, PLAN_NAME, PLAN_PRICE
 // They are the research robot's, as they always were, and this leaves them
 // alone. offerToExistingSubmitters() writes to those people, once, by hand.
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://aifilmcontests.com'
+const SITE_URL = siteUrl()
 const SIGN_OFF = `Abhi\nAI Film Contests`
 const DAY = 86_400_000
 

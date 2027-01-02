@@ -5,6 +5,7 @@ import { getSetting, logAgentRun, withDbRetry } from '@/lib/db-health'
 import { sendPlainEmail } from '@/lib/email'
 import { createCheckout, paymentsEnabled } from '@/lib/orders'
 import { FREE_LISTING_DAYS, PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, type Plan } from '@/lib/plans'
+import { siteUrl } from '@/lib/site-url'
 
 // Visitor submits a contest. We never publish it directly: the research robot
 // verifies it against the official page first (it reads agent_runs task=submission).
@@ -25,7 +26,7 @@ export const runtime = 'nodejs'
 export const maxDuration = 30
 
 const CONTACT_EMAIL = 'abhixchawla@gmail.com'
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://aifilmcontests.com'
+const SITE_URL = siteUrl()
 
 const clean = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max)
 
