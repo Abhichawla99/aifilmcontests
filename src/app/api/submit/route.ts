@@ -4,13 +4,14 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { getSetting, logAgentRun, withDbRetry } from '@/lib/db-health'
 import { sendPlainEmail } from '@/lib/email'
 import { createCheckout, paymentsEnabled } from '@/lib/orders'
-import { PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, type Plan } from '@/lib/plans'
+import { FREE_LISTING_DAYS, PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, type Plan } from '@/lib/plans'
 
 // Visitor submits a contest. We never publish it directly: the research robot
 // verifies it against the official page first (it reads agent_runs task=submission).
 // Abhi gets one email per submission (reply-to = the submitter).
 //
-// The form also carries a plan. Free goes into the slow queue exactly as before.
+// The form also carries a plan. Free waits a few days, then the daily
+// submissions check (lib/submissions.ts) verifies and lists it.
 // Standard and Featured save the same row, then open a Stripe Checkout for it
 // and send the visitor there; the row is the order, and the Stripe webhook
 // marks it paid. A visitor who abandons the checkout is still in the free
@@ -113,8 +114,8 @@ export async function POST(request: NextRequest) {
         !saved
           ? `WARNING: the database save failed, so this email is the only copy. Add it by hand.`
           : isPaidPlan(plan)
-            ? `Saved. Once paid, the research robot lists it on its next run. Unpaid, it stays in the free queue.`
-            : `Saved to the free queue. The research robot reviews free submissions once a week and lists the ones that check out, with no emails to subscribers.`,
+            ? `Saved. Once paid, the submissions check lists it on its next run (twice a day). If they don't pay, they get one reminder, and it is listed as a free listing after ${FREE_LISTING_DAYS} days.`
+            : `Saved to the free queue. It is checked against its official page and listed after ${FREE_LISTING_DAYS} days if it is a real contest, with no emails to subscribers. The submitter is told when it is live.`,
         ...(orderId && paymentsEnabled() ? [
           ``,
           `Payment links for this submission, if you want to send one:`,

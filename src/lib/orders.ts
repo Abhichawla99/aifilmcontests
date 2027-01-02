@@ -168,9 +168,16 @@ export type SubmissionDetails = {
   amount?: number
   currency?: string
   stripe_session?: string
-  /** Set by the notify cron once the contest is live. */
+  /** Set once the contest is live: by the notify cron for a paid plan, by the submissions check for a free one. */
   contest_id?: string
   listed_at?: string
+  /** Marks left by the daily submissions check (lib/submissions.ts). */
+  nudged_at?: string          // the one "your checkout isn't finished" email went out
+  live_notice_at?: string     // a free submitter was told their contest is live
+  offer_sent_at?: string      // the one-time note about paid plans, to people who submitted before them
+  cloud_tries?: number        // times the check tried to verify the page itself
+  cloud_note?: string         // why the last try didn't list it
+  cloud_flagged_at?: string   // Abhi was emailed that a paid order needs a hand
 }
 
 export type Submission = { id: string; ran_at: string; summary: string | null; details: SubmissionDetails }

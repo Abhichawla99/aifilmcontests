@@ -10,6 +10,8 @@ export const PLAN_NAME: Record<Plan, string> = { free: 'Free', standard: 'Standa
 
 /** How long a Featured listing stays pinned. */
 export const FEATURED_DAYS = 30
+/** A free submission is checked and listed once it is this many days old (see lib/submissions.ts). */
+export const FREE_LISTING_DAYS = 3
 /** The last-call email goes out this many days before the deadline (see the notify cron). */
 export const LAST_CALL_DAYS = 3
 

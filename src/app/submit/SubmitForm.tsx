@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import snapshot from '@/data/contests-snapshot.json'
-import { FEATURED_DAYS, LAST_CALL_DAYS, PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, isPlan, type Plan } from '@/lib/plans'
+import { FEATURED_DAYS, FREE_LISTING_DAYS, LAST_CALL_DAYS, PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, isPlan, type Plan } from '@/lib/plans'
 
 type SnapshotContest = { id: string; name: string; url: string }
 
@@ -67,7 +67,7 @@ function Optional() {
 const PLAN_CARDS: { id: Plan; price: string; unit: string; lines: string[] }[] = [
   {
     id: 'free', price: '$0', unit: '',
-    lines: ['Listed when our research queue reaches it, with no set date', 'No emails to subscribers'],
+    lines: [`Listed in ${FREE_LISTING_DAYS} to ${FREE_LISTING_DAYS + 1} days, once we've checked it`, 'No emails to subscribers'],
   },
   {
     id: 'standard', price: `$${PLAN_PRICE_USD.standard}`, unit: 'one payment',
@@ -178,7 +178,7 @@ export default function SubmitForm({ paid = false, subscribers = null }: { paid?
             </>
           ) : (
             <>
-              <p className="sok-step-do">It is in the free queue. We go through that queue once a week and list the contests we can verify on their official page.</p>
+              <p className="sok-step-do">It is in the free queue. We check it against its official page and list it in {FREE_LISTING_DAYS} to {FREE_LISTING_DAYS + 1} days, and email you when it is live.</p>
               <p className="sok-step-why">If anything is unclear we will reply to the email you gave.</p>
             </>
           )}

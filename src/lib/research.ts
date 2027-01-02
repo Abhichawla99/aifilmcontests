@@ -8,7 +8,7 @@ const VALID_COLUMNS = [
   'eligibility', 'entry_fee', 'featured', 'tags', 'location', 'event_date',
 ] as const
 
-function sanitize(c: Record<string, unknown>): Record<string, unknown> {
+export function sanitize(c: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const key of VALID_COLUMNS) {
     if (key in c) out[key] = c[key]
@@ -53,7 +53,7 @@ function htmlToText(html: string, maxLen = 9000): string {
 }
 
 // Fetch a URL and return stripped plain text. Returns null on any error/block.
-async function fetchPageText(url: string): Promise<{ text: string; method: 'direct' } | { text: null; method: 'blocked'; reason: string }> {
+export async function fetchPageText(url: string): Promise<{ text: string; method: 'direct' } | { text: null; method: 'blocked'; reason: string }> {
   try {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 12000)
@@ -91,7 +91,7 @@ async function fetchPageText(url: string): Promise<{ text: string; method: 'dire
   }
 }
 
-async function callOpenRouter(
+export async function callOpenRouter(
   messages: Array<{ role: string; content: string }>,
   model: string,
   maxTokens = 4000,
