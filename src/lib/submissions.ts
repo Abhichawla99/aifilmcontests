@@ -4,7 +4,7 @@ import { sendPlainEmail, type SendResult } from './email'
 import { activatePaidListings, ownerEmail, patchSubmission, type Submission, type SubmissionDetails } from './orders'
 import { callOpenRouter, fetchPageText, sanitize } from './research'
 import { SUBMISSION_PLATFORM_DOMAINS, domainOf, duplicateSignal, isResolvedDuplicate, normalizeName, significantTokens } from './duplicate-signal.mjs'
-import { FEATURED_DAYS, FREE_LISTING_DAYS, LAST_CALL_DAYS, PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, type PaidPlan } from './plans'
+import { FREE_LISTING_DAYS, PLAN_NAME, PLAN_PRICE_USD, isPaidPlan, type PaidPlan } from './plans'
 import { siteUrl } from './site-url'
 
 // The daily look at every contest a visitor submitted on /submit.
@@ -297,17 +297,21 @@ export function buildLiveNotice(o: { contestId: string; name: string; deadline: 
   }
 }
 
-/** To an organizer who submitted before the plans existed and whose contest is still taking entries. */
+/**
+ * To an organizer who submitted before the plans existed and whose contest is
+ * still taking entries. Abhi's brief (Jan 2 2027): don't sell in the email.
+ * Say there is a new way to reach the right audience and give the link; the
+ * page it opens has the price and the details.
+ */
 export function buildFeaturedOffer(o: { contestId: string; name: string; deadline: string; daysLeft: number; /** "20,389 visitors in the 30 days to January 2", when we have a figure. */ visitors?: string | null }) {
-  const pinned = o.daysLeft >= FEATURED_DAYS ? `for ${FEATURED_DAYS} days` : `until it closes`
   return {
-    subject: `A new option for ${o.name} on AI Film Contests`,
+    subject: `A new way to get ${o.name} in front of AI filmmakers`,
     text: [
       `Hi,`, ``,
-      `You submitted ${o.name} to AI Film Contests and it's listed. Entries close ${dateLabel(o.deadline)}.`, ``,
-      `${o.visitors ? `The site had ${o.visitors}. ` : ''}We've added a paid option for organizers who want more ${o.visitors ? 'of them to see their contest' : 'entries'} before the deadline. Featured is $${PLAN_PRICE_USD.featured}, one payment. Your listing is pinned at the top of the directory ${pinned}, every subscriber to our alerts gets one email about your contest alone, and it leads the last-call email ${LAST_CALL_DAYS} days before you close.`, ``,
-      `The details and the checkout are here: ${SITE_URL}/feature?contest=${encodeURIComponent(o.contestId)}`, ``,
-      `Your free listing stays as it is either way. If anything on it is wrong, reply and I'll fix it the same day.`, ``,
+      `You submitted ${o.name} to AI Film Contests, and it's listed.`, ``,
+      `We've added a new way to get your contest in front of the audience it's meant for, AI filmmakers who are looking for one to enter.${o.visitors ? ` The site had ${o.visitors}.` : ''}`, ``,
+      `Have a look here: ${SITE_URL}/feature?contest=${encodeURIComponent(o.contestId)}`, ``,
+      `It's optional, and your free listing stays as it is either way. If anything on it is wrong, reply and I'll fix it the same day.`, ``,
       SIGN_OFF,
     ].join('\n'),
   }
