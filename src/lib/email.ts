@@ -23,7 +23,7 @@ export interface Recipient {
 
 export type EmailKind =
   | 'welcome' | 'confirm' | 'pack' | 'new_contest' | 'closing_soon' | 'weekly_digest' | 'pulse'
-  | 'reminder_7day' | 'outreach' | 'report' | 'custom'
+  | 'reminder_7day' | 'outreach' | 'report' | 'custom' | 'spotlight'
 
 export interface ContestEmailItem {
   id?: string
@@ -35,6 +35,15 @@ export interface ContestEmailItem {
   description: string
   daysLeft?: number
   isNew?: boolean
+  /** 'standard' or 'featured' for a paid listing. Paid listings lead their section. */
+  plan?: string | null
+}
+
+/** Featured first, then Standard, then everything else in the order it arrived. */
+const planRank = (c: ContestEmailItem) => (c.plan === 'featured' ? 0 : c.plan === 'standard' ? 1 : 2)
+const isPaidItem = (c: ContestEmailItem | undefined) => !!c && planRank(c) < 2
+function paidFirst<T extends ContestEmailItem>(items: T[]): T[] {
+  return items.map((c, i) => [c, i] as const).sort((a, b) => planRank(a[0]) - planRank(b[0]) || a[1] - b[1]).map(([c]) => c)
 }
 
 export interface SendResult {
@@ -231,6 +240,7 @@ function indexRow(c: ContestEmailItem, n: number, first = false, descLength = 17
     <tr>
       <td width="38" style="width:38px;vertical-align:top;padding:20px 0 20px 0;font-family:${DISPLAY};font-weight:700;letter-spacing:-0.02em;font-size:19px;line-height:1.1;color:${T.faint};">${String(n).padStart(2, '0')}</td>
       <td style="vertical-align:top;padding:20px 12px 20px 0;">
+        ${c.plan === 'featured' ? `<div style="${caps(T.accent, 9)}margin:0 0 6px 0;">Featured</div>` : ''}
         <a href="${c.url}" style="font-family:${DISPLAY};font-weight:700;letter-spacing:-0.02em;font-size:21px;line-height:1.2;color:${T.ink};text-decoration:none;">${escapeHtml(c.name)}</a>
         <div style="font-size:13px;line-height:1.5;color:${T.inkSoft};margin:6px 0 0 0;"><strong style="color:${T.ink};">${escapeHtml(trimTo(c.prize, 90))}</strong> · ${escapeHtml(c.organizer)}</div>
         ${descLength ? `<div style="font-size:14px;line-height:1.6;color:${T.inkSoft};margin:8px 0 10px 0;">${escapeHtml(trimTo(c.description, descLength))}</div>` : '<div style="height:10px;"></div>'}
@@ -276,7 +286,7 @@ ${poster ? `<div style="max-width:600px;margin:0 auto;"><a href="${SITE_URL}"><i
 /** Plain-text twin of a contest list (deliverability + accessibility). */
 function textList(items: ContestEmailItem[]) {
   return items.map(c =>
-    `${c.isNew ? '[NEW] ' : c.daysLeft != null ? `[${c.daysLeft}d left] ` : ''}${c.name} — ${c.organizer}\n` +
+    `${c.plan === 'featured' ? '[FEATURED] ' : ''}${c.isNew ? '[NEW] ' : c.daysLeft != null ? `[${c.daysLeft}d left] ` : ''}${c.name} — ${c.organizer}\n` +
     `  Prize: ${c.prize} · Due ${fmtDate(c.deadline)}\n  ${c.url}`
   ).join('\n\n')
 }
@@ -916,12 +926,23 @@ export function buildBundleEmail(b: Bundle): {
   text: (unsub: string) => string
   contestIds: string[]
 } {
-  const news = b.newContests.map(c => ({ ...c, isNew: true }))
-  const soon = [...b.closingSoon].sort((a, c) => (a.daysLeft ?? 99) - (c.daysLeft ?? 99))
-  const week = [...b.closingThisWeek].sort((a, c) => (a.daysLeft ?? 99) - (c.daysLeft ?? 99))
+  // A paid listing is promised two emails that name it: one when it goes live,
+  // one before it closes. So it goes first in its section, and when a section
+  // has several contests the subject names the paid one and counts the rest.
+  const news = paidFirst(b.newContests.map(c => ({ ...c, isNew: true })))
+  const soon = paidFirst([...b.closingSoon].sort((a, c) => (a.daysLeft ?? 99) - (c.daysLeft ?? 99)))
+  const week = paidFirst([...b.closingThisWeek].sort((a, c) => (a.daysLeft ?? 99) - (c.daysLeft ?? 99)))
   const parts: string[] = []
-  if (news.length) parts.push(news.length === 1 ? `New: ${news[0].name}` : `${news.length} new contests`)
-  if (soon.length) parts.push(soon.length === 1 ? `${soon[0].daysLeft}d left: ${soon[0].name}` : `${soon.length} closing in 3 days`)
+  if (news.length) {
+    parts.push(news.length === 1 ? `New: ${news[0].name}`
+      : isPaidItem(news[0]) ? `New: ${news[0].name} + ${news.length - 1} more`
+      : `${news.length} new contests`)
+  }
+  if (soon.length) {
+    parts.push(soon.length === 1 ? `${soon[0].daysLeft}d left: ${soon[0].name}`
+      : isPaidItem(soon[0]) ? `${soon[0].daysLeft}d left: ${soon[0].name} + ${soon.length - 1} more closing`
+      : `${soon.length} closing in 3 days`)
+  }
   if (!news.length && !soon.length && week.length) parts.push(`${week.length} contest${week.length !== 1 ? 's' : ''} closing this week`)
   const subject = (soon.length && !news.length ? '🚨 ' : '') + parts.join(' · ')
 
@@ -1008,6 +1029,9 @@ export async function sendWeeklyDigest(
 // (action send-spotlight). Everything it says comes from the contest's row, so
 // the facts are the ones the directory already checked.
 
+/** Printed under a dedicated email the organizer paid for, so a reader knows why they got it. */
+const PAID_NOTE = 'This is a featured listing. The organizer paid for this email, and we checked the contest against its official page like every listing.'
+
 export interface SpotlightContest extends ContestEmailItem {
   prizeDetails?: string[] | null
   entryFee?: string | null
@@ -1023,7 +1047,7 @@ function specSheet(rows: Array<[string, string]>) {
     </tr></table>`).join('')
 }
 
-export function buildSpotlightEmail(c: SpotlightContest): {
+export function buildSpotlightEmail(c: SpotlightContest, opts: { paid?: boolean } = {}): {
   subject: string
   html: (unsub: string) => string
   text: (unsub: string) => string
@@ -1057,16 +1081,18 @@ export function buildSpotlightEmail(c: SpotlightContest): {
 
   <p style="font-family:${FONT};font-size:15px;line-height:1.6;color:${T.inkSoft};margin:24px 0 0 0;">
     More open contests, with the tools each one allows, at <a href="${SITE_URL}" style="color:${T.link};font-weight:600;">aifilmcontests.com</a>.
-  </p>`
+  </p>
+  ${opts.paid ? `<p style="font-family:${FONT};font-size:13px;line-height:1.6;color:${T.faint};margin:14px 0 0 0;">${PAID_NOTE}</p>` : ''}`
 
   return {
     subject,
-    html: unsub => shell(body, unsub, 'Spotlight'),
+    html: unsub => shell(body, unsub, opts.paid ? 'Featured contest' : 'Spotlight'),
     text: unsub =>
       `${c.name} is open: ${c.prize}\n${c.organizer}\n\n${c.description}\n\n${facts.join('\n')}\n` +
       (details.length ? `\n${details.join('\n')}\n` : '') +
       `\nRead the rules and enter: ${c.url}\n\n` +
       oversFeatureText('custom', 'Make your entry for $3 a month') +
+      (opts.paid ? `${PAID_NOTE}\n\n` : '') +
       `More open contests: ${SITE_URL}\nUnsubscribe: ${unsub}`,
     contestIds: c.id ? [`new:${c.id}`] : [],
   }
@@ -1108,7 +1134,7 @@ export async function sendDeadlineReminders(subscribers: Array<string | Recipien
 
 export function buildOrganizerOutreach(c: {
   id: string; name: string; organizer: string; deadline: string
-}, ctx: { subscriberCount: number; priceLabel: string }) {
+}, ctx: { subscriberCount: number; priceLabel: string; dedicatedEmail?: boolean }) {
   const listingUrl = `${SITE_URL}/contests/${c.id}`
   const featureUrl = `${SITE_URL}/feature?contest=${encodeURIComponent(c.id)}`
   const subject = `${c.name} is now listed on AI Film Contests`
@@ -1121,7 +1147,7 @@ Your listing: ${listingUrl}
 
 We verify deadlines daily and email ${ctx.subscriberCount} AI filmmakers when contests open and before they close (yours is due ${fmtDate(c.deadline)}). That's free and already done.
 
-If you'd like more entries, you can feature the contest for ${ctx.priceLabel}: pinned at the top of the site, a "Featured" badge, and a dedicated slot in the next subscriber email.
+If you'd like more entries, you can feature the contest for ${ctx.priceLabel}: pinned at the top of the site, a "Featured" badge, and ${ctx.dedicatedEmail ? 'a dedicated email about it to every subscriber' : 'a dedicated slot in the next subscriber email'}.
 ${featureUrl}
 
 If anything in the listing is wrong, just reply and we'll fix it the same day.

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { buildBundleEmail, recordSends, sendConfirmReminders, sendToRecipients, type Recipient, type ContestEmailItem } from '@/lib/email'
+import { buildBundleEmail, buildSpotlightEmail, recordSends, sendConfirmReminders, sendToRecipients, type Recipient, type ContestEmailItem } from '@/lib/email'
+import { activatePaidListings, spotlightDue } from '@/lib/orders'
 import { markReminded, pendingForReminder } from '@/lib/subscribers'
 import { isMissingRelation, logAgentRun, withDbRetry } from '@/lib/db-health'
 
@@ -19,6 +20,15 @@ import { isMissingRelation, logAgentRun, withDbRetry } from '@/lib/db-health'
 //     first in line tomorrow, with anything new folded in. Nobody gets a
 //     duplicate: every send is logged per person in email_sends.
 //   ?dry=1 shows the plan without sending.
+//
+// Paid listings (src/lib/orders.ts) ride on the same run:
+//   • A contest the research robot listed from a paid submission has its plan
+//     switched on first: Featured gets pinned, the organizer is told it is live.
+//   • A Featured listing is owed one email of its own to every subscriber. On
+//     the day one is due, that is the only email this run sends; the bundles
+//     pick up again tomorrow, so nobody gets two emails in one day.
+//   • Standard and Featured lead their section of the bundle and are named in
+//     its subject. A free-lane listing (plan = 'free') is never emailed.
 
 export const maxDuration = 300
 
@@ -28,7 +38,7 @@ const NEW_WINDOW_DAYS = 10
 const BATCH = DAILY_BUDGET > 0 ? 20 : 100
 
 const SELECT = 'id,name,organizer,prize,deadline,url,description,created_at'
-type Row = { id: string; name: string; organizer: string; prize: string; deadline: string; url: string; description: string; created_at: string | null }
+type Row = { id: string; name: string; organizer: string; prize: string; deadline: string; url: string; description: string; created_at: string | null; plan?: string | null; plan_live_at?: string | null }
 type SubRow = { email: string; name: string | null; unsubscribe_token: string | null; created_at: string }
 type SendRow = { recipient: string; sent_at: string; contest_ids: string[] | null; email_type: string }
 
@@ -65,10 +75,17 @@ export async function GET(request: NextRequest) {
     if (r.error) console.error('[notify] confirm reminders:', r.error)
   }
 
+  // Switch on any paid plan whose contest went live since yesterday.
+  const activation = dry ? { activated: [] as string[] } : await activatePaidListings(now)
+  if (activation.error) console.error('[notify] paid listings:', activation.error)
+
   const read = { attempts: 3, timeoutMs: 15_000, backoffMs: [2_000, 5_000] }
+  // `plan` arrives with the 2027-01-02 migration. Until then every contest is emailed as before.
+  const openContests = (cols: string) =>
+    withDbRetry(s => supabaseAdmin.from('contests').select(cols).eq('status', 'open').gte('deadline', today).order('deadline').abortSignal(s), read)
   const [subsRes, openRes, sendsRes] = await Promise.all([
     withDbRetry(s => supabaseAdmin.from('subscribers').select('email,name,unsubscribe_token,created_at').eq('confirmed', true).abortSignal(s), read),
-    withDbRetry(s => supabaseAdmin.from('contests').select(SELECT).eq('status', 'open').gte('deadline', today).order('deadline').abortSignal(s), read),
+    openContests(`${SELECT},plan,plan_live_at`).then(r => (r.error && isMissingRelation(r.error) ? openContests(SELECT) : r)),
     withDbRetry(s => supabaseAdmin.from('email_sends').select('recipient,sent_at,contest_ids,email_type')
       .gte('sent_at', addDays(now, -45).toISOString()).order('sent_at', { ascending: false }).limit(20000).abortSignal(s), read),
   ])
@@ -87,10 +104,52 @@ export async function GET(request: NextRequest) {
   }
 
   const subs = (subsRes.data ?? []) as SubRow[]
-  const open = (openRes.data ?? []) as Row[]
+  // A free-lane listing is on the site but not in anyone's inbox: that is the plan.
+  const open = ((openRes.data ?? []) as unknown as Row[]).filter(c => c.plan !== 'free')
   if (!subs.length) {
     await logAgentRun('notify', 'skipped', 'No confirmed subscribers')
     return NextResponse.json({ ok: true, skipped: true, reason: 'No subscribers' })
+  }
+
+  // ── A Featured listing's own email, if one is owed today ────────────────────
+  const due = await spotlightDue(today)
+  if (due && dry) {
+    return NextResponse.json({ ok: true, dry: true, spotlight: due.id, subscribers: subs.length, activated: activation.activated })
+  }
+  if (due) {
+    const { data: c } = await supabaseAdmin
+      .from('contests')
+      .select('id,name,organizer,prize,prize_details,deadline,url,description,entry_fee,ai_tools_allowed')
+      .eq('id', due.id).maybeSingle()
+    // Stamp it before sending. If the stamp fails we send nothing; a stamp with
+    // no send behind it is cleared below. Either way nobody gets it twice.
+    const { error: claimErr } = c
+      ? await supabaseAdmin.from('contests').update({ spotlight_sent_at: now.toISOString() }).eq('id', due.id).is('spotlight_sent_at', null)
+      : { error: { message: 'contest not found' } }
+    if (c && !claimErr) {
+      const email = buildSpotlightEmail({
+        id: c.id, name: c.name, organizer: c.organizer, prize: c.prize, deadline: c.deadline, url: c.url,
+        description: c.description, prizeDetails: c.prize_details, entryFee: c.entry_fee, aiToolsAllowed: c.ai_tools_allowed,
+      }, { paid: true })
+      const result = await sendToRecipients({
+        kind: 'spotlight',
+        subject: email.subject,
+        recipients: subs.map(s => ({ email: s.email, name: s.name, token: s.unsubscribe_token })),
+        contestIds: email.contestIds,
+        html: (_r, unsub) => email.html(unsub),
+        text: (_r, unsub) => email.text(unsub),
+      })
+      if (result.sent === 0) {
+        await supabaseAdmin.from('contests').update({ spotlight_sent_at: null }).eq('id', due.id)
+        await logAgentRun('notify', 'failed', `The Featured email for ${c.name} did not go out to anyone: ${JSON.stringify(result.error ?? '').slice(0, 200)}. It is tried again tomorrow.`, { contestId: c.id })
+        return NextResponse.json({ ok: false, spotlight: c.id, sent: 0 }, { status: 500 })
+      }
+      const summary = `sent the Featured email for ${c.name} to ${result.sent} people${result.failed ? ` (${result.failed} failed)` : ''}. Contest alerts resume tomorrow.`
+      await logAgentRun('notify', 'ok', summary, { spotlight: c.id, sent: result.sent, failed: result.failed, reminded, activated: activation.activated })
+      console.log(`[Cron] notify — ${summary}`)
+      return NextResponse.json({ ok: true, spotlight: c.id, sent: result.sent, failed: result.failed, activated: activation.activated })
+    }
+    console.error('[notify] Featured email skipped:', claimErr?.message)
   }
   const sends = (sendsRes.data ?? []) as SendRow[]
 
@@ -109,8 +168,12 @@ export async function GET(request: NextRequest) {
   }
 
   const daysLeft = (d: string) => Math.max(0, Math.ceil((new Date(d).getTime() - now.getTime()) / 86_400_000))
+  // When a contest became news. Normally the day we listed it. A paid listing
+  // is news from the day its plan went live, so one that sat in the free lane
+  // for a month and was then paid for still gets the announcement it bought.
+  const newAt = (c: Row) => ((c.plan === 'standard' || c.plan === 'featured') && c.plan_live_at ? c.plan_live_at : c.created_at)
   const toItem = (c: Row): ContestEmailItem => ({
-    id: c.id, name: c.name, organizer: c.organizer, prize: c.prize, deadline: c.deadline, url: c.url, description: c.description,
+    id: c.id, name: c.name, organizer: c.organizer, prize: c.prize, deadline: c.deadline, url: c.url, description: c.description, plan: c.plan,
   })
 
   // Build every person's pending bundle
@@ -123,7 +186,10 @@ export async function GET(request: NextRequest) {
     const joined = new Date(sub.created_at)
     const since = h.lastAt ?? (joined > newWindowStart ? joined : newWindowStart)
 
-    const fresh = open.filter(c => c.created_at && new Date(c.created_at) >= since && new Date(c.created_at) >= newWindowStart && !h.told.has(`new:${c.id}`))
+    const fresh = open.filter(c => {
+      const at = newAt(c)
+      return !!at && new Date(at) >= since && new Date(at) >= newWindowStart && !h.told.has(`new:${c.id}`)
+    })
     const soon = open.filter(c => c.deadline <= in3 && !h.told.has(`soon:${c.id}`))
     const weekly = (isMonday || !h.lastAt || now.getTime() - h.lastAt.getTime() > 6 * 86_400_000)
       ? open.filter(c => c.deadline > in3 && c.deadline <= in7 && !h.told.has(`week:${c.id}`) && !h.told.has(`soon:${c.id}`))

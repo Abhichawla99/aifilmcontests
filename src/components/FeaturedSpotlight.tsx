@@ -130,6 +130,7 @@ export default function FeaturedSpotlight({ contest }: { contest: Contest }) {
       <div style={{ display: 'flex', gap: 10 }}>
         <a
           href={contest.url}
+          data-contest={contest.id}
           target="_blank"
           rel="noopener noreferrer"
           style={{

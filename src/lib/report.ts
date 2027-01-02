@@ -1,5 +1,7 @@
 import { supabaseAdmin } from './supabase'
 import { getSetting, isMissingRelation, migrationApplied } from './db-health'
+import { paymentsEnabled } from './orders'
+import { PLAN_PRICE_USD } from './plans'
 
 // Builds the daily plain-English report. Everything is best-effort: if a table
 // or column doesn't exist yet, that section says so instead of crashing.
@@ -187,7 +189,19 @@ export async function buildDailyReport(): Promise<DailyReport> {
     q.select('mode,created_at').gte('created_at', d7.toISOString()).limit(500))
   const drafted7 = outreach.data.filter(o => o.mode === 'draft').length
   const sentOut7 = outreach.data.filter(o => o.mode === 'sent').length
-  const stripeReady = !!(process.env.STRIPE_PAYMENT_LINK && process.env.STRIPE_WEBHOOK_SECRET)
+  const stripeReady = paymentsEnabled() || !!(process.env.STRIPE_PAYMENT_LINK && process.env.STRIPE_WEBHOOK_SECRET)
+  // Paid listings (src/lib/orders.ts): the order is the submission row, and
+  // details.paid_at is set by the Stripe webhook. One with no contest_id yet
+  // has been paid for and not listed.
+  type PaidOrder = { id: string; details: { name?: string; plan?: string; amount?: number; paid_at?: string; contest_id?: string; email?: string } }
+  const paidOrders = await rows<PaidOrder>('agent_runs', q =>
+    q.select('id,details').eq('task', 'submission').not('details->>paid_at', 'is', null).gte('ran_at', new Date(now.getTime() - 60 * 86_400_000).toISOString()).limit(200))
+  const paid30 = paidOrders.data.filter(o => o.details.paid_at && new Date(o.details.paid_at) >= d30)
+  const paidRevenue30 = paid30.reduce((sum, o) => sum + (o.details.amount ?? 0), 0)
+  const paidUnlisted = paidOrders.data.filter(o => !o.details.contest_id)
+  const hoursWaiting = (o: PaidOrder) => Math.floor((now.getTime() - new Date(o.details.paid_at ?? now).getTime()) / 3_600_000)
+  const paidLate = paidUnlisted.filter(o => hoursWaiting(o) >= 20)
+  const plansMigrated = (await getSetting('migration_2027_01_02')) === 'applied'
   const outreachMode = process.env.OUTREACH_MODE || (await getSetting('outreach_mode')) || 'draft'
   const contactsKnown = await count('contests', q => q.eq('status', 'open').not('organizer_email', 'is', null))
 
@@ -212,7 +226,9 @@ export async function buildDailyReport(): Promise<DailyReport> {
   if (outgrown) todos.push(`Our own daily cap is slowing emails down: ${peopleWaiting} people wait about ${backlogDays} days because the site sends at most ${dailyBudget} a day (EMAIL_DAILY_BUDGET in Vercel). Resend Pro has no daily limit, so delete EMAIL_DAILY_BUDGET or set it to 0 in Vercel → aifilmcontests → Settings → Environment Variables, then redeploy.`)
   if (!process.env.REPORT_TO_EMAIL) todos.push('Vercel → aifilmcontests → Settings → Environment Variables → add REPORT_TO_EMAIL = your email, then redeploy. This report then arrives by email every morning at 10am.')
   if (migrated && !engagementMeasurable) todos.push(`Resend → Domains → turn on Open + Click tracking. Then Resend → Webhooks → add ${SITE_URL}/api/webhooks/resend (all email events) and put its signing secret in Vercel as RESEND_WEBHOOK_SECRET.`)
-  if (!stripeReady) todos.push(`Stripe → Payment Links → create "Featured listing, ${PRICE_LABEL}". Put the link URL in Vercel as STRIPE_PAYMENT_LINK. Stripe → Webhooks → add ${SITE_URL}/api/webhooks/stripe for checkout.session.completed and put its secret in Vercel as STRIPE_WEBHOOK_SECRET.`)
+  if (paidLate.length) todos.unshift(`PAID AND NOT LISTED: ${paidLate.map(o => `${o.details.name ?? 'a contest'} (${o.details.plan}, paid ${hoursWaiting(o)} hours ago, ${o.details.email ?? 'no email'})`).join('; ')}. They were promised 24 hours. Check the research robot's log; if the contest can't be verified, refund it in Stripe.`)
+  if (!stripeReady) todos.push(`Connect Stripe to sell listings ($${PLAN_PRICE_USD.standard} Standard, $${PLAN_PRICE_USD.featured} Featured). In Vercel → aifilmcontests → Settings → Environment Variables add STRIPE_SECRET_KEY (Stripe → Developers → API keys). Then Stripe → Developers → Webhooks → add ${SITE_URL}/api/webhooks/stripe for checkout.session.completed and checkout.session.async_payment_succeeded, put its signing secret in Vercel as STRIPE_WEBHOOK_SECRET, and redeploy.`)
+  if (migrated && !plansMigrated) todos.push('Paste supabase/migrations/2027-01-02-paid-listings.sql into Supabase → SQL Editor → Run. It adds the plan to each listing and starts counting contest-page views and clicks. Until then a free-lane listing is still emailed to subscribers.')
   if (!analyticsOn) todos.push('Vercel → aifilmcontests → Analytics tab → Enable. (Code is already in.) Then tell Claude "analytics is on" and this line disappears.')
   if (migrated && outreachMode !== 'live' && drafted7 > 0) todos.push(`Organizer emails are in DRAFT mode (${drafted7} drafted this week, none sent). Read one in outreach_log; when happy, set OUTREACH_MODE=live in Vercel and they start going out, max 10/day.`)
 
@@ -284,8 +300,15 @@ export async function buildDailyReport(): Promise<DailyReport> {
   L.push('')
   L.push('MONEY')
   if (sales30.missing) L.push('• Featured listing sales: not tracked yet (needs the SQL).')
+  // With the plans live, money is counted from the paid orders below; this line
+  // then only says how many Featured placements began, whoever bought them.
+  else if (paymentsEnabled()) L.push(`• Featured placements started (30 days): ${sales30.data.length}. Price: $${PLAN_PRICE_USD.featured} for 30 days.`)
   else L.push(`• Featured listings sold (30 days): ${sales30.data.length} = ${money(sales30.data.length * PRICE_CENTS)}. Price: ${PRICE_LABEL}.`)
-  L.push(`• Stripe: ${stripeReady ? 'connected ✅' : 'not connected yet (see to-do)'}. Sales page: ${SITE_URL}/feature`)
+  if (paymentsEnabled() || paid30.length) {
+    L.push(`• Paid listings from /submit (30 days): ${paid30.length} = ${money(paidRevenue30)}${paid30.length ? ` (${paid30.map(o => `${o.details.name} · ${o.details.plan}`).slice(0, 6).join(', ')})` : ''}.`)
+    L.push(`• Paid and waiting to be listed: ${paidUnlisted.length}${paidUnlisted.length ? ` (${paidUnlisted.map(o => `${o.details.name}, ${hoursWaiting(o)}h`).join('; ')})` : ''}.`)
+  }
+  L.push(`• Stripe: ${stripeReady ? 'connected ✅' : 'not connected yet (see to-do)'}. Sales pages: ${SITE_URL}/submit and ${SITE_URL}/feature`)
   if (outreach.missing) L.push('• Organizer outreach: not active yet (needs the SQL).')
   else L.push(`• Organizer emails (7 days): ${sentOut7} sent, ${drafted7} drafted. Mode: ${outreachMode.toUpperCase()}. Organizer contacts known: ${n(contactsKnown)}.`)
   L.push('')
@@ -329,7 +352,7 @@ export async function buildDailyReport(): Promise<DailyReport> {
       engagement: { measurable: engagementMeasurable, opened30: opened.size, clicked30: clicked.size, complaints7, bounces7 },
       emails: { sentYesterday, sends7: sends7Approx, lastEmailAt: lastEmailAt?.toISOString() ?? null, daysSinceEmail, pendingNew: pendingNew.map(c => c.name), pendingClosing: pendingClosing.map(c => c.name), quotaLogged, emailsStuck, sendLogUnreadable, unrecordedSends, peopleWaiting, backlogDays, dailyBudget },
       contests: { total: cTotal, open: cOpen, upcoming: cUpcoming, closed: cClosed, addedYesterday: added.data, closingSoon: closing.data, featuredNow },
-      money: { sales30: sales30.data.length, revenue30Cents: sales30.data.length * PRICE_CENTS, drafted7, sentOut7, contactsKnown },
+      money: { sales30: sales30.data.length, revenue30Cents: sales30.data.length * PRICE_CENTS, paidListings30: paid30.length, paidListingsRevenue30Cents: paidRevenue30, paidUnlisted: paidUnlisted.length, drafted7, sentOut7, contactsKnown },
       robots: Object.fromEntries(Array.from(latestByTask.entries())),
     },
   }

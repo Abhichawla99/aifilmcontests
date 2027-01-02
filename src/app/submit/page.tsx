@@ -1,17 +1,72 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import InnerLayout from '@/components/InnerLayout'
+import ReachStats from '@/components/ReachStats'
+import { paymentsEnabled } from '@/lib/orders'
+import { PLAN_PRICE_USD, roundedDown } from '@/lib/plans'
+import { getReachStats } from '@/lib/stats'
 import SubmitForm from './SubmitForm'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://aifilmcontests.com'
 
-export const metadata: Metadata = {
-  title: 'Submit an AI film contest — AI Film Contests',
-  description: 'List your AI film festival, contest or challenge for free. We verify every listing against its official page and alert filmmakers when it opens.',
-  alternates: { canonical: `${SITE_URL}/submit` },
+// Static, refreshed every fifteen minutes: the numbers come from shared caches
+// (src/lib/stats.ts), and the form reads ?plan= and ?canceled= in the browser.
+export const revalidate = 900
+
+export async function generateMetadata(): Promise<Metadata> {
+  return paymentsEnabled()
+    ? {
+        title: 'List your AI film contest — AI Film Contests',
+        description: `List your AI film festival, contest or challenge. Free, or from $${PLAN_PRICE_USD.standard} to go live within 24 hours and be emailed to every filmmaker on our list.`,
+        alternates: { canonical: `${SITE_URL}/submit` },
+      }
+    : {
+        title: 'Submit an AI film contest — AI Film Contests',
+        description: 'List your AI film festival, contest or challenge for free. We verify every listing against its official page and alert filmmakers when it opens.',
+        alternates: { canonical: `${SITE_URL}/submit` },
+      }
 }
 
-export default function SubmitPage() {
+export default async function SubmitPage() {
+  // Stripe not connected yet: the page is the free form it has always been.
+  if (!paymentsEnabled()) return <FreeSubmitPage />
+
+  const stats = await getReachStats()
+  const subscribers = stats.subscribers ? roundedDown(stats.subscribers) : null
+
+  return (
+    <InnerLayout>
+      <div className="max-w-5xl mx-auto px-5 sbp-wrap">
+        <p className="sbp-label">Submit a contest</p>
+        <h1 className="sbp-title">List your AI film contest.</h1>
+        <p className="sbp-body">
+          Give us the official page. We check the contest against it and list it. On a paid plan it is live within 24 hours
+          and goes to {subscribers ? `the ${subscribers} AI filmmakers` : 'every AI filmmaker'} on our alert list.
+        </p>
+
+        <ReachStats stats={stats} />
+        <SubmitForm paid subscribers={subscribers} />
+
+        <aside className="sbp-aside">
+          <div className="sbp-aside-block">
+            <p className="sbp-aside-caption">Already listed</p>
+            <p>
+              If your contest is on the site already, you can <Link href="/feature">feature it</Link> for ${PLAN_PRICE_USD.featured}: pinned at the top of the directory, and one email about it to every subscriber.
+            </p>
+          </div>
+          <div className="sbp-aside-block">
+            <p className="sbp-aside-caption">Contact</p>
+            <p>
+              Prefer a person? Email Abhi at <a href="mailto:abhixchawla@gmail.com">abhixchawla@gmail.com</a> or message him on <a href="https://www.linkedin.com/in/abhixchawla" target="_blank" rel="noopener noreferrer">LinkedIn</a>.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </InnerLayout>
+  )
+}
+
+function FreeSubmitPage() {
   return (
     <InnerLayout>
       <div className="max-w-5xl mx-auto px-5 sbp-wrap">

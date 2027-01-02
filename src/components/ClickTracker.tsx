@@ -8,11 +8,23 @@ import { track } from '@vercel/analytics'
 //   outbound_click  a link that leaves the site (a contest's official page, mostly)
 //   contact_click   a mailto: link
 //   data-track="x"  any anchor can name its own event, e.g. data-track="feature_pay"
+// An anchor that carries data-contest="<id>" is that contest's link to its own
+// official page. Those clicks are also counted in our database (/api/track),
+// because they are the number an organizer is shown: how many people we sent.
 // Pageviews come from <Analytics /> in the layout; signups and contest
 // submissions are recorded server-side in their API routes, where ad blockers
 // can't drop them.
 
 const short = (s: string) => s.slice(0, 120)
+
+function countClickThrough(id: string) {
+  fetch('/api/track', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, kind: 'click' }),
+    keepalive: true,
+  }).catch(() => {})
+}
 
 export default function ClickTracker() {
   useEffect(() => {
@@ -21,6 +33,7 @@ export default function ClickTracker() {
         const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
         if (!a) return
         const page = short(window.location.pathname)
+        if (a.dataset.contest) countClickThrough(a.dataset.contest)
         const named = a.dataset.track
         if (named) {
           track(named, { page, href: short(a.href) })

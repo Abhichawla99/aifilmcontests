@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { isMissingRelation, logAgentRun } from '@/lib/db-health'
+import { pinnedContestId, setPinnedContest } from '@/lib/pack'
 
 // Vercel Cron — runs at 8:00 AM UTC daily
 // Purely mechanical: auto-close expired contests, flip upcoming→open when the
@@ -55,6 +56,18 @@ export async function GET(request: NextRequest) {
     .select('id, name')
   if (featErr && !isMissingRelation(featErr)) console.error('[Cron] Un-feature failed:', featErr.message)
   else if (!featErr) results.unfeatured = unfeatured ?? []
+
+  // 3b — A Featured listing is also pinned as the welcome pack's contest for its
+  // 30 days. When the one pinned there has just expired, unpin it so the pack
+  // goes back to picking its own. A contest Abhi pinned by hand is never in
+  // this list, so it is left alone.
+  if (unfeatured?.length) {
+    const pinned = await pinnedContestId()
+    if (pinned && unfeatured.some(c => c.id === pinned)) {
+      await setPinnedContest(null)
+      results.unpinned = pinned
+    }
+  }
 
   // 4 — Final counts
   const [total, open, upcoming, closedCount] = await Promise.all([

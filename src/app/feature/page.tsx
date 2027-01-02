@@ -3,14 +3,21 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getContestsByStatus } from '@/lib/contests-db'
 import { daysUntilDeadline, formatDeadline, timeLeftPhrase } from '@/lib/deadline'
-import { getConfirmedSubscriberCount } from '@/lib/subscribers'
 import InnerLayout from '@/components/InnerLayout'
+import { paymentsEnabled } from '@/lib/orders'
+import { FEATURED_DAYS, LAST_CALL_DAYS, PLAN_PRICE_USD, roundedDown } from '@/lib/plans'
+import { getContestTraffic, getReachStats } from '@/lib/stats'
 
 // Rendered per request because it reads searchParams (?contest=); no
 // `force-dynamic` needed for that. Its contests and subscriber count come
 // from the shared caches in src/lib, so a view costs the database nothing.
 
-const PRICE_LABEL = process.env.FEATURED_PRICE_LABEL || '$49 for 30 days'
+// With Stripe connected (STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET) this page
+// sells the Featured plan through our own checkout (/api/checkout). Before
+// that it is the page it was: the old price, paid through a Payment Link if
+// one is set, by email if not.
+const NEW_PRICING = paymentsEnabled()
+const PRICE_LABEL = NEW_PRICING ? `$${PLAN_PRICE_USD.featured} for ${FEATURED_DAYS} days` : process.env.FEATURED_PRICE_LABEL || '$49 for 30 days'
 const PAY_LINK = process.env.STRIPE_PAYMENT_LINK || ''
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://aifilmcontests.com'
 
@@ -21,6 +28,7 @@ export const metadata: Metadata = {
 }
 
 function payUrl(contestId: string) {
+  if (NEW_PRICING) return `/api/checkout?contest=${encodeURIComponent(contestId)}`
   if (!PAY_LINK) return null
   const sep = PAY_LINK.includes('?') ? '&' : '?'
   return `${PAY_LINK}${sep}client_reference_id=${encodeURIComponent(contestId)}`
@@ -70,15 +78,41 @@ function byMonth<T extends { deadline: string }>(list: T[]) {
   return out
 }
 
-export default async function FeaturePage({ searchParams }: { searchParams: Promise<{ contest?: string }> }) {
-  const { contest: contestId } = await searchParams
+export default async function FeaturePage({ searchParams }: { searchParams: Promise<{ contest?: string; error?: string }> }) {
+  const { contest: contestId, error: payError } = await searchParams
   const open = await getContestsByStatus('open')
   const picked = contestId ? open.find(c => c.id === contestId) ?? null : null
-  // Both reads above are served from shared caches (src/lib/contests-db.ts,
-  // src/lib/subscribers.ts), so this page costs the database nothing between
-  // refreshes. A count that could not be read is left out of the copy.
-  const count = await getConfirmedSubscriberCount()
-  const roundedSubs = count === null ? null : count >= 1000 ? `${Math.floor(count / 100) * 100}+` : count >= 100 ? `${Math.floor(count / 10) * 10}+` : String(count)
+  // Every read here is served from a shared cache (src/lib/contests-db.ts,
+  // src/lib/stats.ts), so this page costs the database nothing between
+  // refreshes. A number that could not be read is left out of the copy.
+  const [reach, traffic] = await Promise.all([getReachStats(), picked ? getContestTraffic(picked.id) : null])
+  const roundedSubs = reach.subscribers ? roundedDown(reach.subscribers) : null
+  const emails30 = reach.emails30 ? roundedDown(reach.emails30) : null
+
+  const includes: React.ReactNode[] = NEW_PRICING
+    ? [
+        <>Pinned at the top of the directory for {FEATURED_DAYS} days</>,
+        <>A <strong style={{ color: '#4338CA' }}>Featured</strong> badge on your listing and in search</>,
+        <>One email about your contest alone, to {roundedSubs ? `all ${roundedSubs} subscribers` : 'every subscriber'}</>,
+        <>First place in the last-call email, {LAST_CALL_DAYS} days before your deadline</>,
+      ]
+    : [
+        <>Pinned in the homepage spotlight for 30 days</>,
+        <>A <strong style={{ color: '#4338CA' }}>Featured</strong> badge on your listing and in search</>,
+        <>A dedicated slot in the next email to {roundedSubs ? `all ${roundedSubs} subscribers` : 'every subscriber'}</>,
+        <>Deadline verified daily and a last-call reminder sent 3 days before close</>,
+      ]
+  const steps: [string, string][] = NEW_PRICING
+    ? [
+        ['Pick your contest and pay', `${PRICE_LABEL}, one payment, no subscription.`],
+        ['We pin it', 'Automatically, within minutes of payment.'],
+        [`It runs for ${FEATURED_DAYS} days`, 'Pinned at the top of the directory with a Featured badge. The email to every subscriber goes out within a day.'],
+      ]
+    : [
+        ['Pick your contest and pay', `${PRICE_LABEL}, one payment, no subscription.`],
+        ['We pin it', 'Automatically, usually within minutes of payment — allow up to a day if anything needs a manual check.'],
+        ['It runs for 30 days', 'Spotlighted on the homepage, a Featured badge on the listing, and a slot in the next subscriber email.'],
+      ]
 
   const mailto = (name?: string) =>
     `mailto:abhixchawla@gmail.com?subject=${encodeURIComponent(`Feature ${name ?? 'my contest'} on AI Film Contests`)}`
@@ -92,26 +126,29 @@ export default async function FeaturePage({ searchParams }: { searchParams: Prom
           Get more entries for {picked ? picked.name : 'your AI film contest'}.
         </h1>
         <p className="ftp-standfirst">
-          {roundedSubs ?? 'Hundreds of'} AI filmmakers get our alerts, and thousands more find contests through this site every month.
+          {roundedSubs ?? 'Hundreds of'} AI filmmakers get our alerts{emails30 ? `, and we sent them ${emails30} contest emails in the last ${reach.windowDays} days` : ''}.
           Featuring puts your contest where they all look first.
         </p>
 
+        {picked && traffic && traffic.views > 0 && (
+          <>
+            <div className="feat-cap">Your listing, last {reach.windowDays} days</div>
+            <ul className="feat-inc">
+              <li><strong>{traffic.views.toLocaleString('en-US')}</strong> {traffic.views === 1 ? 'person' : 'people'} opened its page on this site</li>
+              <li><strong>{traffic.clicks.toLocaleString('en-US')}</strong> clicked through to your own page</li>
+            </ul>
+          </>
+        )}
+
         <div className="feat-cap">What featuring includes</div>
         <ul className="feat-inc">
-          <li>Pinned in the homepage spotlight for 30 days</li>
-          <li>A <strong style={{ color: '#4338CA' }}>Featured</strong> badge on your listing and in search</li>
-          <li>A dedicated slot in the next email to {roundedSubs ? `all ${roundedSubs} subscribers` : 'every subscriber'}</li>
-          <li>Deadline verified daily and a last-call reminder sent 3 days before close</li>
+          {includes.map((item, i) => <li key={i}>{item}</li>)}
         </ul>
 
         <div style={{ marginBottom: 28 }}>
           <div className="feat-cap">How it works</div>
           <ol className="feat-steps">
-            {[
-              ['Pick your contest and pay', `${PRICE_LABEL}, one payment, no subscription.`],
-              ['We pin it', 'Automatically, usually within minutes of payment — allow up to a day if anything needs a manual check.'],
-              ['It runs for 30 days', 'Spotlighted on the homepage, a Featured badge on the listing, and a slot in the next subscriber email.'],
-            ].map(([title, body], i) => (
+            {steps.map(([title, body], i) => (
               <li key={title}>
                 <span className="feat-step-n">Step {i + 1}</span>
                 <span className="feat-step-t">{title}</span>
@@ -128,23 +165,32 @@ export default async function FeaturePage({ searchParams }: { searchParams: Prom
             style={{ width: '100%', maxWidth: 320, height: 'auto', borderRadius: 16, border: '1px solid rgba(27,25,22,0.07)', boxShadow: '0 1px 2px rgba(27,25,22,0.04), 0 18px 40px -22px rgba(27,25,22,0.16)', display: 'block' }}
           />
           <div style={{ fontSize: 12, color: '#8B867C', marginTop: 8 }}>
-            The homepage spotlight, live right now — this is exactly what a featured contest gets.
+            {NEW_PRICING
+              ? 'The homepage spotlight, live right now. It shows the most recently featured contest.'
+              : 'The homepage spotlight, live right now — this is exactly what a featured contest gets.'}
           </div>
         </div>
+
+        {payError && (
+          <div className="sbp-note" role="alert">
+            <p className="sbp-note-head">The payment page did not open</p>
+            <p>Nothing was charged. Try again in a minute, or email <a href="mailto:abhixchawla@gmail.com">abhixchawla@gmail.com</a> and we will sort it out.</p>
+          </div>
+        )}
 
         <div className="feat-cap" style={{ marginBottom: 0 }}>Price</div>
         <div className="feat-price">
           <div>
             <div className="feat-price-fig">{PRICE_LABEL}</div>
-            <div className="feat-price-note">One payment. No subscription. Listing stays free forever.</div>
+            <div className="feat-price-note">{NEW_PRICING ? `One payment. No subscription. The listing stays up after the ${FEATURED_DAYS} days.` : 'One payment. No subscription. Listing stays free forever.'}</div>
           </div>
           <div className="feat-price-cta">
             {picked ? (
               payUrl(picked.id)
-                ? <a href={payUrl(picked.id)!} data-track="feature_pay" className="feat-btn">Feature {picked.name.length > 28 ? 'this contest' : picked.name} →</a>
+                ? <a href={payUrl(picked.id)!} data-track="feature_pay" rel="nofollow" className="feat-btn">Feature {picked.name.length > 28 ? 'this contest' : picked.name} →</a>
                 : <a href={mailto(picked.name)} data-track="feature_email" className="feat-btn">Email us to feature it →</a>
             ) : (
-              <a href="/submit" className="feat-btn is-quiet">Not listed yet? Submit it (free) →</a>
+              <a href="/submit" className="feat-btn is-quiet">{NEW_PRICING ? 'Not listed yet? Submit it →' : 'Not listed yet? Submit it (free) →'}</a>
             )}
           </div>
         </div>
@@ -166,7 +212,9 @@ export default async function FeaturePage({ searchParams }: { searchParams: Prom
                   No contest is open right now
                 </p>
                 <p style={{ fontSize: 14, color: '#7A7469', marginBottom: 16, lineHeight: 1.6 }}>
-                  New ones go up most mornings. Send yours over and it gets listed free, then you can feature it from here.
+                  {NEW_PRICING
+                    ? 'New ones go up most mornings. Send yours over and you can feature it from here once it is listed.'
+                    : 'New ones go up most mornings. Send yours over and it gets listed free, then you can feature it from here.'}
                 </p>
                 <Link href="/submit" className="btn">Submit a contest</Link>
               </div>
@@ -212,7 +260,7 @@ export default async function FeaturePage({ searchParams }: { searchParams: Prom
         )}
 
         <p style={{ fontSize: 13, color: '#8B867C', lineHeight: 1.7, marginTop: 36 }}>
-          Every contest on this site is listed for free and verified daily. Featuring is optional and never affects whether a contest is listed.
+          Every contest on this site is verified daily. Featuring is optional and never affects whether a contest is listed.
           Questions or corrections: <a href="mailto:abhixchawla@gmail.com" style={{ color: '#7A7469' }}>abhixchawla@gmail.com</a>.
         </p>
       </div>

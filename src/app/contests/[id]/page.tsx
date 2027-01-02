@@ -13,6 +13,7 @@ import DeadlineReminder from '@/components/DeadlineReminder'
 import SiteFooter from '@/components/SiteFooter'
 import StudioPick from '@/components/StudioPick'
 import PrizeValue from '@/components/PrizeValue'
+import ContestView from '@/components/ContestView'
 import { OVERS_OFF_PERCENT, PACK_PATH } from '@/lib/creator-pack'
 
 export const revalidate = 300
@@ -306,6 +307,7 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLdEvent, jsonLdBreadcrumb]) }}
       />
+      <ContestView id={contest.id} />
 
       <div style={{ background: '#FBFAF8', minHeight: '100vh' }}>
 
@@ -553,6 +555,7 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
                   {!isClosed && (
                     <a
                       href={contest.url}
+                      data-contest={contest.id}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn w-full justify-center"
@@ -610,7 +613,7 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
                 <div style={{ borderTop: '1px solid #ECE9E2', padding: '12px 20px', background: '#FBFAF8' }}>
                   <p style={{ fontSize: 11.5, color: '#8B867C', lineHeight: 1.55, margin: 0 }}>
                     Checked against the organizer&apos;s official page every morning.
-                    {' '}<a href={contest.url} target="_blank" rel="noopener noreferrer" className="link-muted" style={{ textDecoration: 'underline' }}>
+                    {' '}<a href={contest.url} data-contest={contest.id} target="_blank" rel="noopener noreferrer" className="link-muted" style={{ textDecoration: 'underline' }}>
                       {host(contest.url)}
                     </a>
                   </p>

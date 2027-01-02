@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { buildOrganizerOutreach, sendPlainEmail } from '@/lib/email'
+import { paymentsEnabled } from '@/lib/orders'
+import { FEATURED_DAYS, PLAN_PRICE_USD } from '@/lib/plans'
 import { getSetting, isMissingRelation, logAgentRun } from '@/lib/db-health'
 
 // Vercel Cron — the "selling" job. For every newly listed, open contest whose
@@ -25,18 +27,27 @@ export async function GET(request: NextRequest) {
   }
 
   const mode = (process.env.OUTREACH_MODE || (await getSetting('outreach_mode')) || 'draft').toLowerCase()
-  const priceLabel = process.env.FEATURED_PRICE_LABEL || '$49 for 30 days'
+  // With Stripe connected the offer is the Featured plan; before that, the old Payment Link price.
+  const newPricing = paymentsEnabled()
+  const priceLabel = newPricing ? `$${PLAN_PRICE_USD.featured} for ${FEATURED_DAYS} days` : process.env.FEATURED_PRICE_LABEL || '$49 for 30 days'
   const today = new Date().toISOString().slice(0, 10)
 
-  const { data: cands, error } = await supabaseAdmin
-    .from('contests')
-    .select('id,name,organizer,deadline,organizer_email')
-    .eq('status', 'open')
-    .gte('deadline', today)
-    .is('outreach_sent_at', null)
-    .not('organizer_email', 'is', null)
-    .order('created_at', { ascending: false })
-    .limit(DAILY_CAP)
+  // Only contests our own research found (plan is null). An organizer who
+  // submitted theirs already knows us, and this email's "we email subscribers
+  // about it, free" is not true of a free-lane listing. The plan column comes
+  // with the 2027-01-02 migration; before it, every contest is one we found.
+  const candidates = (withPlan: boolean) => {
+    const q = supabaseAdmin
+      .from('contests')
+      .select('id,name,organizer,deadline,organizer_email')
+      .eq('status', 'open')
+      .gte('deadline', today)
+      .is('outreach_sent_at', null)
+      .not('organizer_email', 'is', null)
+    return (withPlan ? q.is('plan', null) : q).order('created_at', { ascending: false }).limit(DAILY_CAP)
+  }
+  let { data: cands, error } = await candidates(true)
+  if (error && isMissingRelation(error)) ({ data: cands, error } = await candidates(false))
 
   if (error) {
     const why = isMissingRelation(error) ? 'Migration not applied yet (organizer_email column missing)' : `Query failed: ${error.message}`
@@ -60,7 +71,7 @@ export async function GET(request: NextRequest) {
 
     const draft = buildOrganizerOutreach(
       { id: c.id, name: c.name, organizer: c.organizer, deadline: c.deadline },
-      { subscriberCount: subscriberCount ?? 0, priceLabel },
+      { subscriberCount: subscriberCount ?? 0, priceLabel, dedicatedEmail: newPricing },
     )
 
     if (mode === 'live') {

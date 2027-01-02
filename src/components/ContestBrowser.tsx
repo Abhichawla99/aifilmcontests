@@ -65,7 +65,11 @@ const fmtShort = formatDeadlineShort
 
 /** Deadline buckets. A directory's real question is "what can I still enter, and
     by when" — grouping answers it and breaks one long scroll into named chunks. */
+/** A paid Featured listing inside its 30 days. */
+const isFeaturedNow = (c: Contest) => !!c.featuredUntil && new Date(c.featuredUntil).getTime() > Date.now()
+
 function bucket(c: Contest): string {
+  if (isFeaturedNow(c)) return 'Featured'
   if (c.status === 'upcoming') return 'Not open yet'
   const d = daysUntil(c.deadline)
   if (d <= 7) return 'Closing this week'
@@ -73,7 +77,7 @@ function bucket(c: Contest): string {
   if (d <= 90) return 'In the next three months'
   return 'Later in the year'
 }
-const BUCKET_ORDER = ['Closing this week', 'Closing this month', 'In the next three months', 'Later in the year', 'Not open yet']
+const BUCKET_ORDER = ['Featured', 'Closing this week', 'Closing this month', 'In the next three months', 'Later in the year', 'Not open yet']
 
 /* ── The prize, at row scale ────────────────────────────────────────────────
    The third and last place this value is printed, and the only one that never
@@ -325,6 +329,11 @@ export default function ContestBrowser({ contests }: { contests: Contest[] }) {
     out.sort((a, b) => {
       if (sort === 'prize') return prizeValue(b.prize) - prizeValue(a.prize)
       if (sort === 'newest') return b.id.localeCompare(a.id)
+      // The default order is by deadline, with Featured listings pinned above
+      // it: that is what the Featured plan sells. A sort the reader picked
+      // themselves (prize, newest) is theirs and is left alone.
+      const pin = Number(isFeaturedNow(b)) - Number(isFeaturedNow(a))
+      if (pin) return pin
       return new Date(a.deadline).getTime() - new Date(b.deadline).getTime()
     })
     return out
